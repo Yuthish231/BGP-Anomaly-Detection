@@ -89,6 +89,18 @@ RAW_SCHEMA_COLUMNS = [
 ]
 
 
+def _get_type_val(val) -> int | None:
+    if isinstance(val, int):
+        return val
+    if isinstance(val, dict):
+        if "value" in val:
+            return val["value"]
+        for k in val.keys():
+            if isinstance(k, int):
+                return k
+    return None
+
+
 class BGPParser:
     """
     Parse BGP MRT update files into a structured pandas DataFrame.
@@ -239,42 +251,28 @@ class BGPParser:
     def _extract_from_entry(self, entry) -> Iterator[dict]:
         """
         Extract one or more record dicts from a single mrtparse MrtRecord.
-
-        mrtparse entry structure (BGP4MP):
-          entry.data = {
-            'timestamp': int (Unix timestamp),
-            'subtype':   {value: int, ...},
-            'peer_ip':   str,
-            'peer_as':   str | int,
-            'bgp_message': {
-              'type': {'value': 2, ...},   # 2 = UPDATE
-              'nlri':      [...],           # announced prefixes
-              'withdrawn': [...],           # withdrawn prefixes
-              'path_attributes': [...]
-            }
-          }
         """
         data = entry.data
+        if not hasattr(data, 'get'):
+            return
 
-        # We only care about BGP4MP message types that contain UPDATE messages
-        subtype_val = None
-        if hasattr(data, 'get'):
-            subtype_info = data.get('subtype', {})
-            if isinstance(subtype_info, dict):
-                subtype_val = subtype_info.get('value')
-
-        bgp_msg = data.get('bgp_message') if hasattr(data, 'get') else None
-        if bgp_msg is None:
+        bgp_msg = data.get('bgp_message')
+        if bgp_msg is None or not hasattr(bgp_msg, 'get'):
             return
 
         # Only process BGP UPDATE messages (type 2)
-        msg_type = bgp_msg.get('type', {})
-        if isinstance(msg_type, dict) and msg_type.get('value') != 2:
+        msg_type_val = _get_type_val(bgp_msg.get('type'))
+        if msg_type_val != 2:
             return
 
-        timestamp = data.get('timestamp', 0)
-        peer_ip   = str(data.get('peer_ip', ''))
-        peer_as   = str(data.get('peer_as', ''))
+        timestamp_info = data.get('timestamp', 0)
+        if isinstance(timestamp_info, dict):
+            timestamp = list(timestamp_info.keys())[0] if timestamp_info else 0
+        else:
+            timestamp = timestamp_info
+
+        peer_ip = str(data.get('peer_ip', ''))
+        peer_as = str(data.get('peer_as', ''))
 
         # Extract path attributes
         path_attrs = bgp_msg.get('path_attributes', [])
@@ -310,8 +308,6 @@ class BGPParser:
                     "as_path_length": 0,
                     "update_type":    "W",
                     "collector":      self.collector_id,
-                    "peer_as":        peer_as,
-                    "peer_ip":        peer_ip,
                 }
 
     def _extract_as_path(self, path_attributes: list) -> tuple[str, str]:
@@ -329,11 +325,10 @@ class BGPParser:
         as_path_parts: list[str] = []
 
         for attr in path_attributes:
-            attr_type = attr.get('type', {})
-            if isinstance(attr_type, dict) and attr_type.get('value') == 2:  # AS_PATH
+            attr_type = attr.get('type')
+            if _get_type_val(attr_type) == 2:  # AS_PATH
                 for segment in attr.get('value', []):
-                    seg_type = segment.get('type', {})
-                    seg_type_val = seg_type.get('value') if isinstance(seg_type, dict) else seg_type
+                    seg_type_val = _get_type_val(segment.get('type'))
                     as_nums = segment.get('value', [])
 
                     if seg_type_val == 1:  # AS_SET

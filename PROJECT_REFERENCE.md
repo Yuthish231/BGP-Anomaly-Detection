@@ -1,4 +1,4 @@
-﻿# BGP Anomaly Detection — Project Reference & Handoff Document
+# BGP Anomaly Detection — Project Reference & Handoff Document
 
 > **IMPORTANT**: This is the canonical state-of-project document.
 > Any model or developer picking up this project MUST read this file first.
@@ -22,18 +22,28 @@
 ## Current Status Summary
 
 PHASE 1 INITIALIZATION: COMPLETE
-PHASE 2 DATA PIPELINE:  NOT STARTED — awaiting user go-ahead
-PHASE 3 ML BASELINE:    NOT STARTED
+PHASE 2 DATA PIPELINE:  IN PROGRESS (First real BGP dataset parsed, cleaned, features extracted, IF model fitted)
+PHASE 3 ML BASELINE:    IN PROGRESS (Isolation Forest ran on real data features)
 PHASE 4 BACKEND API:    NOT STARTED
 PHASE 5 FRONTEND:       NOT STARTED
 
-Test suite: 29/29 unit tests passing (all on synthetic data — no real BGP data yet)
-Git commits: 2 commits on master branch
-Real BGP data: None downloaded yet — data/ directories are empty
+Test suite: 29/29 unit tests passing (100% pass)
+Git commits: 3 commits on master branch
+Real BGP data: updates.20260803.0000.gz (RIPE RIS rrc00) — 50,000 raw records -> 41,278 clean records in data/processed/
 
 ---
 
 ## Completed Work
+
+### Real BGP Data Acquisition & Parsing
+- Downloaded `updates.20260803.0000.gz` (4.73 MB compressed) from RIPE RIS (`rrc00`)
+- Updated `bgp_parser.py` with `_get_type_val` to parse `mrtparse` dictionary types (`{2: 'UPDATE'}`)
+- Parsed 50,000 raw BGP records (8,075 unique prefixes, 1,535 origin ASes, 51 peer routers)
+- Cleaned dataset with `cleaner.py`: 41,278 clean records (8,722 duplicate records dropped)
+- Extracted time-window features with `extractor.py` (added `window_seconds` support for sub-minute windows)
+- Trained Isolation Forest on real BGP features (`data/features/features_w5s.parquet`)
+- Anomaly detection output: 8 time windows, 1 anomaly detected (window `00:00:20`, score `-0.0193`, update volume drop)
+- Created exploratory analysis notebook: `notebooks/01_data_exploration.ipynb`
 
 ### Environment Verified
 Python 3.12.10, Git 2.45.2, Node.js 20.16.0, npm 10.8.1, Docker 28.3.2, PostgreSQL 17.5

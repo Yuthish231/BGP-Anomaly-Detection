@@ -100,9 +100,19 @@ class BGPFeatureExtractor:
                      this aligns naturally with the raw data cadence.
     """
 
-    def __init__(self, window_minutes: int = DEFAULT_WINDOW_MINUTES):
+    def __init__(
+        self,
+        window_minutes: int = DEFAULT_WINDOW_MINUTES,
+        window_seconds: int | None = None,
+    ):
         self.window_minutes = window_minutes
-        self._window_label  = f"{window_minutes}min"
+        self.window_seconds = window_seconds
+        if window_seconds is not None:
+            self._window_label = f"{window_seconds}s"
+            self._window_delta = pd.Timedelta(seconds=window_seconds)
+        else:
+            self._window_label = f"{window_minutes}min"
+            self._window_delta = pd.Timedelta(minutes=window_minutes)
 
     # ------------------------------------------------------------------
     # Public interface
@@ -223,7 +233,7 @@ class BGPFeatureExtractor:
             row = {
                 # Time window identifier
                 "window_start":          window_start,
-                "window_end":            window_start + pd.Timedelta(minutes=self.window_minutes),
+                "window_end":            window_start + self._window_delta,
 
                 # Volume features
                 "announcement_count":    n_ann,

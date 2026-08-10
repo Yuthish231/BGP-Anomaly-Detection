@@ -48,7 +48,7 @@ import sys
 import logging
 import hashlib
 from pathlib import Path
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import requests
 from tqdm import tqdm
@@ -154,7 +154,7 @@ class BGPLoader:
 
         if date_str is None:
             # Default: one week ago (recent enough, far enough to be archived)
-            target_date = datetime.utcnow() - timedelta(days=7)
+            target_date = datetime.now(timezone.utc) - timedelta(days=7)
             date_str    = target_date.strftime("%Y%m%d")
 
         url      = self._build_url(date_str, time_str)
@@ -226,36 +226,46 @@ class BGPLoader:
             time      = time_str,
         )
 
-    def _download(self, url: str, dest: Path) -> Path:
-        """Stream-download url to dest, show progress, log SHA256."""
-        try:
-            resp = self.session.get(url, stream=True, timeout=60)
-            resp.raise_for_status()
-        except requests.HTTPError as exc:
-            logger.error("HTTP error downloading %s: %s", url, exc)
-            raise
+    def _download(self, url: str, dest: Path, max_retries: int = 3) -> Path:
+        """Stream-download url to dest with retries, show progress, log SHA256."""
+        for attempt in range(1, max_retries + 1):
+            try:
+                resp = self.session.get(url, stream=True, timeout=60)
+                resp.raise_for_status()
 
-        total   = int(resp.headers.get("Content-Length", 0))
-        sha256  = hashlib.sha256()
-        written = 0
+                total   = int(resp.headers.get("Content-Length", 0))
+                sha256  = hashlib.sha256()
+                written = 0
 
-        with open(dest, "wb") as fh, tqdm(
-            total=total,
-            unit="B",
-            unit_scale=True,
-            desc=dest.name,
-            leave=True,
-        ) as bar:
-            for chunk in resp.iter_content(chunk_size=65536):
-                fh.write(chunk)
-                sha256.update(chunk)
-                bar.update(len(chunk))
-                written += len(chunk)
+                temp_dest = dest.with_suffix(".tmp")
+                with open(temp_dest, "wb") as fh, tqdm(
+                    total=total,
+                    unit="B",
+                    unit_scale=True,
+                    desc=dest.name,
+                    leave=True,
+                ) as bar:
+                    for chunk in resp.iter_content(chunk_size=65536):
+                        if chunk:
+                            fh.write(chunk)
+                            sha256.update(chunk)
+                            bar.update(len(chunk))
+                            written += len(chunk)
 
-        logger.info(
-            "Downloaded %s → %s (%.1f KB, SHA256: %s...)",
-            url, dest, written / 1024, sha256.hexdigest()[:16],
-        )
+                if temp_dest.exists():
+                    temp_dest.replace(dest)
+
+                logger.info(
+                    "Downloaded %s -> %s (%.1f KB, SHA256: %s...)",
+                    url, dest, written / 1024, sha256.hexdigest()[:16],
+                )
+                return dest
+            except Exception as exc:
+                logger.warning("Download attempt %d/%d failed for %s: %s", attempt, max_retries, url, exc)
+                if attempt == max_retries:
+                    raise
+                import time
+                time.sleep(2 * attempt)
         return dest
 
 
@@ -284,8 +294,8 @@ def main() -> None:
 
     size_kb = path.stat().st_size / 1024
     print()
-    print(f"  ✓ File saved  : {path}")
-    print(f"  ✓ File size   : {size_kb:.1f} KB (compressed)")
+    print(f"  [OK] File saved  : {path}")
+    print(f"  [OK] File size   : {size_kb:.1f} KB (compressed)")
     print()
     print("Next step: run `python -m src.parsing.bgp_parser`")
     print("=" * 60)

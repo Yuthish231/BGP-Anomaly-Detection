@@ -25,10 +25,7 @@ app = FastAPI(
 async def health_check():
     """Health check endpoint."""
     return {"status": "ok", "phase": "development"}
+    
 
 
-# TODO Phase 3:
-# - /api/events    — paginated BGP event query
-# - /api/anomalies — list detected anomalies
-# - /api/stats     — routing statistics
-# - /api/predict   — run prediction on new data
+

@@ -280,7 +280,7 @@ def main() -> None:
 
         out = DATA_PROCESSED_DIR / f"{pf.stem}_clean.parquet"
         df_clean.to_parquet(out, index=False, compression="snappy")
-        print(f"✓ Cleaned: {pf.name} → {out.name} ({len(df_clean):,} records)")
+        print(f"  [OK] Cleaned: {pf.name} -> {out.name} ({len(df_clean):,} records)")
 
 
 if __name__ == "__main__":
