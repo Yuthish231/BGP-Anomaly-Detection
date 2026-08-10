@@ -102,7 +102,7 @@ class BGPFeatureExtractor:
 
     def __init__(self, window_minutes: int = DEFAULT_WINDOW_MINUTES):
         self.window_minutes = window_minutes
-        self._window_label  = f"{window_minutes}T"
+        self._window_label  = f"{window_minutes}min"
 
     # ------------------------------------------------------------------
     # Public interface

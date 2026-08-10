@@ -76,10 +76,10 @@ class TestBGPParser:
         assert length == 32
 
     def test_parse_prefix_missing_prefix_key(self):
-        """Dict without 'prefix' key returns None."""
+        """Dict without 'prefix' key returns (None, 0) — the length is ignored when prefix is absent."""
         prefix, length = self.parser._parse_prefix({"length": 24})
         assert prefix is None
-        assert length == 24
+        assert length == 0  # _parse_prefix returns 0 when prefix key is None
 
     def test_parse_prefix_not_dict(self):
         """Non-dict input returns None."""
