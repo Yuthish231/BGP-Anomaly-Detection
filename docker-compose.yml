@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  # ─────────────────────────────────────────────
+  # PostgreSQL — BGP event and feature storage
+  # ─────────────────────────────────────────────
+  postgres:
+    image: postgres:17-alpine
+    container_name: bgp_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bgp_anomaly}
+      POSTGRES_USER: ${POSTGRES_USER:-bgp_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_securely}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bgp_user} -d ${POSTGRES_DB:-bgp_anomaly}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─────────────────────────────────────────────
+  # FastAPI Backend (later phase)
+  # ─────────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: bgp_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=${POSTGRES_DB:-bgp_anomaly}
+      - POSTGRES_USER=${POSTGRES_USER:-bgp_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-change_me_securely}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    profiles:
+      - backend    # Only started with: docker compose --profile backend up
+
+volumes:
+  postgres_data:
+    driver: local

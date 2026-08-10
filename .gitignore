@@ -1,0 +1,95 @@
+# =============================================================================
+# BGP Anomaly Detection — .gitignore
+# =============================================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+.env
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data files — keep structure, ignore large raw data
+data/raw/*.bz2
+data/raw/*.gz
+data/raw/*.mrt
+data/raw/*.dump
+data/raw/*.rib
+data/raw/*.updates
+data/processed/*.parquet
+data/processed/*.csv
+data/features/*.parquet
+data/features/*.csv
+
+# Keep sample data
+!data/samples/
+
+# Trained models (large binary files)
+models/trained/*.pkl
+models/trained/*.joblib
+models/trained/*.h5
+models/trained/*.pt
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# IDE / Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Testing / Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Node.js (frontend)
+frontend/node_modules/
+frontend/.next/
+frontend/dist/
+frontend/build/
+frontend/.env.local
+
+# Docker
+.docker/
+
+# OS
+*.DS_Store
+desktop.ini

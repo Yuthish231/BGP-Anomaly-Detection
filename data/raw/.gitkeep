@@ -1,0 +1,3 @@
+# Keep data directory structure in git
+# (actual data files are excluded by .gitignore)
+.gitkeep

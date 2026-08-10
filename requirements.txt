@@ -1,0 +1,54 @@
+# =============================================================================
+# BGP Anomaly Detection — Python Dependencies
+# Python 3.12+
+# Generated: 2026-08-10
+# =============================================================================
+
+# --- BGP / MRT Parsing ---
+# pybgpstream requires system-level bgpstream library; use mrtparse for pure-Python MRT parsing
+mrtparse>=2.2.0
+
+# --- Data Processing ---
+pandas>=2.2.0
+numpy>=1.26.0
+pyarrow>=15.0.0          # Parquet read/write support
+
+# --- Machine Learning ---
+scikit-learn>=1.4.0      # Isolation Forest, Random Forest, preprocessing, metrics
+xgboost>=2.0.0           # XGBoost classifier
+
+# --- Visualization (analysis notebooks) ---
+matplotlib>=3.8.0
+plotly>=5.20.0
+seaborn>=0.13.0
+
+# --- Networking / Download ---
+requests>=2.31.0
+tqdm>=4.66.0             # Progress bars for data downloads
+
+# --- Configuration / Utilities ---
+python-dotenv>=1.0.0     # Load .env files
+pyyaml>=6.0.1            # YAML config files
+loguru>=0.7.2            # Structured logging
+
+# --- Backend (FastAPI) ---
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+pydantic>=2.6.0
+
+# --- Database ---
+sqlalchemy>=2.0.0
+psycopg2-binary>=2.9.9   # PostgreSQL driver
+
+# --- Jupyter / Notebooks ---
+jupyter>=1.0.0
+ipykernel>=6.29.0
+ipywidgets>=8.1.0
+
+# --- Testing ---
+pytest>=8.1.0
+pytest-cov>=5.0.0
+
+# --- Code Quality ---
+black>=24.0.0
+flake8>=7.0.0
