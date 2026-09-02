@@ -29,12 +29,14 @@ DATA_RAW_DIR      = PROJECT_ROOT / os.getenv("DATA_RAW_DIR",       "data/raw")
 DATA_PROCESSED_DIR = PROJECT_ROOT / os.getenv("DATA_PROCESSED_DIR", "data/processed")
 DATA_FEATURES_DIR  = PROJECT_ROOT / os.getenv("DATA_FEATURES_DIR",  "data/features")
 DATA_SAMPLES_DIR   = PROJECT_ROOT / os.getenv("DATA_SAMPLES_DIR",   "data/samples")
+DATA_EXTERNAL_DIR  = PROJECT_ROOT / os.getenv("DATA_EXTERNAL_DIR",  "data/external")
 MODELS_DIR         = PROJECT_ROOT / os.getenv("MODELS_DIR",         "models/trained")
+RUNS_DIR           = PROJECT_ROOT / os.getenv("RUNS_DIR",           "runs")
 NOTEBOOKS_DIR      = PROJECT_ROOT / "notebooks"
 
 # Ensure directories exist when config is imported
 for _d in [DATA_RAW_DIR, DATA_PROCESSED_DIR, DATA_FEATURES_DIR,
-           DATA_SAMPLES_DIR, MODELS_DIR]:
+           DATA_SAMPLES_DIR, DATA_EXTERNAL_DIR, MODELS_DIR, RUNS_DIR]:
     _d.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------------------
@@ -46,7 +48,23 @@ RANDOM_SEED: int = int(os.getenv("RANDOM_SEED", 42))
 # BGP Data Sources
 # ---------------------------------------------------------------------------
 RIPE_RIS_BASE_URL    = os.getenv("RIPE_RIS_BASE_URL",    "https://data.ris.ripe.net")
-ROUTEVIEWS_BASE_URL  = os.getenv("ROUTEVIEWS_BASE_URL",  "http://archive.routeviews.org")
+ROUTEVIEWS_BASE_URL  = os.getenv("ROUTEVIEWS_BASE_URL",  "https://archive.routeviews.org")
+
+# Default collector used by the loader/parser when none is given.
+# rrc00 is RIPE's multi-hop "global" collector with the broadest peer set.
+DEFAULT_COLLECTOR: str = os.getenv("DEFAULT_COLLECTOR", "rrc00")
+
+# Concurrent HTTP downloads. RIPE tolerates modest parallelism; keep this
+# low enough to stay a well-behaved consumer of a free public archive.
+DOWNLOAD_WORKERS: int = int(os.getenv("DOWNLOAD_WORKERS", 6))
+
+# ---------------------------------------------------------------------------
+# MRT Parsing
+# ---------------------------------------------------------------------------
+# "auto"     — use pybgpkit-parser when installed, else mrtparse
+# "bgpkit"   — force the Rust-backed parser (raises if not installed)
+# "mrtparse" — force the pure-Python fallback
+PARSER_BACKEND: str = os.getenv("PARSER_BACKEND", "auto")
 
 # ---------------------------------------------------------------------------
 # PostgreSQL
@@ -66,14 +84,48 @@ DATABASE_URL      = (
 # ---------------------------------------------------------------------------
 # Time-window sizes (in minutes) for aggregated features
 FEATURE_WINDOWS_MINUTES: list[int] = [1, 5, 15, 60]
-DEFAULT_WINDOW_MINUTES: int = int(os.getenv("FEATURE_WINDOW_MINUTES", 5))
+DEFAULT_WINDOW_MINUTES: int = int(os.getenv("FEATURE_WINDOW_MINUTES", 1))
+
+# Per-prefix feature rows explode combinatorially (windows x prefixes).
+# Only keep prefix-windows with at least this many updates — a prefix that
+# was announced once in a window carries no behavioural signal and would
+# otherwise dominate the dataset with near-identical near-zero rows.
+PREFIX_MIN_UPDATES_PER_WINDOW: int = int(os.getenv("PREFIX_MIN_UPDATES_PER_WINDOW", 2))
 
 # ---------------------------------------------------------------------------
 # Isolation Forest
 # ---------------------------------------------------------------------------
-ISOLATION_FOREST_N_ESTIMATORS:  int   = int(   os.getenv("ISOLATION_FOREST_N_ESTIMATORS",  100))
-ISOLATION_FOREST_CONTAMINATION: float = float( os.getenv("ISOLATION_FOREST_CONTAMINATION", 0.05))
-# contamination = expected proportion of anomalies (5% is a reasonable starting assumption)
+ISOLATION_FOREST_N_ESTIMATORS:  int   = int(   os.getenv("ISOLATION_FOREST_N_ESTIMATORS",  200))
+ISOLATION_FOREST_CONTAMINATION: float = float( os.getenv("ISOLATION_FOREST_CONTAMINATION", 0.02))
+# contamination = expected proportion of anomalies. It sets the decision
+# threshold, NOT the fit. Treat it as a hyperparameter to sweep, never as a
+# measurement of how many anomalies the data contains.
+
+# ---------------------------------------------------------------------------
+# Streaming detector (River Half-Space Trees) — Phase 5 real-time inference
+# ---------------------------------------------------------------------------
+HST_N_TREES:      int = int(os.getenv("HST_N_TREES", 40))
+HST_HEIGHT:       int = int(os.getenv("HST_HEIGHT", 8))
+HST_WINDOW_SIZE:  int = int(os.getenv("HST_WINDOW_SIZE", 250))
+# Score above this is reported as an anomaly by the streaming detector.
+HST_THRESHOLD:  float = float(os.getenv("HST_THRESHOLD", 0.9))
+
+# ---------------------------------------------------------------------------
+# RPKI (Resource Public Key Infrastructure) validation
+# ---------------------------------------------------------------------------
+# Validated ROA Payload dumps. RIPE publishes a daily archive per trust
+# anchor; the "rpki-client" JSON from Cloudflare is a convenient live union
+# of all five RIRs. Both are free and require no registration.
+RPKI_VRP_URL: str = os.getenv(
+    "RPKI_VRP_URL", "https://rpki.cloudflare.com/rpki.json"
+)
+RPKI_CACHE_DAYS: int = int(os.getenv("RPKI_CACHE_DAYS", 1))
+
+# ---------------------------------------------------------------------------
+# Evaluation
+# ---------------------------------------------------------------------------
+# Fraction of windows to corrupt when running synthetic anomaly injection.
+INJECTION_RATE: float = float(os.getenv("INJECTION_RATE", 0.02))
 
 # ---------------------------------------------------------------------------
 # Logging

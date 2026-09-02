@@ -1,0 +1,127 @@
+{
+  "model_type": "random_forest",
+  "created_utc": "2026-08-29T13:37:15.414658+00:00",
+  "random_seed": 42,
+  "feature_cols": [
+    "prefix_length",
+    "announcement_count",
+    "withdrawal_count",
+    "total_update_count",
+    "withdrawal_ratio",
+    "unique_origin_as_count",
+    "new_origin_count",
+    "unique_as_path_count",
+    "avg_as_path_length",
+    "min_as_path_length",
+    "max_as_path_length",
+    "std_as_path_length",
+    "max_prepend_count",
+    "as_loop_count",
+    "unique_peer_count",
+    "dup_announcement_count",
+    "path_change_count",
+    "aw_flip_count",
+    "wa_flip_count",
+    "avg_inter_update_s"
+  ],
+  "cv_results": [
+    {
+      "fold": 1,
+      "n_train": 6301,
+      "n_test": 6298,
+      "test_positives": 43,
+      "precision": 0.625,
+      "recall": 0.1163,
+      "f1": 0.1961,
+      "avg_precision": 0.1167,
+      "roc_auc": 0.6511,
+      "fpr": 0.0005
+    },
+    {
+      "fold": 2,
+      "n_train": 12599,
+      "n_test": 6298,
+      "test_positives": 27,
+      "precision": 0.0769,
+      "recall": 0.037,
+      "f1": 0.05,
+      "avg_precision": 0.0392,
+      "roc_auc": 0.8921,
+      "fpr": 0.0019
+    },
+    {
+      "fold": 3,
+      "n_train": 18897,
+      "n_test": 6298,
+      "test_positives": 32,
+      "precision": 0.0435,
+      "recall": 0.0312,
+      "f1": 0.0364,
+      "avg_precision": 0.04,
+      "roc_auc": 0.8459,
+      "fpr": 0.0035
+    }
+  ],
+  "feature_importance": [
+    [
+      "unique_peer_count",
+      0.15355
+    ],
+    [
+      "avg_inter_update_s",
+      0.12083
+    ],
+    [
+      "dup_announcement_count",
+      0.10407
+    ],
+    [
+      "unique_as_path_count",
+      0.09081
+    ],
+    [
+      "new_origin_count",
+      0.06747
+    ],
+    [
+      "path_change_count",
+      0.05997
+    ],
+    [
+      "announcement_count",
+      0.05834
+    ],
+    [
+      "std_as_path_length",
+      0.05792
+    ],
+    [
+      "total_update_count",
+      0.05411
+    ],
+    [
+      "avg_as_path_length",
+      0.04818
+    ],
+    [
+      "prefix_length",
+      0.03533
+    ],
+    [
+      "withdrawal_ratio",
+      0.02754
+    ],
+    [
+      "max_as_path_length",
+      0.02732
+    ],
+    [
+      "min_as_path_length",
+      0.02142
+    ],
+    [
+      "max_prepend_count",
+      0.0204
+    ]
+  ]
+}

@@ -1,25 +1,43 @@
 """
 src/models/random_forest.py
 ============================
-Random Forest — Supervised BGP Anomaly Classifier (Phase 2)
+Random Forest — Supervised BGP Anomaly Classifier
 
-This module is a stub for Phase 2 (supervised learning).
-It will be implemented once a labelled dataset is available.
+IMPLEMENTED. See src/models/supervised.py for the actual implementation;
+this module is a thin alias kept because the project structure documents
+this filename.
 
-Labelling strategy options:
-1. RIPE BGP anomaly ground truth from academic datasets (e.g., CAIDA prefix
-   hijacking events, publicly documented incidents).
-2. Pseudo-labelling: use Isolation Forest predictions as noisy labels, then
-   refine with Random Forest.
-3. Manual labelling of a small subset using known BGP events
-   (YouTube hijack 2008, etc.)
+Historical note
+---------------
+This file used to raise NotImplementedError, on the reasoning that no
+reliable labelled dataset existed. That constraint has been lifted by
+src/labeling/, which provides three independent, non-circular label
+sources (RPKI validation, a documented-incident catalogue, and synthetic
+injection). See the module docstring of supervised.py for which source is
+appropriate for training versus testing.
 
-Do NOT implement this until a labelling strategy is confirmed.
+Usage
+-----
+    from src.models.random_forest import RandomForestDetector
+
+    clf = RandomForestDetector()
+    report = clf.fit_evaluate(features_df, labels)
+
+    python -m src.models.supervised --features F.parquet --truth T.parquet \
+        --algorithm random_forest
 """
 
-# Placeholder for Phase 2
-raise NotImplementedError(
-    "Random Forest classifier is a Phase 2 component.\n"
-    "It will be implemented after a reliable labelled dataset is established.\n"
-    "See docs/dataset.md for labelling strategy options."
-)
+from src.models.supervised import SupervisedDetector
+
+
+class RandomForestDetector(SupervisedDetector):
+    """SupervisedDetector pinned to the Random Forest algorithm."""
+
+    def __init__(self, **kwargs):
+        kwargs.pop("algorithm", None)
+        super().__init__(algorithm="random_forest", **kwargs)
+
+
+if __name__ == "__main__":
+    from src.models.supervised import main
+    main()

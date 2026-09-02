@@ -5,67 +5,126 @@ BGP Feature Extraction and Engineering
 
 Responsibility
 --------------
-Transform cleaned, structured BGP records into a machine-learning-ready
-feature matrix.
+Transform cleaned, structured BGP records into machine-learning-ready
+feature matrices at two levels of granularity.
 
-Feature Design Philosophy
---------------------------
-BGP anomalies manifest across multiple dimensions:
-1. SPATIAL  — which prefixes and ASes are involved
-2. TEMPORAL — how rapidly do routing changes occur
-3. STRUCTURAL — what does the AS path look like
+Why two levels
+--------------
+The original design produced a single feature row per time window,
+aggregated over every prefix the collector saw. That is the right shape
+for detecting large-scale INSTABILITY — worm outbreaks, mass withdrawals,
+big leaks — and it matches the established literature (the 37-feature
+collector-level formulation used by Al-Rousan & Trajkovic and its
+descendants).
 
-No single feature reliably detects all anomaly types. We extract a
-comprehensive set and let the ML model determine what matters.
+It is the wrong shape for detecting a PREFIX HIJACK. A hijack of one
+prefix out of the ~8,000 active in a five-minute window moves a
+collector-level average by a fraction of a percent. The signal is real but
+it is averaged into nothing. This is a dilution problem, not a modelling
+problem — no amount of tuning recovers information that aggregation has
+already discarded.
 
-Feature Catalogue
+So both are extracted:
+
+  level="collector"  one row per (window)
+                     -> instability, worms, mass withdrawal, big leaks
+                     -> small dataset, cheap, matches prior work
+
+  level="prefix"     one row per (window, prefix)
+                     -> hijacks, MOAS conflicts, per-prefix flapping
+                     -> large dataset, and each alert names a prefix,
+                        which is what a dashboard and an operator need
+
+The collector level answers "is something wrong right now?". The prefix
+level answers "with what?". A dissertation that only has the first cannot
+demonstrate hijack detection, which is the headline use case.
+
+Implementation: DuckDB over Parquet
+------------------------------------
+The previous implementation iterated windows in Python and ran a nested
+``groupby`` per prefix inside each window. That is O(n) interpreted work
+per record. It was tolerable at 41k records; a single day of rrc00 is
+~100M records and it would not finish.
+
+Feature extraction is now a set of SQL aggregations executed by DuckDB,
+which:
+  - reads the Parquet directory directly, streaming and out-of-core, so
+    a week of data does not need to fit in RAM;
+  - runs vectorised and multi-threaded;
+  - accepts a pandas DataFrame as a drop-in source for unit tests, so the
+    same SQL is exercised in tests and in production.
+
+Feature catalogue
 -----------------
+Record-level derivations (SQL, per update):
 
-Route-level features (per BGP UPDATE record):
-  as_path_length      : Number of AS hops. Long paths can indicate
-                        route leaks; short paths for globally routed prefixes
-                        can indicate hijacking (AS inserts itself close to origin).
-  unique_as_count     : Number of distinct ASes in the path.
-                        Loops/repeated ASes are BGP violations.
-  origin_as           : The AS originating the prefix (last in AS_PATH).
-                        Sudden changes in origin AS are a hijacking signal.
-  has_as_loop         : Boolean. AS_PATH should never repeat an AS number
-                        (loop detection is built into BGP, but anomalies occur).
-  prefix_length       : CIDR length. Very specific prefixes (/24 and more
-                        specific) can be used to "traffic engineer" a hijack,
-                        because BGP prefers more-specific routes.
+  path_len          Number of AS hops.
+  uniq_as           Distinct ASes in the path.
+  dedup_len         Path length after collapsing consecutive repeats.
+  prepend_count     path_len - dedup_len. AS prepending is normal traffic
+                    engineering, but extreme prepending is a known
+                    hijack-visibility tactic.
+  has_loop          dedup_len > uniq_as, i.e. an AS reappears
+                    non-consecutively. A genuine protocol violation, as
+                    distinct from prepending.
+  is_very_specific  /25+ for IPv4, /49+ for IPv6.
+  is_host_route     /32 for IPv4, /128 for IPv6.
 
-Time-window aggregated features (configurable window W minutes):
-  announcement_count  : Total announcements in window W.
-                        Bursts correlate with route flapping or hijacking events.
-  withdrawal_count    : Total withdrawals in window W.
-                        High withdrawals can indicate link failures or attacks.
-  unique_prefix_count : Number of distinct prefixes seen in window.
-  unique_origin_as_count : Number of distinct origin ASes.
-                        A sudden spike may indicate a hijack affecting many prefixes.
-  avg_as_path_length  : Average path length in window. Rises during leaks.
-  max_as_path_length  : Maximum observed path length. Outlier detection signal.
-  origin_change_count : Number of times origin AS changed for same prefix.
-                        THIS IS A PRIMARY HIJACKING SIGNAL.
-  path_change_count   : Number of AS_PATH changes for same prefix.
-  avg_inter_update_s  : Mean time (seconds) between consecutive updates.
-                        Very low values indicate route flapping.
-  withdrawal_ratio    : withdrawals / (announcements + withdrawals).
-                        High ratio during normal times is unusual.
+  NOTE on address families: the previous implementation compared
+  prefix_length against 25 and 32 unconditionally. Applied to IPv6 that is
+  meaningless — a /32 IPv6 allocation is a large ISP block, not a host
+  route, and essentially every IPv6 prefix is "more specific than /25".
+  Since the parser now emits IPv6 (it previously dropped all of it), these
+  thresholds had to become address-family aware or roughly 40% of records
+  would be systematically mislabelled.
+
+Update-taxonomy flags (per prefix+peer, via LAG) — after Labovitz et al.:
+
+  aadup             A followed by A with an IDENTICAL path. Pathological
+                    duplicate; strongly associated with route flapping.
+  aadiff            A followed by A with a DIFFERENT path. A genuine path
+                    change.
+  awflip / waflip   Announce->Withdraw and Withdraw->Announce transitions.
+                    Rapid alternation is the definition of flapping.
+
+First-occurrence flags (via ROW_NUMBER over the whole dataset):
+
+  new_prefix_origin First time this (prefix, origin AS) pair is seen.
+                    The core hijack primitive: somebody new is claiming it.
+  new_edge          First time this AS adjacency (ASx -> ASy) is seen.
+                    Hijacks and leaks create AS-path edges that never
+                    existed before. This detects the MainOne/Google class
+                    of leak, where the origin AS stays perfectly legitimate
+                    and origin-based features are silent.
+
+  WARM-UP CAVEAT: in the first window everything is "first seen" by
+  construction. ``drop_warmup=True`` (the default) discards the leading
+  window so these features are not trivially saturated.
+
+Collector-level aggregates add volume, address-family mix, Shannon entropy
+over prefix/origin/peer distributions (concentration vs. spread — a hijack
+of one prefix seen by many peers looks different from broad churn), AS-path
+statistics, MOAS counts and inter-arrival timing.
+
+Prefix-level aggregates add per-prefix origin/path/peer counts, a MOAS
+flag, flap counts, and the same timing measures scoped to one prefix.
 
 Usage
 -----
-As a module:
     from src.features.extractor import BGPFeatureExtractor
-    extractor = BGPFeatureExtractor(window_minutes=5)
-    features_df = extractor.extract(clean_df)
+
+    ex = BGPFeatureExtractor(window_minutes=5)
+    collector_df = ex.extract("data/processed/*.parquet")
+    prefix_df    = ex.extract_prefix_level("data/processed/*.parquet")
 
 From the command line:
     python -m src.features.extractor
+    python -m src.features.extractor --window 5min --level both
 """
 
 import sys
 import logging
+import argparse
 from pathlib import Path
 
 import pandas as pd
@@ -78,8 +137,8 @@ from src.config import (
     DATA_PROCESSED_DIR,
     DATA_FEATURES_DIR,
     DEFAULT_WINDOW_MINUTES,
+    PREFIX_MIN_UPDATES_PER_WINDOW,
     LOG_LEVEL,
-    RANDOM_SEED,
 )
 
 logging.basicConfig(
@@ -89,193 +148,510 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+# ---------------------------------------------------------------------------
+# Shared SQL: per-record enrichment
+# ---------------------------------------------------------------------------
+# Built once and reused by both aggregation levels so the two feature sets
+# can never drift apart in how they define a loop, a prepend or a flap.
+_ENRICH_SQL = """
+WITH base AS (
+    SELECT
+        time_bucket(INTERVAL {window}, timestamp) AS window_start,
+        timestamp,
+        prefix,
+        CAST(prefix_length AS INTEGER)            AS prefix_length,
+        COALESCE(origin_as, '')                   AS origin_as,
+        COALESCE(as_path, '')                     AS as_path,
+        update_type,
+        CAST(peer_as AS VARCHAR)                  AS peer_as,
+        COALESCE(CAST(peer_ip AS VARCHAR), '')    AS peer_ip,
+        COALESCE(is_ipv6, contains(prefix, ':'))  AS is_ipv6,
+        CASE
+            WHEN as_path IS NULL OR as_path = '' THEN CAST([] AS VARCHAR[])
+            ELSE str_split(as_path, ' ')
+        END                                       AS path_arr
+    FROM src
+),
+enriched AS (
+    SELECT
+        *,
+        (update_type = 'A')                       AS is_ann,
+        (update_type = 'W')                       AS is_wdr,
+        len(path_arr)                             AS path_len,
+        len(list_distinct(path_arr))              AS uniq_as,
+        -- Length after collapsing consecutive duplicates. Isolating
+        -- prepending (consecutive) from looping (non-consecutive).
+        CASE WHEN len(path_arr) = 0 THEN 0 ELSE
+            len(list_filter(
+                range(1, len(path_arr) + 1),
+                i -> i = 1 OR path_arr[i] <> path_arr[i - 1]
+            ))
+        END                                       AS dedup_len,
+        -- Address-family-aware prefix specificity
+        CASE WHEN is_ipv6 THEN prefix_length >= 49 ELSE prefix_length >= 25 END
+                                                  AS is_very_specific,
+        CASE WHEN is_ipv6 THEN prefix_length = 128 ELSE prefix_length = 32 END
+                                                  AS is_host_route
+    FROM base
+),
+sequenced AS (
+    SELECT
+        *,
+        dedup_len - uniq_as > 0                   AS has_loop,
+        path_len - dedup_len                      AS prepend_count,
+        -- Update taxonomy, scoped to one prefix as seen by one peer.
+        -- Mixing peers here would invent transitions that no router saw.
+        LAG(update_type) OVER w                   AS prev_type,
+        LAG(as_path)     OVER w                   AS prev_path,
+        -- First occurrence of this (prefix, origin) pair anywhere in the run
+        ROW_NUMBER() OVER (
+            PARTITION BY prefix, origin_as ORDER BY timestamp
+        ) = 1                                     AS new_prefix_origin
+    FROM enriched
+    WINDOW w AS (PARTITION BY prefix, peer_ip ORDER BY timestamp)
+),
+flagged AS (
+    SELECT
+        *,
+        (prev_type = 'A' AND update_type = 'A' AND prev_path =  as_path) AS aadup,
+        (prev_type = 'A' AND update_type = 'A' AND prev_path <> as_path) AS aadiff,
+        (prev_type = 'A' AND update_type = 'W')                          AS awflip,
+        (prev_type = 'W' AND update_type = 'A')                          AS waflip
+    FROM sequenced
+)
+"""
+
+# AS-path adjacency ("edge") novelty, computed separately because it
+# requires exploding each path into consecutive pairs.
+_EDGE_SQL = """
+, edge_rows AS (
+    SELECT
+        window_start,
+        timestamp,
+        unnest(list_transform(
+            range(1, len(path_arr)),
+            i -> path_arr[i] || '>' || path_arr[i + 1]
+        )) AS edge
+    FROM flagged
+    WHERE len(path_arr) >= 2
+),
+edge_novelty AS (
+    SELECT
+        window_start,
+        ROW_NUMBER() OVER (PARTITION BY edge ORDER BY timestamp) = 1 AS is_new_edge
+    FROM edge_rows
+),
+edge_agg AS (
+    SELECT
+        window_start,
+        COUNT(*)                          AS as_edge_count,
+        SUM(CASE WHEN is_new_edge THEN 1 ELSE 0 END) AS new_as_edge_count
+    FROM edge_novelty
+    GROUP BY window_start
+)
+"""
+
+# ---------------------------------------------------------------------------
+# Collector-level aggregation
+# ---------------------------------------------------------------------------
+_COLLECTOR_AGG_SQL = """
+, win AS (
+    SELECT
+        window_start,
+
+        -- Volume
+        SUM(CASE WHEN is_ann THEN 1 ELSE 0 END)          AS announcement_count,
+        SUM(CASE WHEN is_wdr THEN 1 ELSE 0 END)          AS withdrawal_count,
+        COUNT(*)                                          AS total_update_count,
+
+        -- Address family mix. Only measurable now that IPv6 is parsed.
+        SUM(CASE WHEN is_ipv6 THEN 1 ELSE 0 END)         AS ipv6_update_count,
+
+        -- Diversity
+        COUNT(DISTINCT prefix)                            AS unique_prefix_count,
+        COUNT(DISTINCT CASE WHEN is_ann THEN origin_as END) AS unique_origin_as_count,
+        COUNT(DISTINCT peer_as)                           AS unique_peer_count,
+        COUNT(DISTINCT CASE WHEN is_ann THEN as_path END) AS unique_as_path_count,
+
+        -- Shannon entropy of the update distribution. Low entropy means the
+        -- window's churn is concentrated on a few prefixes/origins, which is
+        -- what a targeted event looks like; high entropy means broad churn.
+        COALESCE(entropy(prefix), 0.0)                    AS prefix_entropy,
+        COALESCE(entropy(CASE WHEN is_ann THEN origin_as END), 0.0)
+                                                          AS origin_as_entropy,
+        COALESCE(entropy(peer_as), 0.0)                   AS peer_entropy,
+
+        -- AS path statistics (announcements only: withdrawals carry no path)
+        COALESCE(AVG(CASE WHEN is_ann THEN path_len END), 0.0) AS avg_as_path_length,
+        COALESCE(MAX(CASE WHEN is_ann THEN path_len END), 0)   AS max_as_path_length,
+        COALESCE(MIN(CASE WHEN is_ann THEN path_len END), 0)   AS min_as_path_length,
+        COALESCE(STDDEV_POP(CASE WHEN is_ann THEN path_len END), 0.0)
+                                                               AS std_as_path_length,
+        COALESCE(AVG(CASE WHEN is_ann THEN uniq_as END), 0.0)  AS avg_unique_as_count,
+        COALESCE(AVG(CASE WHEN is_ann THEN prepend_count END), 0.0)
+                                                               AS avg_prepend_count,
+        COALESCE(MAX(CASE WHEN is_ann THEN prepend_count END), 0)
+                                                               AS max_prepend_count,
+
+        -- Protocol / structural anomaly counts
+        SUM(CASE WHEN has_loop THEN 1 ELSE 0 END)              AS as_loop_count,
+        SUM(CASE WHEN is_host_route THEN 1 ELSE 0 END)         AS host_route_count,
+        SUM(CASE WHEN is_very_specific THEN 1 ELSE 0 END)      AS very_specific_count,
+        COALESCE(AVG(prefix_length), 0.0)                      AS avg_prefix_length,
+
+        -- Update taxonomy
+        SUM(CASE WHEN aadup  THEN 1 ELSE 0 END)                AS dup_announcement_count,
+        SUM(CASE WHEN aadiff THEN 1 ELSE 0 END)                AS path_change_count,
+        SUM(CASE WHEN awflip THEN 1 ELSE 0 END)                AS aw_flip_count,
+        SUM(CASE WHEN waflip THEN 1 ELSE 0 END)                AS wa_flip_count,
+
+        -- Novelty
+        SUM(CASE WHEN is_ann AND new_prefix_origin THEN 1 ELSE 0 END)
+                                                               AS new_prefix_origin_count,
+
+        -- Timing: mean gap between consecutive updates in the window.
+        -- Computed from the window span and count rather than by averaging
+        -- per-record diffs, which is equivalent and far cheaper.
+        COUNT(*)                                               AS _n,
+        epoch(MAX(timestamp) - MIN(timestamp))                 AS _span_s
+    FROM flagged
+    GROUP BY window_start
+),
+moas AS (
+    -- Prefixes announced by more than one origin AS inside one window.
+    -- A Multiple-Origin-AS conflict is the textbook hijack indicator
+    -- (Zhao et al., 2001). Counting DISTINCT origins per prefix and
+    -- then counting the prefixes that exceed one is the direct encoding.
+    SELECT
+        window_start,
+        COUNT(*) FILTER (WHERE n_origins > 1) AS moas_prefix_count,
+        COUNT(*) FILTER (WHERE n_paths   > 1) AS multipath_prefix_count
+    FROM (
+        SELECT
+            window_start,
+            prefix,
+            COUNT(DISTINCT origin_as) AS n_origins,
+            COUNT(DISTINCT as_path)   AS n_paths
+        FROM flagged
+        WHERE is_ann
+        GROUP BY window_start, prefix
+    )
+    GROUP BY window_start
+)
+SELECT
+    w.window_start,
+    w.window_start + INTERVAL {window}                     AS window_end,
+    w.announcement_count,
+    w.withdrawal_count,
+    w.total_update_count,
+    CASE WHEN w.total_update_count > 0
+         THEN w.withdrawal_count::DOUBLE / w.total_update_count ELSE 0.0 END
+                                                            AS withdrawal_ratio,
+    w.ipv6_update_count,
+    CASE WHEN w.total_update_count > 0
+         THEN w.ipv6_update_count::DOUBLE / w.total_update_count ELSE 0.0 END
+                                                            AS ipv6_ratio,
+    w.unique_prefix_count,
+    w.unique_origin_as_count,
+    w.unique_peer_count,
+    w.unique_as_path_count,
+    w.prefix_entropy,
+    w.origin_as_entropy,
+    w.peer_entropy,
+    w.avg_as_path_length,
+    w.max_as_path_length,
+    w.min_as_path_length,
+    w.std_as_path_length,
+    w.avg_unique_as_count,
+    w.avg_prepend_count,
+    w.max_prepend_count,
+    w.as_loop_count,
+    w.host_route_count,
+    w.very_specific_count,
+    w.avg_prefix_length,
+    w.dup_announcement_count,
+    w.path_change_count,
+    w.aw_flip_count,
+    w.wa_flip_count,
+    w.new_prefix_origin_count,
+    COALESCE(m.moas_prefix_count, 0)                        AS origin_change_count,
+    COALESCE(m.multipath_prefix_count, 0)                   AS multipath_prefix_count,
+    COALESCE(e.as_edge_count, 0)                            AS as_edge_count,
+    COALESCE(e.new_as_edge_count, 0)                        AS new_as_edge_count,
+    CASE WHEN w._n > 1 THEN w._span_s / (w._n - 1) ELSE 0.0 END
+                                                            AS avg_inter_update_s,
+    w.total_update_count::DOUBLE / {window_seconds}         AS updates_per_second
+FROM win w
+LEFT JOIN moas     m USING (window_start)
+LEFT JOIN edge_agg e USING (window_start)
+ORDER BY w.window_start
+"""
+
+# ---------------------------------------------------------------------------
+# Prefix-level aggregation
+# ---------------------------------------------------------------------------
+_PREFIX_AGG_SQL = """
+SELECT
+    window_start,
+    window_start + INTERVAL {window}                        AS window_end,
+    prefix,
+    ANY_VALUE(prefix_length)                                AS prefix_length,
+    ANY_VALUE(is_ipv6)                                      AS is_ipv6,
+
+    SUM(CASE WHEN is_ann THEN 1 ELSE 0 END)                 AS announcement_count,
+    SUM(CASE WHEN is_wdr THEN 1 ELSE 0 END)                 AS withdrawal_count,
+    COUNT(*)                                                 AS total_update_count,
+    CASE WHEN COUNT(*) > 0
+         THEN SUM(CASE WHEN is_wdr THEN 1 ELSE 0 END)::DOUBLE / COUNT(*)
+         ELSE 0.0 END                                        AS withdrawal_ratio,
+
+    -- Origin behaviour. n_origins > 1 within one window IS a MOAS conflict.
+    COUNT(DISTINCT CASE WHEN is_ann THEN origin_as END)      AS unique_origin_as_count,
+    (COUNT(DISTINCT CASE WHEN is_ann THEN origin_as END) > 1) AS is_moas,
+    SUM(CASE WHEN is_ann AND new_prefix_origin THEN 1 ELSE 0 END)
+                                                             AS new_origin_count,
+
+    -- Path behaviour
+    COUNT(DISTINCT CASE WHEN is_ann THEN as_path END)        AS unique_as_path_count,
+    COALESCE(AVG(CASE WHEN is_ann THEN path_len END), 0.0)   AS avg_as_path_length,
+    COALESCE(MIN(CASE WHEN is_ann THEN path_len END), 0)     AS min_as_path_length,
+    COALESCE(MAX(CASE WHEN is_ann THEN path_len END), 0)     AS max_as_path_length,
+    COALESCE(STDDEV_POP(CASE WHEN is_ann THEN path_len END), 0.0)
+                                                             AS std_as_path_length,
+    COALESCE(MAX(CASE WHEN is_ann THEN prepend_count END), 0) AS max_prepend_count,
+    SUM(CASE WHEN has_loop THEN 1 ELSE 0 END)                AS as_loop_count,
+
+    -- Visibility: how many distinct peers reported this prefix. A hijack
+    -- that only one peer sees is likely a local artefact; one that many
+    -- peers see has propagated.
+    COUNT(DISTINCT peer_as)                                  AS unique_peer_count,
+
+    -- Flapping
+    SUM(CASE WHEN aadup  THEN 1 ELSE 0 END)                  AS dup_announcement_count,
+    SUM(CASE WHEN aadiff THEN 1 ELSE 0 END)                  AS path_change_count,
+    SUM(CASE WHEN awflip THEN 1 ELSE 0 END)                  AS aw_flip_count,
+    SUM(CASE WHEN waflip THEN 1 ELSE 0 END)                  AS wa_flip_count,
+
+    ANY_VALUE(is_very_specific)                              AS is_very_specific,
+    CASE WHEN COUNT(*) > 1
+         THEN epoch(MAX(timestamp) - MIN(timestamp)) / (COUNT(*) - 1)
+         ELSE 0.0 END                                        AS avg_inter_update_s
+FROM flagged
+GROUP BY window_start, prefix
+HAVING COUNT(*) >= {min_updates}
+ORDER BY window_start, prefix
+"""
+
+
 class BGPFeatureExtractor:
     """
-    Extract and engineer features from cleaned BGP DataFrames.
+    Extract engineered features from cleaned BGP records.
 
     Parameters
     ----------
-    window_minutes : Time window for aggregated features (default 5 min).
-                     RIPE RIS update files are 5-minute intervals, so
-                     this aligns naturally with the raw data cadence.
+    window_minutes : Aggregation window in minutes (default from config).
+                     RIPE RIS publishes every 5 minutes, so 5 aligns with
+                     the file cadence; 1 gives 5x the rows from the same
+                     download and is usually the better trade for training.
+    window_seconds : Overrides window_minutes for sub-minute windows.
+                     Use only for diagnostics — at 5-second granularity a
+                     "count per window" measures parser interleaving rather
+                     than routing behaviour.
+    drop_warmup    : Discard the first window, where every first-occurrence
+                     feature is saturated by construction.
     """
 
     def __init__(
         self,
         window_minutes: int = DEFAULT_WINDOW_MINUTES,
         window_seconds: int | None = None,
+        drop_warmup: bool = True,
+        min_updates_per_prefix: int = PREFIX_MIN_UPDATES_PER_WINDOW,
     ):
         self.window_minutes = window_minutes
         self.window_seconds = window_seconds
+        self.drop_warmup = drop_warmup
+        self.min_updates_per_prefix = min_updates_per_prefix
+
         if window_seconds is not None:
             self._window_label = f"{window_seconds}s"
+            self._interval = f"'{window_seconds} seconds'"
+            self._window_secs = float(window_seconds)
             self._window_delta = pd.Timedelta(seconds=window_seconds)
         else:
             self._window_label = f"{window_minutes}min"
+            self._interval = f"'{window_minutes} minutes'"
+            self._window_secs = float(window_minutes * 60)
             self._window_delta = pd.Timedelta(minutes=window_minutes)
 
     # ------------------------------------------------------------------
     # Public interface
     # ------------------------------------------------------------------
 
-    def extract(self, df: pd.DataFrame) -> pd.DataFrame:
+    def extract(self, source) -> pd.DataFrame:
         """
-        Full feature extraction pipeline.
+        Collector-level features: one row per time window.
 
         Parameters
         ----------
-        df : Cleaned BGP DataFrame (output of BGPCleaner).
-
-        Returns
-        -------
-        pd.DataFrame where each row is a time-window observation
-        with all computed features.
+        source : A cleaned pandas DataFrame, a path to a Parquet file, or a
+                 glob such as "data/processed/*.parquet". Globs are read
+                 lazily by DuckDB — the data never has to fit in memory.
         """
-        if df.empty:
-            logger.warning("Empty DataFrame passed to extractor.")
-            return pd.DataFrame()
-
-        logger.info(
-            "Extracting features: %d records, window=%d min",
-            len(df), self.window_minutes,
+        sql = _ENRICH_SQL + _EDGE_SQL + _COLLECTOR_AGG_SQL
+        df = self._run(
+            sql,
+            source,
+            window=self._interval,
+            window_seconds=self._window_secs,
         )
+        if df.empty:
+            return df
+        df = self._finalise(df)
+        logger.info(
+            "Collector-level features: %d windows x %d columns (window=%s)",
+            len(df), len(df.columns), self._window_label,
+        )
+        return df
 
-        # Step 1: Record-level features
-        df = self._extract_record_features(df)
+    def extract_prefix_level(self, source) -> pd.DataFrame:
+        """
+        Prefix-level features: one row per (time window, prefix).
 
-        # Step 2: Time-window aggregated features
-        window_df = self._extract_window_features(df)
-
-        logger.info("Feature extraction complete: %d time-window observations.", len(window_df))
-        return window_df
+        Rows with fewer than ``min_updates_per_prefix`` updates in the
+        window are dropped. A prefix announced once carries no behavioural
+        signal, and including them would swamp the dataset with a huge mass
+        of identical near-zero rows that an unsupervised model would then
+        (correctly, but uselessly) treat as the definition of normal.
+        """
+        sql = _ENRICH_SQL + _PREFIX_AGG_SQL
+        df = self._run(
+            sql,
+            source,
+            window=self._interval,
+            min_updates=self.min_updates_per_prefix,
+        )
+        if df.empty:
+            return df
+        df = self._finalise(df)
+        logger.info(
+            "Prefix-level features: %d prefix-windows x %d columns (window=%s)",
+            len(df), len(df.columns), self._window_label,
+        )
+        return df
 
     def extract_record_level(self, df: pd.DataFrame) -> pd.DataFrame:
         """
-        Extract only record-level features (no time-window aggregation).
-        Useful when doing per-update analysis rather than windowed analysis.
+        Per-record derived columns, without any time aggregation.
+
+        Retained for exploratory analysis and for the streaming detector,
+        which needs the same per-record derivations applied one update at
+        a time.
         """
-        return self._extract_record_features(df.copy())
+        df = df.copy()
+        as_path = df["as_path"].fillna("").astype(str)
+        df["unique_as_count"] = as_path.map(self.extract_unique_as_count)
+        df["has_as_loop"] = as_path.map(self.extract_has_as_loop)
+        df["is_announce"] = (df["update_type"] == "A").astype(int)
+        df["is_withdraw"] = (df["update_type"] == "W").astype(int)
+
+        is_v6 = df["is_ipv6"] if "is_ipv6" in df.columns else df["prefix"].str.contains(":")
+        is_v6 = is_v6.fillna(False).astype(bool)
+        df["is_host_route"] = np.where(
+            is_v6, df["prefix_length"] == 128, df["prefix_length"] == 32
+        ).astype(int)
+        df["is_very_specific"] = np.where(
+            is_v6, df["prefix_length"] >= 49, df["prefix_length"] >= 25
+        ).astype(int)
+
+        df["origin_as_int"] = (
+            pd.to_numeric(df["origin_as"], errors="coerce").fillna(-1).astype("int64")
+        )
+        return df
 
     def save_features(self, df: pd.DataFrame, output_path: Path | str) -> Path:
-        """Save feature DataFrame to Parquet."""
+        """Save a feature DataFrame to Parquet."""
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
         df.to_parquet(output_path, index=False, compression="snappy")
-        logger.info("Saved features to %s (%d rows, %d cols)", output_path, len(df), len(df.columns))
+        logger.info(
+            "Saved features to %s (%d rows, %d cols)",
+            output_path, len(df), len(df.columns),
+        )
         return output_path
 
     # ------------------------------------------------------------------
-    # Step 1: Record-level features
+    # Execution
     # ------------------------------------------------------------------
 
-    def _extract_record_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Add per-record derived features."""
-        df = df.copy()
+    def _run(self, sql: str, source, **fmt) -> pd.DataFrame:
+        """Execute a feature SQL template against a DataFrame or Parquet glob."""
+        import duckdb
 
-        # AS path features
-        df["unique_as_count"] = df["as_path"].apply(self.extract_unique_as_count)
-        df["has_as_loop"]     = df["as_path"].apply(self.extract_has_as_loop)
-        df["is_announce"]     = (df["update_type"] == "A").astype(int)
-        df["is_withdraw"]     = (df["update_type"] == "W").astype(int)
+        if isinstance(source, pd.DataFrame):
+            if source.empty or "timestamp" not in source.columns:
+                if source.empty:
+                    logger.warning("Empty DataFrame passed to extractor.")
+                    return pd.DataFrame()
+                raise ValueError("DataFrame must have a 'timestamp' column.")
+            src_df = self._prepare_dataframe(source)
+            relation = "src_df"
+        else:
+            pattern = str(source)
+            relation = f"read_parquet('{pattern.replace(chr(92), '/')}', union_by_name=true)"
+            src_df = None
 
-        # Prefix features
-        df["is_host_route"]  = (df["prefix_length"] == 32).astype(int)   # IPv4 /32
-        df["is_very_specific"] = (df["prefix_length"] >= 25).astype(int) # /25 and more specific
-
-        # Origin AS as integer (for numeric comparisons); keep original string too
-        df["origin_as_int"] = pd.to_numeric(df["origin_as"], errors="coerce").fillna(-1).astype(int)
-
-        return df
-
-    # ------------------------------------------------------------------
-    # Step 2: Time-window aggregated features
-    # ------------------------------------------------------------------
-
-    def _extract_window_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """
-        Aggregate per-record features into fixed time windows.
-
-        The output DataFrame has one row per time window, with columns
-        representing aggregate statistics over that window.
-
-        This transforms the problem from "characterise each BGP message"
-        to "characterise each time period" — which is more suitable for
-        anomaly detection (the model learns what a normal 5-minute window
-        looks like).
-        """
-        if "timestamp" not in df.columns:
-            raise ValueError("DataFrame must have a 'timestamp' column.")
-
-        # Ensure timestamp is timezone-aware UTC
-        df = df.copy()
-        df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True)
-        df = df.sort_values("timestamp")
-
-        # Set timestamp as index for time-based grouping
-        df_indexed = df.set_index("timestamp")
-        grouper    = pd.Grouper(freq=self._window_label)
-
-        rows: list[dict] = []
-
-        for window_start, group in df_indexed.groupby(grouper):
-            if group.empty:
-                continue
-
-            announcements = group[group["update_type"] == "A"]
-            withdrawals   = group[group["update_type"] == "W"]
-            n_ann         = len(announcements)
-            n_wit         = len(withdrawals)
-            n_total       = n_ann + n_wit
-
-            # AS path lengths (announcements only — withdrawals have no path)
-            path_lengths  = announcements["as_path_length"].dropna()
-
-            row = {
-                # Time window identifier
-                "window_start":          window_start,
-                "window_end":            window_start + self._window_delta,
-
-                # Volume features
-                "announcement_count":    n_ann,
-                "withdrawal_count":      n_wit,
-                "total_update_count":    n_total,
-                "withdrawal_ratio":      n_wit / n_total if n_total > 0 else 0.0,
-
-                # Prefix diversity
-                "unique_prefix_count":   group["prefix"].nunique(),
-                "unique_origin_as_count":announcements["origin_as"].nunique(),
-                "unique_peer_count":     group["peer_as"].nunique(),
-
-                # AS path statistics (announcements only)
-                "avg_as_path_length":    float(path_lengths.mean()) if len(path_lengths) > 0 else 0.0,
-                "max_as_path_length":    int(path_lengths.max())    if len(path_lengths) > 0 else 0,
-                "min_as_path_length":    int(path_lengths.min())    if len(path_lengths) > 0 else 0,
-                "std_as_path_length":    float(path_lengths.std())  if len(path_lengths) > 1 else 0.0,
-
-                # Anomaly signals
-                "as_loop_count":         int(group["has_as_loop"].sum()),
-                "host_route_count":      int(group["is_host_route"].sum()),
-                "very_specific_count":   int(group["is_very_specific"].sum()),
-
-                # Change detection
-                "origin_change_count":   self.calculate_origin_changes(group),
-                "path_change_count":     self.calculate_path_changes(group),
-
-                # Timing features
-                "avg_inter_update_s":    self.calculate_avg_inter_update_time(group),
-            }
-            rows.append(row)
-
-        if not rows:
-            logger.warning("No time-window rows produced.")
-            return pd.DataFrame()
-
-        result = pd.DataFrame(rows)
-        result = result.sort_values("window_start").reset_index(drop=True)
+        con = duckdb.connect()
+        try:
+            # BGP archives are UTC end to end; time_bucket would otherwise
+            # bucket in the machine's local timezone and silently shift
+            # every window boundary.
+            con.execute("SET TimeZone='UTC'")
+            # The interactive progress bar writes ANSI escapes to stdout,
+            # which corrupts piped output and log files.
+            con.execute("SET enable_progress_bar=false")
+            if src_df is not None:
+                con.register("src_df", src_df)
+            con.execute(f"CREATE OR REPLACE TEMP VIEW src AS SELECT * FROM {relation}")
+            result = con.execute(sql.format(**fmt)).df()
+        finally:
+            con.close()
         return result
 
+    @staticmethod
+    def _prepare_dataframe(df: pd.DataFrame) -> pd.DataFrame:
+        """Normalise a DataFrame so the SQL can rely on the columns it needs."""
+        df = df.copy()
+        df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True)
+        for col, default in (
+            ("prefix_length", 0),
+            ("origin_as", ""),
+            ("as_path", ""),
+            ("peer_as", ""),
+            ("peer_ip", ""),
+        ):
+            if col not in df.columns:
+                df[col] = default
+        if "is_ipv6" not in df.columns:
+            df["is_ipv6"] = df["prefix"].astype(str).str.contains(":", regex=False)
+        # DuckDB cannot read pandas categoricals reliably across versions.
+        for col in df.columns:
+            if isinstance(df[col].dtype, pd.CategoricalDtype):
+                df[col] = df[col].astype(str)
+        return df
+
+    def _finalise(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Sort, optionally drop the warm-up window, and reset the index."""
+        sort_cols = [c for c in ("window_start", "prefix") if c in df.columns]
+        df = df.sort_values(sort_cols)
+        if self.drop_warmup and len(df) > 1:
+            first = df["window_start"].min()
+            df = df[df["window_start"] > first]
+        return df.reset_index(drop=True)
+
     # ------------------------------------------------------------------
-    # Individual feature functions (public for testability)
+    # Individual feature functions (public for testability and reuse by
+    # the streaming detector, which cannot use SQL)
     # ------------------------------------------------------------------
 
     @staticmethod
@@ -283,8 +659,7 @@ class BGPFeatureExtractor:
         """Return the number of AS hops in an AS_PATH string."""
         if not as_path or not isinstance(as_path, str):
             return 0
-        parts = as_path.strip().split()
-        return len(parts)
+        return len(as_path.strip().split())
 
     @staticmethod
     def extract_origin_as(as_path: str) -> str:
@@ -304,89 +679,94 @@ class BGPFeatureExtractor:
     @staticmethod
     def extract_has_as_loop(as_path: str) -> bool:
         """
-        Return True if the AS_PATH contains a repeated AS number.
+        Return True if the AS_PATH contains a NON-CONSECUTIVE repeated AS.
 
-        BGP SHOULD prevent loops via AS_PATH loop detection, but
-        misconfigurations can still create repeated entries (AS prepending
-        aside — prepending intentionally repeats your own AS).
-
-        Note: AS prepending (e.g., "64500 64500 64500 64501") repeats the
-        sending AS to influence route selection. We detect CROSS-AS loops
-        only (different ASes appearing twice).
+        AS prepending ("64500 64500 64500 64501") deliberately repeats the
+        sending AS to make a path look longer and less attractive; it is
+        routine traffic engineering, not an anomaly. A genuine loop is an
+        AS that reappears after some other AS intervened. Collapsing
+        consecutive duplicates first separates the two.
         """
         if not as_path or not isinstance(as_path, str):
             return False
         parts = as_path.strip().split()
-        # Remove consecutive duplicates (prepending) first
-        deduped = [parts[0]] if parts else []
+        if not parts:
+            return False
+        deduped = [parts[0]]
         for p in parts[1:]:
             if p != deduped[-1]:
                 deduped.append(p)
-        # Check for any remaining duplicates (true loops)
         return len(deduped) != len(set(deduped))
+
+    @staticmethod
+    def extract_prepend_count(as_path: str) -> int:
+        """Number of AS hops that are consecutive repeats (prepends)."""
+        if not as_path or not isinstance(as_path, str):
+            return 0
+        parts = as_path.strip().split()
+        if not parts:
+            return 0
+        deduped = 1 + sum(1 for i in range(1, len(parts)) if parts[i] != parts[i - 1])
+        return len(parts) - deduped
+
+    @staticmethod
+    def extract_as_edges(as_path: str) -> list[str]:
+        """
+        Return the consecutive AS adjacencies in a path, as "ASx>ASy".
+
+        An AS-path edge that has never been observed before is one of the
+        stronger hijack/leak indicators, and unlike origin-based features it
+        still fires when the origin AS is legitimate.
+        """
+        if not as_path or not isinstance(as_path, str):
+            return []
+        parts = as_path.strip().split()
+        return [f"{parts[i]}>{parts[i + 1]}" for i in range(len(parts) - 1)]
 
     @staticmethod
     def calculate_origin_changes(group: pd.DataFrame) -> int:
         """
-        Count prefix-origin pairs where origin AS changed within the window.
+        Count prefixes announced by more than one origin AS in the group.
 
-        Algorithm:
-        For each unique prefix in the group, look at all distinct origin ASes
-        announced. If more than one distinct origin AS appears → origin changed.
-
-        This is a key hijacking signal: if AS999 suddenly announces a prefix
-        that was previously announced by AS100, the origin changed.
+        This is a MOAS (Multiple Origin AS) count. If AS999 announces a
+        prefix previously originated by AS100, both appear in the window and
+        the prefix is counted once.
         """
         if group.empty:
             return 0
         announces = group[group["update_type"] == "A"]
         if announces.empty:
             return 0
-
-        changes = 0
-        for prefix, pgroup in announces.groupby("prefix"):
-            distinct_origins = pgroup["origin_as"].dropna().unique()
-            if len(distinct_origins) > 1:
-                changes += 1
-        return changes
+        origins = announces.groupby("prefix")["origin_as"].nunique(dropna=True)
+        return int((origins > 1).sum())
 
     @staticmethod
     def calculate_path_changes(group: pd.DataFrame) -> int:
-        """
-        Count prefix-path pairs where AS_PATH changed within the window.
-
-        Multiple different paths to the same prefix within a short window
-        can indicate:
-        - Route optimisation (normal)
-        - Path manipulation / injection (anomalous)
-        The ML model will learn which patterns are normal.
-        """
+        """Count prefixes seen with more than one distinct AS_PATH."""
         if group.empty:
             return 0
         announces = group[group["update_type"] == "A"]
         if announces.empty:
             return 0
-
-        changes = 0
-        for prefix, pgroup in announces.groupby("prefix"):
-            distinct_paths = pgroup["as_path"].dropna().unique()
-            if len(distinct_paths) > 1:
-                changes += 1
-        return changes
+        paths = announces.groupby("prefix")["as_path"].nunique(dropna=True)
+        return int((paths > 1).sum())
 
     @staticmethod
     def calculate_avg_inter_update_time(group: pd.DataFrame) -> float:
         """
-        Calculate mean time (seconds) between consecutive updates in the group.
+        Mean seconds between consecutive updates in the group.
 
-        Very short inter-update times indicate route flapping:
-        the same prefix is repeatedly announced and withdrawn.
-        A value near 0 within a 5-minute window is a strong flapping signal.
+        Very short inter-update times indicate route flapping: the same
+        prefix repeatedly announced and withdrawn.
         """
         if len(group) < 2:
             return 0.0
-        times = group.index.sort_values()
-        diffs = times.to_series().diff().dropna().dt.total_seconds()
+        times = (
+            group.index.to_series()
+            if isinstance(group.index, pd.DatetimeIndex)
+            else group["timestamp"]
+        )
+        diffs = pd.to_datetime(times).sort_values().diff().dropna().dt.total_seconds()
         return float(diffs.mean()) if len(diffs) > 0 else 0.0
 
     @staticmethod
@@ -401,55 +781,115 @@ class BGPFeatureExtractor:
 
 
 # ---------------------------------------------------------------------------
+# Feature column groups, imported by the models and the evaluation code
+# ---------------------------------------------------------------------------
+
+COLLECTOR_FEATURES = [
+    "announcement_count", "withdrawal_count", "total_update_count",
+    "withdrawal_ratio", "ipv6_update_count", "ipv6_ratio",
+    "unique_prefix_count", "unique_origin_as_count", "unique_peer_count",
+    "unique_as_path_count",
+    "prefix_entropy", "origin_as_entropy", "peer_entropy",
+    "avg_as_path_length", "max_as_path_length", "min_as_path_length",
+    "std_as_path_length", "avg_unique_as_count",
+    "avg_prepend_count", "max_prepend_count",
+    "as_loop_count", "host_route_count", "very_specific_count",
+    "avg_prefix_length",
+    "dup_announcement_count", "path_change_count",
+    "aw_flip_count", "wa_flip_count",
+    "new_prefix_origin_count", "origin_change_count", "multipath_prefix_count",
+    "as_edge_count", "new_as_edge_count",
+    "avg_inter_update_s", "updates_per_second",
+]
+
+PREFIX_FEATURES = [
+    "prefix_length",
+    "announcement_count", "withdrawal_count", "total_update_count",
+    "withdrawal_ratio",
+    "unique_origin_as_count", "new_origin_count",
+    "unique_as_path_count",
+    "avg_as_path_length", "min_as_path_length", "max_as_path_length",
+    "std_as_path_length", "max_prepend_count", "as_loop_count",
+    "unique_peer_count",
+    "dup_announcement_count", "path_change_count",
+    "aw_flip_count", "wa_flip_count",
+    "avg_inter_update_s",
+]
+
+
+# ---------------------------------------------------------------------------
 # CLI entry point
 # ---------------------------------------------------------------------------
 
 def main() -> None:
-    """
-    Extract features from the first available clean Parquet file.
+    ap = argparse.ArgumentParser(
+        prog="python -m src.features.extractor",
+        description="Extract ML features from parsed BGP Parquet files.",
+    )
+    ap.add_argument("--input", default=None,
+                    help="Parquet file or glob (default: data/processed/*_clean.parquet, "
+                         "falling back to data/processed/*.parquet).")
+    ap.add_argument("--window", default=f"{DEFAULT_WINDOW_MINUTES}min",
+                    help="Window size, e.g. 1min, 5min, 15min, 60min.")
+    ap.add_argument("--level", default="both", choices=["collector", "prefix", "both"],
+                    help="Aggregation level to produce.")
+    args = ap.parse_args()
 
-    Run with:
-        python -m src.features.extractor
-    """
-    extractor = BGPFeatureExtractor(window_minutes=DEFAULT_WINDOW_MINUTES)
+    if args.input:
+        source = args.input
+    else:
+        clean = sorted(DATA_PROCESSED_DIR.glob("*_clean.parquet"))
+        if clean:
+            source = str(DATA_PROCESSED_DIR / "*_clean.parquet")
+        else:
+            source = str(DATA_PROCESSED_DIR / "*.parquet")
 
-    clean_files = sorted(DATA_PROCESSED_DIR.glob("*_clean.parquet"))
-    if not clean_files:
-        # Fall back to any parquet in processed/
-        clean_files = sorted(DATA_PROCESSED_DIR.glob("*.parquet"))
-
-    if not clean_files:
-        print("\n⚠ No processed files found.")
-        print("  Run `python -m src.parsing.bgp_parser` first.\n")
+    if not sorted(Path(source).parent.glob(Path(source).name)):
+        print(f"\n[!] No Parquet files matched: {source}")
+        print("    Run `python -m src.parsing.bgp_parser` first.\n")
         sys.exit(1)
 
-    df_clean = pd.read_parquet(clean_files[0])
-    print(f"\n{'='*60}")
+    minutes = int(args.window.replace("min", "")) if args.window.endswith("min") else None
+    seconds = int(args.window.replace("s", "")) if args.window.endswith("s") and minutes is None else None
+    ex = BGPFeatureExtractor(
+        window_minutes=minutes or DEFAULT_WINDOW_MINUTES,
+        window_seconds=seconds,
+    )
+
+    print("\n" + "=" * 66)
     print("  BGP Feature Extractor")
-    print(f"{'='*60}")
-    print(f"  Input     : {clean_files[0].name}")
-    print(f"  Records   : {len(df_clean):,}")
-    print(f"  Window    : {DEFAULT_WINDOW_MINUTES} minutes")
+    print("=" * 66)
+    print(f"  Input   : {source}")
+    print(f"  Window  : {ex._window_label}")
+    print(f"  Level   : {args.level}")
     print()
 
-    features_df = extractor.extract(df_clean)
+    if args.level in ("collector", "both"):
+        cdf = ex.extract(source)
+        if cdf.empty:
+            print("  [!] No collector-level windows produced.")
+        else:
+            out = DATA_FEATURES_DIR / f"collector_w{ex._window_label}.parquet"
+            ex.save_features(cdf, out)
+            print(f"  [OK] Collector-level : {len(cdf):,} windows -> {out.name}")
+            print(f"       Span            : {cdf.window_start.min()} .. {cdf.window_start.max()}")
+            if len(cdf) < 50:
+                print(f"\n  [!] Only {len(cdf)} windows. An unsupervised model fitted on this")
+                print( "      cannot be evaluated meaningfully. Download more data:")
+                print( "        python -m src.ingestion.bgp_loader --hours 24")
 
-    if features_df.empty:
-        print("  ✗ No features generated. Ensure the dataset has enough records.")
-        sys.exit(1)
+    if args.level in ("prefix", "both"):
+        pdf = ex.extract_prefix_level(source)
+        if pdf.empty:
+            print("  [!] No prefix-level rows produced.")
+        else:
+            out = DATA_FEATURES_DIR / f"prefix_w{ex._window_label}.parquet"
+            ex.save_features(pdf, out)
+            print(f"  [OK] Prefix-level    : {len(pdf):,} prefix-windows -> {out.name}")
+            print(f"       MOAS conflicts  : {int(pdf['is_moas'].sum()):,}")
 
-    print(f"  ✓ Time windows    : {len(features_df):,}")
-    print(f"  ✓ Feature columns : {len(features_df.columns)}")
-    print()
-    print("  Feature statistics:")
-    numeric_cols = features_df.select_dtypes(include=[np.number]).columns.tolist()
-    print(features_df[numeric_cols].describe().round(2).to_string())
-
-    out_path = DATA_FEATURES_DIR / f"features_w{DEFAULT_WINDOW_MINUTES}min.parquet"
-    extractor.save_features(features_df, out_path)
-    print(f"\n  ✓ Features saved to: {out_path}")
     print("\nNext step: run `python -m src.models.isolation_forest`")
-    print(f"{'='*60}")
+    print("=" * 66)
 
 
 if __name__ == "__main__":

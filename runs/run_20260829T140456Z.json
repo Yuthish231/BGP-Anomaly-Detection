@@ -1,0 +1,130 @@
+{
+  "started_utc": "2026-08-29T13:58:59.699628+00:00",
+  "random_seed": 42,
+  "args": {
+    "collector": "rrc00",
+    "start": "None",
+    "end": "None",
+    "hours": "24",
+    "event": "None",
+    "pad_hours": "2.0",
+    "window": "1min",
+    "stages": "inject,features,compare",
+    "rpki": "False",
+    "inject": "False",
+    "compare": "False",
+    "k": "10",
+    "force": "False",
+    "keep_going": "False"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.22631-SP0"
+  },
+  "stages": [
+    {
+      "stage": "inject",
+      "status": "ok",
+      "seconds": 45.24,
+      "base_records": 1882126,
+      "injected_records": 27086,
+      "events": 8,
+      "output": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\processed\\injected.parquet"
+    },
+    {
+      "stage": "features",
+      "status": "ok",
+      "seconds": 36.5,
+      "source": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\processed\\injected.parquet",
+      "window": "1min",
+      "collector_windows": 29,
+      "prefix_windows": 139639,
+      "collector_file": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\features\\injected_collector_w1min.parquet",
+      "prefix_file": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\features\\injected_prefix_w1min.parquet",
+      "warning": "Only 29 collector windows. Too few to fit or evaluate an unsupervised model; download more data."
+    },
+    {
+      "stage": "compare",
+      "status": "ok",
+      "seconds": 274.94,
+      "features_file": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\features\\injected_prefix_w1min.parquet",
+      "label_source": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\processed\\injected_truth.parquet",
+      "n_rows": 139639,
+      "results": [
+        {
+          "detector": "IsolationForest",
+          "fit_score_s": 3.302,
+          "score_mean": 0.4079,
+          "score_std": 0.0681,
+          "avg_precision": 0.0089,
+          "roc_auc": 0.7712,
+          "prevalence": 0.0016,
+          "precision_at_10": 0.0,
+          "precision": 0.0352,
+          "recall": 0.0352,
+          "f1": 0.0352,
+          "fpr": 0.0016
+        },
+        {
+          "detector": "Threshold(p99)",
+          "fit_score_s": 0.318,
+          "score_mean": 0.147,
+          "score_std": 0.6874,
+          "avg_precision": 0.0072,
+          "roc_auc": 0.6932,
+          "prevalence": 0.0016,
+          "precision_at_10": 0.0,
+          "precision": 0.0176,
+          "recall": 0.0176,
+          "f1": 0.0176,
+          "fpr": 0.0016
+        },
+        {
+          "detector": "HalfSpaceTrees(stream)",
+          "fit_score_s": 51.214,
+          "score_mean": 0.2474,
+          "score_std": 0.1526,
+          "avg_precision": 0.0062,
+          "roc_auc": 0.6635,
+          "prevalence": 0.0016,
+          "precision_at_10": 0.0,
+          "precision": 0.022,
+          "recall": 0.022,
+          "f1": 0.022,
+          "fpr": 0.0016
+        },
+        {
+          "detector": "EWMA z-score",
+          "fit_score_s": 4.83,
+          "score_mean": 18581.5337,
+          "score_std": 717633.1062,
+          "avg_precision": 0.0036,
+          "roc_auc": 0.6687,
+          "prevalence": 0.0016,
+          "precision_at_10": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0016
+        },
+        {
+          "detector": "LocalOutlierFactor",
+          "fit_score_s": 208.571,
+          "score_mean": 60339323.3463,
+          "score_std": 450217350.6035,
+          "avg_precision": 0.0033,
+          "roc_auc": 0.6598,
+          "prevalence": 0.0016,
+          "precision_at_10": 0.0,
+          "precision": 0.0132,
+          "recall": 0.0132,
+          "f1": 0.0132,
+          "fpr": 0.0016
+        }
+      ],
+      "comparison_manifest": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\runs\\comparison_20260829T140456Z.json"
+    }
+  ],
+  "total_seconds": 356.68,
+  "finished_utc": "2026-08-29T14:04:56.465608+00:00"
+}

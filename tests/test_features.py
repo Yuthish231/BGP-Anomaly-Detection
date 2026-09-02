@@ -142,3 +142,113 @@ class TestWindowFeatureExtraction:
         result = extractor.extract(sample_bgp_records)
         # At least one window should have origin_change_count > 0
         assert result["origin_change_count"].sum() > 0
+
+
+# ---------------------------------------------------------------------------
+# Regression tests for the reworked feature pipeline
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def mixed_family_records():
+    """
+    Records exercising the behaviours the original extractor got wrong or
+    did not compute at all: IPv6, withdrawals, MOAS, prepending, AS-path
+    novelty and the announce/withdraw update taxonomy.
+    """
+    base = pd.Timestamp("2026-08-03 00:00:00", tz="UTC")
+
+    def rec(sec, prefix, plen, origin, path, utype, peer="1", v6=False):
+        return {
+            "timestamp": base + pd.Timedelta(seconds=sec),
+            "prefix": prefix, "prefix_length": plen,
+            "origin_as": origin, "as_path": path,
+            "as_path_length": len(path.split()) if path else 0,
+            "update_type": utype, "collector": "rrc00",
+            "peer_as": peer, "peer_ip": f"10.0.0.{peer}", "is_ipv6": v6,
+        }
+
+    return pd.DataFrame([
+        # Same prefix, two different origins -> MOAS conflict
+        rec(1, "1.2.3.0/24", 24, "64500", "100 200 64500", "A", "1"),
+        rec(2, "1.2.3.0/24", 24, "64999", "100 300 64999", "A", "2"),
+        # Announce then withdraw from the same peer -> A->W flip
+        rec(3, "1.2.4.0/24", 24, "64500", "100 200 64500", "A", "1"),
+        rec(4, "1.2.4.0/24", 24, "", "", "W", "1"),
+        # IPv6 /48: NOT a host route and NOT "very specific"
+        rec(5, "2001:db8::/48", 48, "64501", "100 64501", "A", "1", v6=True),
+        # IPv4 /32 host route, and heavy prepending
+        rec(6, "1.2.5.1/32", 32, "64502", "100 64502 64502 64502", "A", "1"),
+    ])
+
+
+class TestReworkedFeatures:
+
+    def test_ipv6_prefix_is_not_treated_as_a_host_route(self, mixed_family_records):
+        """
+        A /48 IPv6 prefix is an ordinary allocation. The original code
+        compared prefix_length against IPv4 thresholds unconditionally,
+        which would classify almost every IPv6 prefix as 'very specific'.
+        """
+        ex = BGPFeatureExtractor(window_minutes=5, drop_warmup=False)
+        out = ex.extract(mixed_family_records)
+        row = out.iloc[0]
+        # Only the IPv4 /32 counts as a host route or as very specific.
+        assert row["host_route_count"] == 1
+        assert row["very_specific_count"] == 1
+        assert row["ipv6_update_count"] == 1
+
+    def test_withdrawals_are_counted(self, mixed_family_records):
+        ex = BGPFeatureExtractor(window_minutes=5, drop_warmup=False)
+        out = ex.extract(mixed_family_records)
+        assert out.iloc[0]["withdrawal_count"] == 1
+        assert out.iloc[0]["withdrawal_ratio"] > 0
+
+    def test_moas_conflict_is_detected(self, mixed_family_records):
+        ex = BGPFeatureExtractor(window_minutes=5, drop_warmup=False)
+        out = ex.extract(mixed_family_records)
+        # 1.2.3.0/24 was announced by two different origin ASes.
+        assert out.iloc[0]["origin_change_count"] == 1
+
+    def test_announce_withdraw_flip_is_detected(self, mixed_family_records):
+        ex = BGPFeatureExtractor(window_minutes=5, drop_warmup=False)
+        out = ex.extract(mixed_family_records)
+        assert out.iloc[0]["aw_flip_count"] == 1
+
+    def test_prepending_is_measured_and_is_not_a_loop(self, mixed_family_records):
+        ex = BGPFeatureExtractor(window_minutes=5, drop_warmup=False)
+        out = ex.extract(mixed_family_records)
+        assert out.iloc[0]["max_prepend_count"] == 2   # 64502 repeated 3x
+        assert out.iloc[0]["as_loop_count"] == 0       # prepending is not a loop
+
+    def test_prefix_level_rows_name_the_prefix(self, mixed_family_records):
+        ex = BGPFeatureExtractor(window_minutes=5, drop_warmup=False,
+                                 min_updates_per_prefix=1)
+        out = ex.extract_prefix_level(mixed_family_records)
+        assert "prefix" in out.columns
+        moas = out[out["is_moas"]]
+        assert len(moas) == 1
+        assert moas.iloc[0]["prefix"] == "1.2.3.0/24"
+        assert moas.iloc[0]["unique_peer_count"] == 2
+
+    def test_new_as_edges_are_counted(self, mixed_family_records):
+        ex = BGPFeatureExtractor(window_minutes=5, drop_warmup=False)
+        out = ex.extract(mixed_family_records)
+        # 10 adjacencies are traversed in total, but only 7 are DISTINCT
+        # (100>200 and 200>64500 each appear twice, and 64502>64502 appears
+        # twice within the prepended path). Novelty counts first occurrences,
+        # so it must be strictly less than the traversal count here.
+        assert out.iloc[0]["as_edge_count"] == 10
+        assert out.iloc[0]["new_as_edge_count"] == 7
+
+
+class TestStaticHelpers:
+
+    def test_prepend_count(self):
+        assert BGPFeatureExtractor.extract_prepend_count("1 2 2 2 3") == 2
+        assert BGPFeatureExtractor.extract_prepend_count("1 2 3") == 0
+        assert BGPFeatureExtractor.extract_prepend_count("") == 0
+
+    def test_as_edges(self):
+        assert BGPFeatureExtractor.extract_as_edges("1 2 3") == ["1>2", "2>3"]
+        assert BGPFeatureExtractor.extract_as_edges("1") == []
+        assert BGPFeatureExtractor.extract_as_edges("") == []

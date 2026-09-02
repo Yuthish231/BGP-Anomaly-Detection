@@ -1,0 +1,78 @@
+{
+  "created_utc": "2026-08-29T13:58:26.214150+00:00",
+  "random_seed": 42,
+  "results": [
+    {
+      "detector": "IsolationForest",
+      "fit_score_s": 2.884,
+      "score_mean": 0.4072,
+      "score_std": 0.0662,
+      "avg_precision": 0.0068,
+      "roc_auc": 0.7923,
+      "prevalence": 0.0011,
+      "precision_at_10": 0.0,
+      "precision": 0.0408,
+      "recall": 0.0408,
+      "f1": 0.0408,
+      "fpr": 0.001
+    },
+    {
+      "detector": "Threshold(p99)",
+      "fit_score_s": 0.248,
+      "score_mean": 0.1456,
+      "score_std": 0.6806,
+      "avg_precision": 0.0046,
+      "roc_auc": 0.6626,
+      "prevalence": 0.0011,
+      "precision_at_10": 0.0,
+      "precision": 0.0204,
+      "recall": 0.0204,
+      "f1": 0.0204,
+      "fpr": 0.0011
+    },
+    {
+      "detector": "HalfSpaceTrees(stream)",
+      "fit_score_s": 50.239,
+      "score_mean": 0.2491,
+      "score_std": 0.1536,
+      "avg_precision": 0.0043,
+      "roc_auc": 0.6454,
+      "prevalence": 0.0011,
+      "precision_at_10": 0.1,
+      "precision": 0.0204,
+      "recall": 0.0204,
+      "f1": 0.0204,
+      "fpr": 0.0011
+    },
+    {
+      "detector": "EWMA z-score",
+      "fit_score_s": 5.322,
+      "score_mean": 18591.3602,
+      "score_std": 715389.5589,
+      "avg_precision": 0.0028,
+      "roc_auc": 0.6933,
+      "prevalence": 0.0011,
+      "precision_at_10": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0011
+    },
+    {
+      "detector": "LocalOutlierFactor",
+      "fit_score_s": 203.057,
+      "score_mean": 61661505.6033,
+      "score_std": 428460369.6992,
+      "avg_precision": 0.0012,
+      "roc_auc": 0.5383,
+      "prevalence": 0.0011,
+      "precision_at_10": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0011
+    }
+  ],
+  "features_file": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\features\\prefix_w1min.parquet",
+  "label_source": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\processed\\injected_truth.parquet"
+}

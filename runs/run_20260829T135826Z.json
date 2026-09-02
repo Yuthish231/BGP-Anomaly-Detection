@@ -1,0 +1,158 @@
+{
+  "started_utc": "2026-08-29T13:52:31.763728+00:00",
+  "random_seed": 42,
+  "args": {
+    "collector": "rrc00",
+    "start": "None",
+    "end": "None",
+    "hours": "24",
+    "event": "None",
+    "pad_hours": "2.0",
+    "window": "1min",
+    "stages": "clean,inject,features,detect,compare",
+    "rpki": "False",
+    "inject": "False",
+    "compare": "False",
+    "k": "10",
+    "force": "False",
+    "keep_going": "False"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.22631-SP0"
+  },
+  "stages": [
+    {
+      "stage": "clean",
+      "status": "ok",
+      "seconds": 0.04,
+      "files_cleaned": 6,
+      "input_records": 0,
+      "output_records": 0,
+      "announcements": 0,
+      "withdrawals": 0,
+      "ipv6_records": 0
+    },
+    {
+      "stage": "inject",
+      "status": "ok",
+      "seconds": 49.03,
+      "base_records": 1882126,
+      "injected_records": 27086,
+      "events": 8,
+      "output": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\processed\\injected.parquet"
+    },
+    {
+      "stage": "features",
+      "status": "ok",
+      "seconds": 30.55,
+      "source": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\processed\\*_clean.parquet",
+      "window": "1min",
+      "collector_windows": 29,
+      "prefix_windows": 137231,
+      "collector_file": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\features\\collector_w1min.parquet",
+      "prefix_file": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\features\\prefix_w1min.parquet",
+      "warning": "Only 29 collector windows. Too few to fit or evaluate an unsupervised model; download more data."
+    },
+    {
+      "stage": "detect",
+      "status": "ok",
+      "seconds": 11.23,
+      "features_file": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\features\\collector_w1min.parquet",
+      "model": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\models\\trained\\isolation_forest.pkl",
+      "results": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\features\\anomaly_results.parquet",
+      "total_windows": 29,
+      "anomalous": 1,
+      "suspicious": 1,
+      "normal": 27,
+      "iforest_flagged": 2,
+      "anomaly_rate_pct": 6.9,
+      "score_mean": 0.11370755925821269,
+      "score_min": -0.016641613624851503,
+      "score_max": 0.18800159655029308
+    },
+    {
+      "stage": "compare",
+      "status": "ok",
+      "seconds": 263.52,
+      "features_file": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\features\\prefix_w1min.parquet",
+      "label_source": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\processed\\injected_truth.parquet",
+      "n_rows": 137231,
+      "results": [
+        {
+          "detector": "IsolationForest",
+          "fit_score_s": 2.884,
+          "score_mean": 0.4072,
+          "score_std": 0.0662,
+          "avg_precision": 0.0068,
+          "roc_auc": 0.7923,
+          "prevalence": 0.0011,
+          "precision_at_10": 0.0,
+          "precision": 0.0408,
+          "recall": 0.0408,
+          "f1": 0.0408,
+          "fpr": 0.001
+        },
+        {
+          "detector": "Threshold(p99)",
+          "fit_score_s": 0.248,
+          "score_mean": 0.1456,
+          "score_std": 0.6806,
+          "avg_precision": 0.0046,
+          "roc_auc": 0.6626,
+          "prevalence": 0.0011,
+          "precision_at_10": 0.0,
+          "precision": 0.0204,
+          "recall": 0.0204,
+          "f1": 0.0204,
+          "fpr": 0.0011
+        },
+        {
+          "detector": "HalfSpaceTrees(stream)",
+          "fit_score_s": 50.239,
+          "score_mean": 0.2491,
+          "score_std": 0.1536,
+          "avg_precision": 0.0043,
+          "roc_auc": 0.6454,
+          "prevalence": 0.0011,
+          "precision_at_10": 0.1,
+          "precision": 0.0204,
+          "recall": 0.0204,
+          "f1": 0.0204,
+          "fpr": 0.0011
+        },
+        {
+          "detector": "EWMA z-score",
+          "fit_score_s": 5.322,
+          "score_mean": 18591.3602,
+          "score_std": 715389.5589,
+          "avg_precision": 0.0028,
+          "roc_auc": 0.6933,
+          "prevalence": 0.0011,
+          "precision_at_10": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0011
+        },
+        {
+          "detector": "LocalOutlierFactor",
+          "fit_score_s": 203.057,
+          "score_mean": 61661505.6033,
+          "score_std": 428460369.6992,
+          "avg_precision": 0.0012,
+          "roc_auc": 0.5383,
+          "prevalence": 0.0011,
+          "precision_at_10": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0011
+        }
+      ],
+      "comparison_manifest": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\runs\\comparison_20260829T135826Z.json"
+    }
+  ],
+  "total_seconds": 354.37,
+  "finished_utc": "2026-08-29T13:58:26.225699+00:00"
+}

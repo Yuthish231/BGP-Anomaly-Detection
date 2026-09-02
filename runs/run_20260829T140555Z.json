@@ -1,0 +1,41 @@
+{
+  "started_utc": "2026-08-29T14:05:26.567297+00:00",
+  "random_seed": 42,
+  "args": {
+    "collector": "rrc00",
+    "start": "None",
+    "end": "None",
+    "hours": "24",
+    "event": "None",
+    "pad_hours": "2.0",
+    "window": "5min",
+    "stages": "clean",
+    "rpki": "False",
+    "inject": "False",
+    "compare": "False",
+    "k": "10",
+    "force": "True",
+    "keep_going": "False"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.22631-SP0"
+  },
+  "stages": [
+    {
+      "stage": "clean",
+      "status": "ok",
+      "seconds": 29.02,
+      "files_cleaned": 6,
+      "files_skipped": 0,
+      "note": "counts cover newly cleaned files only; pass --force to redo",
+      "input_records": 2085864,
+      "output_records": 1882126,
+      "announcements": 1716539,
+      "withdrawals": 165587,
+      "ipv6_records": 726975
+    }
+  ],
+  "total_seconds": 29.02,
+  "finished_utc": "2026-08-29T14:05:55.662959+00:00"
+}

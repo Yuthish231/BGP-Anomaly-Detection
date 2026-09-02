@@ -60,7 +60,8 @@ From the command line:
 
 import sys
 import logging
-import pickle
+import json
+import joblib
 from pathlib import Path
 
 import numpy as np
@@ -68,6 +69,8 @@ import pandas as pd
 from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
+import sklearn
+from datetime import datetime, timezone
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
@@ -92,33 +95,32 @@ logger = logging.getLogger(__name__)
 # These are the numeric features from extractor.py that are meaningful for
 # identifying abnormal BGP routing behaviour.
 # ---------------------------------------------------------------------------
-DETECTION_FEATURES = [
-    "announcement_count",
-    "withdrawal_count",
-    "total_update_count",
-    "withdrawal_ratio",
-    "unique_prefix_count",
-    "unique_origin_as_count",
-    "unique_peer_count",
-    "avg_as_path_length",
-    "max_as_path_length",
-    "min_as_path_length",
-    "std_as_path_length",
-    "as_loop_count",
-    "host_route_count",
-    "very_specific_count",
-    "origin_change_count",
-    "path_change_count",
-    "avg_inter_update_s",
-]
+# Imported from the extractor so the model can never silently drift out of
+# sync with what the feature pipeline actually produces.
+from src.features.extractor import COLLECTOR_FEATURES, PREFIX_FEATURES
+
+DETECTION_FEATURES = COLLECTOR_FEATURES
 
 # Anomaly label mapping (sklearn: -1 = anomaly, 1 = normal)
 LABEL_MAP = {1: "normal", -1: "anomalous"}
 
-# Severity thresholds (based on anomaly score distribution)
-# These are initial heuristics; calibrate after examining score distributions.
-SCORE_THRESHOLD_SUSPICIOUS = -0.05   # Below this → suspicious
-SCORE_THRESHOLD_ANOMALOUS  = -0.15   # Below this → anomalous
+# Severity is calibrated from the fitted score distribution rather than
+# from fixed constants.
+#
+# The previous implementation used hardcoded cut-offs (-0.05 "suspicious",
+# -0.15 "anomalous"). IsolationForest.decision_function is not calibrated
+# to any absolute scale — its range depends on the data, the feature count
+# and the contamination setting. On the first real dataset every score fell
+# between -0.02 and +0.19, so the "anomalous" threshold of -0.15 was
+# unreachable and the severity column could never leave "normal". Fixed
+# thresholds on an uncalibrated score are meaningless.
+#
+# These quantiles are applied to the TRAINING score distribution at fit
+# time and stored on the model, so severity means "unusual relative to the
+# behaviour this model was trained on", which is the only defensible
+# reading of an unsupervised score.
+SEVERITY_QUANTILE_ANOMALOUS = 0.01    # lowest 1% of training scores
+SEVERITY_QUANTILE_SUSPICIOUS = 0.05   # lowest 5% of training scores
 
 
 class IsolationForestDetector:
@@ -146,7 +148,10 @@ class IsolationForestDetector:
         self.random_seed   = random_seed
         self.features      = features or DETECTION_FEATURES
         self.pipeline_     = None   # Set after fitting
-        self._feature_cols = None  # Resolved feature columns from actual data
+        self._feature_cols = None   # Resolved feature columns from actual data
+        self._thresholds: dict = {} # Severity cut-offs, calibrated at fit time
+        self._train_rows   = 0
+        self._explainer    = None   # Lazily built SHAP explainer
 
     # ------------------------------------------------------------------
     # Public interface
@@ -181,7 +186,33 @@ class IsolationForestDetector:
             )),
         ])
         self.pipeline_.fit(X)
-        logger.info("IsolationForest fitted successfully.")
+
+        # Calibrate severity cut-offs against the training score
+        # distribution. Storing them on the model means predict() on new
+        # data is judged against what the model considers normal, rather
+        # than against an arbitrary constant.
+        train_scores = self.pipeline_.decision_function(X)
+        self._thresholds = {
+            "anomalous": float(np.quantile(train_scores, SEVERITY_QUANTILE_ANOMALOUS)),
+            "suspicious": float(np.quantile(train_scores, SEVERITY_QUANTILE_SUSPICIOUS)),
+        }
+        self._train_rows = int(X.shape[0])
+
+        if X.shape[0] < 50:
+            logger.warning(
+                "Fitted on only %d rows. Isolation Forest partitions data at "
+                "random; with this few samples the score is dominated by "
+                "sampling noise and neither the model nor its calibrated "
+                "thresholds are meaningful. Gather more data "
+                "(python -m src.ingestion.bgp_loader --hours 24).",
+                X.shape[0],
+            )
+
+        logger.info(
+            "IsolationForest fitted. Severity thresholds: anomalous<=%.4f, "
+            "suspicious<=%.4f",
+            self._thresholds["anomalous"], self._thresholds["suspicious"],
+        )
         return self
 
     def predict(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -228,25 +259,49 @@ class IsolationForestDetector:
             path = MODELS_DIR / "isolation_forest.pkl"
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "wb") as fh:
-            pickle.dump({
-                "pipeline":     self.pipeline_,
-                "feature_cols": self._feature_cols,
-                "params": {
-                    "n_estimators":  self.n_estimators,
-                    "contamination": self.contamination,
-                    "random_seed":   self.random_seed,
-                },
-            }, fh)
-        logger.info("Model saved to %s", path)
+
+        # joblib rather than bare pickle: it is the supported serialisation
+        # path for scikit-learn estimators and handles their large NumPy
+        # arrays far more efficiently.
+        joblib.dump({
+            "pipeline":     self.pipeline_,
+            "feature_cols": self._feature_cols,
+            "thresholds":   self._thresholds,
+            "params": {
+                "n_estimators":  self.n_estimators,
+                "contamination": self.contamination,
+                "random_seed":   self.random_seed,
+            },
+        }, path)
+
+        # A human-readable metadata sidecar. The project's reproducibility
+        # requirements call for saved model metadata, and a pickle is not
+        # inspectable without loading it — which requires the same library
+        # versions that wrote it.
+        meta = {
+            "model_type": "IsolationForest",
+            "created_utc": datetime.now(timezone.utc).isoformat(),
+            "n_estimators": self.n_estimators,
+            "contamination": self.contamination,
+            "random_seed": self.random_seed,
+            "n_training_rows": self._train_rows,
+            "feature_cols": self._feature_cols,
+            "severity_thresholds": self._thresholds,
+            "sklearn_version": sklearn.__version__,
+            "numpy_version": np.__version__,
+            "pandas_version": pd.__version__,
+        }
+        meta_path = path.with_suffix(".metadata.json")
+        meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+        logger.info("Model saved to %s (metadata: %s)", path, meta_path.name)
         return path
 
     @classmethod
     def load(cls, path: Path | str) -> "IsolationForestDetector":
         """Load a previously saved detector."""
         path = Path(path)
-        with open(path, "rb") as fh:
-            state = pickle.load(fh)
+        state = joblib.load(path)
         params = state["params"]
         detector = cls(
             n_estimators  = params["n_estimators"],
@@ -255,6 +310,7 @@ class IsolationForestDetector:
         )
         detector.pipeline_     = state["pipeline"]
         detector._feature_cols = state["feature_cols"]
+        detector._thresholds   = state.get("thresholds", {})
         logger.info("Model loaded from %s", path)
         return detector
 
@@ -291,15 +347,164 @@ class IsolationForestDetector:
         X = df[cols].select_dtypes(include=[np.number]).fillna(0).values
         return X, cols
 
-    @staticmethod
-    def _classify_severity(score: float) -> str:
-        """Map continuous anomaly score to a human-readable class."""
-        if score <= SCORE_THRESHOLD_ANOMALOUS:
-            return "anomalous"
-        elif score <= SCORE_THRESHOLD_SUSPICIOUS:
-            return "suspicious"
-        else:
+    def _classify_severity(self, score: float) -> str:
+        """
+        Map a continuous anomaly score to a human-readable class using the
+        thresholds calibrated on the training distribution.
+        """
+        if not self._thresholds:
             return "normal"
+        if score <= self._thresholds["anomalous"]:
+            return "anomalous"
+        if score <= self._thresholds["suspicious"]:
+            return "suspicious"
+        return "normal"
+
+    # ------------------------------------------------------------------
+    # Explainability
+    # ------------------------------------------------------------------
+
+    def explain(
+        self,
+        df: pd.DataFrame,
+        top_k: int = 3,
+    ) -> pd.DataFrame:
+        """
+        Attribute each row's anomaly score to individual features via SHAP.
+
+        Why this is not optional
+        ------------------------
+        An anomaly score of -0.07 is not actionable. A network operator
+        cannot triage "window 14 is unusual"; they need "window 14 is
+        unusual BECAUSE withdrawal_count is 12x its typical value and 47
+        new AS adjacencies appeared". The project plan lists an
+        interpretation layer and an "Explanation" column in the dashboard,
+        and lists explainable AI under future work — this supplies both.
+
+        TreeSHAP applies directly to Isolation Forest because it is a tree
+        ensemble, so attributions are exact rather than sampled, and cheap.
+
+        Returns the input frame with:
+          shap_top_features : the top_k features driving the score, as a
+                              list of (feature, contribution) pairs
+          explanation       : a short human-readable string
+
+        Falls back to a z-score based explanation if shap is unavailable,
+        so the pipeline never hard-depends on it.
+        """
+        if self.pipeline_ is None:
+            raise RuntimeError("Model not fitted. Call fit() first.")
+
+        X, cols = self._prepare_features(df, expected_cols=self._feature_cols)
+        result = df.copy()
+
+        try:
+            import shap
+        except ImportError:
+            logger.warning("shap not installed — using z-score attribution instead.")
+            return self._explain_zscore(result, X, cols, top_k)
+
+        scaler = self.pipeline_.named_steps["scaler"]
+        forest = self.pipeline_.named_steps["iso_forest"]
+        X_scaled = scaler.transform(X)
+
+        if self._explainer is None:
+            self._explainer = shap.TreeExplainer(forest)
+        values = self._explainer.shap_values(X_scaled, check_additivity=False)
+
+        # A NEGATIVE SHAP value pushes the score down, i.e. towards
+        # "anomalous". Those are the contributions worth reporting.
+        tops, texts = [], []
+        for i in range(values.shape[0]):
+            order = np.argsort(values[i])[:top_k]
+            pairs = [(cols[j], float(values[i][j])) for j in order]
+            tops.append(pairs)
+            texts.append(self._phrase(pairs, df.iloc[i] if i < len(df) else None))
+
+        # Serialised as JSON rather than kept as a list of tuples: Parquet
+        # cannot infer a schema for mixed (str, float) tuples, and a JSON
+        # string is also what the API layer will want to hand the dashboard.
+        result["shap_top_features"] = [json.dumps(t) for t in tops]
+        result["explanation"] = texts
+        return result
+
+    def _explain_zscore(
+        self,
+        result: pd.DataFrame,
+        X: np.ndarray,
+        cols: list[str],
+        top_k: int,
+    ) -> pd.DataFrame:
+        """Fallback attribution: features furthest from their column mean."""
+        mu = X.mean(axis=0)
+        sd = X.std(axis=0)
+        sd[sd == 0] = 1.0
+        z = (X - mu) / sd
+
+        tops, texts = [], []
+        for i in range(X.shape[0]):
+            order = np.argsort(-np.abs(z[i]))[:top_k]
+            pairs = [(cols[j], float(z[i][j])) for j in order]
+            tops.append(pairs)
+            texts.append(
+                "; ".join(f"{name} {abs(v):.1f} SD {'above' if v > 0 else 'below'} mean"
+                          for name, v in pairs)
+            )
+        result["shap_top_features"] = [json.dumps(t) for t in tops]
+        result["explanation"] = texts
+        return result
+
+    @staticmethod
+    def _phrase(pairs: list[tuple[str, float]], row) -> str:
+        """Turn SHAP attributions into a readable sentence."""
+        bits = []
+        for name, contrib in pairs:
+            observed = ""
+            if row is not None and name in row.index:
+                try:
+                    observed = f"={float(row[name]):.4g}"
+                except (TypeError, ValueError):
+                    observed = ""
+            bits.append(f"{name}{observed} (impact {contrib:+.3f})")
+        return "Driven by " + ", ".join(bits)
+
+    def interpret(self, result_df: pd.DataFrame) -> pd.DataFrame:
+        """
+        Map an anomalous window onto a suspected BGP anomaly CLASS.
+
+        This is the interpretation layer the project plan describes. It is
+        deliberately a rule layer sitting on top of the model, not a
+        classifier: with no labelled multi-class training data, a learned
+        classifier here would be inventing categories it was never taught.
+        Rules are transparent, auditable and easy to revise as the feature
+        set changes.
+
+        Every label is hedged as an INDICATOR. The plan is explicit that the
+        system must not claim confirmed attacks, and these heuristics
+        emphatically do not establish one.
+        """
+        df = result_df.copy()
+
+        def _classify(row) -> str:
+            tags = []
+            g = lambda c: float(row[c]) if c in row.index and pd.notna(row[c]) else 0.0
+
+            if g("origin_change_count") > 0 or g("new_prefix_origin_count") > 0:
+                tags.append("possible prefix hijack (MOAS / new origin)")
+            if g("new_as_edge_count") > 0 and g("avg_as_path_length") > 0:
+                tags.append("possible route leak (unseen AS adjacency)")
+            if g("aw_flip_count") > 0 and g("avg_inter_update_s") < 1.0:
+                tags.append("route flapping / instability")
+            if g("withdrawal_ratio") > 0.5:
+                tags.append("withdrawal burst (possible outage)")
+            if g("very_specific_count") > 0:
+                tags.append("more-specific announcements (deaggregation)")
+            if g("as_loop_count") > 0:
+                tags.append("AS_PATH loop (protocol violation)")
+            return "; ".join(tags) if tags else "unclassified deviation"
+
+        df["indicator"] = df.apply(_classify, axis=1)
+        return df
 
     # ------------------------------------------------------------------
     # Analysis helpers
@@ -323,18 +528,29 @@ class IsolationForestDetector:
         )
 
     def score_summary(self, result_df: pd.DataFrame) -> dict:
-        """Return summary statistics of anomaly detection results."""
-        n_total    = len(result_df)
-        n_anomalies= int((result_df["anomaly_label"] == -1).sum())
+        """
+        Summarise detection results.
+
+        The counts are drawn from the ``classification`` column only, so
+        they always partition the rows. Mixing sklearn's contamination
+        label with the calibrated severity classes (as an earlier version
+        did) produced buckets that summed to more than the row count,
+        because the two use different thresholds.
+        """
+        n_total = len(result_df)
+        cls = result_df["classification"]
+        n_flagged = int((result_df["anomaly_label"] == -1).sum())
         return {
-            "total_windows":   n_total,
-            "anomalous":       n_anomalies,
-            "suspicious":      int((result_df["classification"] == "suspicious").sum()),
-            "normal":          int((result_df["classification"] == "normal").sum()),
-            "anomaly_rate_pct": round(100 * n_anomalies / n_total, 2) if n_total > 0 else 0.0,
-            "score_mean":      float(result_df["anomaly_score"].mean()),
-            "score_min":       float(result_df["anomaly_score"].min()),
-            "score_max":       float(result_df["anomaly_score"].max()),
+            "total_windows": n_total,
+            "anomalous": int((cls == "anomalous").sum()),
+            "suspicious": int((cls == "suspicious").sum()),
+            "normal": int((cls == "normal").sum()),
+            # Separate: how many rows sklearn's contamination setting flags.
+            "iforest_flagged": n_flagged,
+            "anomaly_rate_pct": round(100 * n_flagged / n_total, 2) if n_total else 0.0,
+            "score_mean": float(result_df["anomaly_score"].mean()),
+            "score_min": float(result_df["anomaly_score"].min()),
+            "score_max": float(result_df["anomaly_score"].max()),
         }
 
 
@@ -351,7 +567,7 @@ def main() -> None:
     """
     feature_files = sorted(DATA_FEATURES_DIR.glob("*.parquet"))
     if not feature_files:
-        print("\n⚠ No feature files found in data/features/")
+        print("\n[!] No feature files found in data/features/")
         print("  Run `python -m src.features.extractor` first.\n")
         sys.exit(1)
 
@@ -371,7 +587,7 @@ def main() -> None:
     result   = detector.fit_predict(df)
     summary  = detector.score_summary(result)
 
-    print("  ─── Detection Results ─────────────────────────────────")
+    print("  --- Detection Results ---------------------------------")
     print(f"  BGP records processed : {len(df):,}")
     print(f"  Time windows          : {summary['total_windows']:,}")
     print(f"  Normal windows        : {summary['normal']:,}")
@@ -384,18 +600,18 @@ def main() -> None:
 
     top_anomalies = detector.get_top_anomalies(result, n=10)
     if not top_anomalies.empty:
-        print("  ─── Top Anomalous Windows ─────────────────────────────")
+        print("  --- Top Anomalous Windows -----------------------------")
         print(top_anomalies.to_string(index=False))
         print()
 
     # Save model
     model_path = detector.save()
-    print(f"  ✓ Model saved : {model_path}")
+    print(f"  + Model saved : {model_path}")
 
     # Save results
     result_path = DATA_FEATURES_DIR / "anomaly_results.parquet"
     result.to_parquet(result_path, index=False)
-    print(f"  ✓ Results saved : {result_path}")
+    print(f"  + Results saved : {result_path}")
     print(f"{'='*60}")
 
 

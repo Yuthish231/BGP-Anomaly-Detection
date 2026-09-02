@@ -181,12 +181,12 @@ class BGPEvaluator:
     @staticmethod
     def print_metrics_report(metrics: dict) -> None:
         """Print a formatted metrics report."""
-        print("\n" + "─" * 40)
+        print("\n" + "-" * 40)
         print("  Evaluation Metrics")
-        print("─" * 40)
+        print("-" * 40)
         for k, v in metrics.items():
             if isinstance(v, float):
                 print(f"  {k:<25}: {v:.4f}")
             else:
                 print(f"  {k:<25}: {v}")
-        print("─" * 40)
+        print("-" * 40)

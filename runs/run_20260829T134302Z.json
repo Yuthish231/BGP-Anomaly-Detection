@@ -1,0 +1,44 @@
+{
+  "started_utc": "2026-08-29T13:42:17.035144+00:00",
+  "random_seed": 42,
+  "args": {
+    "collector": "rrc00",
+    "start": "None",
+    "end": "None",
+    "hours": "24",
+    "event": "None",
+    "pad_hours": "2.0",
+    "window": "1min",
+    "stages": "detect",
+    "rpki": "False",
+    "inject": "False",
+    "compare": "False",
+    "k": "10",
+    "force": "False",
+    "keep_going": "False"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.22631-SP0"
+  },
+  "stages": [
+    {
+      "stage": "detect",
+      "status": "ok",
+      "seconds": 42.81,
+      "features_file": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\features\\collector_w1min.parquet",
+      "model": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\models\\trained\\isolation_forest.pkl",
+      "results": "C:\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\features\\anomaly_results.parquet",
+      "total_windows": 29,
+      "anomalous": 2,
+      "suspicious": 1,
+      "normal": 27,
+      "anomaly_rate_pct": 6.9,
+      "score_mean": 0.11274713153857423,
+      "score_min": -0.015502154843775928,
+      "score_max": 0.18503710368528398
+    }
+  ],
+  "total_seconds": 42.81,
+  "finished_utc": "2026-08-29T13:43:02.175312+00:00"
+}

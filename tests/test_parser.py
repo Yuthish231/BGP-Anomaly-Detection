@@ -105,6 +105,87 @@ class TestBGPParser:
             "peer_as":        "1234",
             "peer_ip":        "10.0.0.1",
         }])
+        raw["is_ipv6"] = False
         result = self.parser._cast_types(raw)
-        assert result["prefix_length"].dtype == "int64"   or result["prefix_length"].dtype == "int32"
+        # Any integer width is acceptable. The parser narrows to int16
+        # because prefix_length can never exceed 128 and the pipeline holds
+        # hundreds of millions of rows.
+        assert pd.api.types.is_integer_dtype(result["prefix_length"])
+        assert pd.api.types.is_integer_dtype(result["as_path_length"])
         assert str(result["update_type"].dtype) == "category"
+
+
+class TestMultiprotocolAndWithdrawals:
+    """
+    Regression tests for the two silent data-loss bugs in the original
+    mrtparse backend: withdrawals read from the wrong key, and IPv6
+    (carried in MP_REACH_NLRI / MP_UNREACH_NLRI) never read at all.
+    """
+
+    def setup_method(self):
+        self.parser = BGPParser(collector_id="rrc00", backend="mrtparse")
+
+    @staticmethod
+    def _entry(bgp_message):
+        class _Entry:
+            pass
+        e = _Entry()
+        e.data = {"timestamp": {1700000000: "..."}, "peer_ip": "10.0.0.1",
+                  "peer_as": "64500", "bgp_message": bgp_message}
+        return e
+
+    def test_ipv4_withdrawals_are_parsed(self):
+        """
+        mrtparse names the key 'withdrawn_routes'. The original code read
+        'withdrawn', so every withdrawal was silently dropped.
+        """
+        entry = self._entry({
+            "type": {2: "UPDATE"},
+            "path_attributes": [],
+            "nlri": [],
+            "withdrawn_routes": [{"prefix": "192.0.2.0", "length": 24}],
+        })
+        records = list(self.parser._extract_from_entry(entry))
+        assert len(records) == 1
+        assert records[0]["update_type"] == "W"
+        assert records[0]["prefix"] == "192.0.2.0/24"
+        # Withdrawals must still carry peer identity — feature extraction
+        # groups flap transitions by (prefix, peer).
+        assert records[0]["peer_as"] == "64500"
+        assert records[0]["peer_ip"] == "10.0.0.1"
+
+    def test_ipv6_announcements_via_mp_reach(self):
+        """IPv6 arrives in MP_REACH_NLRI (attribute 14), never in nlri."""
+        entry = self._entry({
+            "type": {2: "UPDATE"},
+            "path_attributes": [
+                {"type": {2: "AS_PATH"},
+                 "value": [{"type": {2: "AS_SEQUENCE"}, "value": [64500, 64501]}]},
+                {"type": {14: "MP_REACH_NLRI"},
+                 "value": {"nlri": [{"prefix": "2001:db8::", "length": 32}]}},
+            ],
+            "nlri": [],
+            "withdrawn_routes": [],
+        })
+        records = list(self.parser._extract_from_entry(entry))
+        assert len(records) == 1
+        assert records[0]["prefix"] == "2001:db8::/32"
+        assert records[0]["update_type"] == "A"
+        assert records[0]["is_ipv6"] is True
+        assert records[0]["origin_as"] == "64501"
+
+    def test_ipv6_withdrawals_via_mp_unreach(self):
+        """IPv6 withdrawals arrive in MP_UNREACH_NLRI (attribute 15)."""
+        entry = self._entry({
+            "type": {2: "UPDATE"},
+            "path_attributes": [
+                {"type": {15: "MP_UNREACH_NLRI"},
+                 "value": {"withdrawn_routes": [{"prefix": "2001:db8::", "length": 48}]}},
+            ],
+            "nlri": [],
+            "withdrawn_routes": [],
+        })
+        records = list(self.parser._extract_from_entry(entry))
+        assert len(records) == 1
+        assert records[0]["update_type"] == "W"
+        assert records[0]["is_ipv6"] is True

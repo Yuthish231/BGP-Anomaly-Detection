@@ -36,16 +36,21 @@ ENV/
 *.ipynb_checkpoints
 
 # Data files — keep structure, ignore large raw data
-data/raw/*.bz2
-data/raw/*.gz
-data/raw/*.mrt
-data/raw/*.dump
-data/raw/*.rib
-data/raw/*.updates
-data/processed/*.parquet
-data/processed/*.csv
-data/features/*.parquet
-data/features/*.csv
+# Bulk data artefacts. Recursive globs (**) are required: the loader now
+# writes to data/raw/<collector>/, so the old data/raw/*.gz patterns no
+# longer matched anything and a 1.3 GB day of MRT would have been staged.
+data/raw/**/*.bz2
+data/raw/**/*.gz
+data/raw/**/*.mrt
+data/raw/**/*.dump
+data/raw/**/*.rib
+data/raw/**/*.updates
+data/processed/**/*.parquet
+data/processed/**/*.csv
+data/features/**/*.parquet
+data/features/**/*.csv
+# Cached RPKI ROA dumps: hundreds of MB, and re-fetchable by date.
+data/external/rpki/
 
 # Keep sample data
 !data/samples/
@@ -93,3 +98,8 @@ frontend/.env.local
 # OS
 *.DS_Store
 desktop.ini
+
+# Provenance worth keeping: these are small and record exactly which data
+# produced a result. Negations must come after the ignore rules above.
+!data/raw/**/manifest.jsonl
+!data/processed/cleaning_report.json

@@ -3,6 +3,26 @@
 > **MSc Cyber Security Capstone Project**  
 > An end-to-end machine learning system for detecting anomalous BGP routing behaviour from historical and live BGP update streams.
 
+> **[!] Working on this project? Read [`PROJECT_STATE.md`](PROJECT_STATE.md) first.**  
+> It is the canonical handoff document: what is actually built, what changed
+> and why, verified results, and the prioritised next actions.  
+> The full specification lives in `README (2).md`; this file is the overview.
+
+## Quick start
+
+```powershell
+.\venv\Scripts\Activate.ps1
+
+# Everything, end to end (downloads ~1.3 GB for 24h of rrc00)
+python -m src.pipeline --hours 24
+
+# Evaluation run with synthetic ground truth and a detector benchmark
+python -m src.pipeline --hours 6 --inject --compare
+
+# Tests
+python -m pytest tests/ -v -m "not integration"
+```
+
 ---
 
 ## Project Overview
@@ -163,6 +183,7 @@ python -m src.models.isolation_forest
 
 | Document | Description |
 |----------|-------------|
+| [Project Workflow](docs/project-workflow.md) | Plain-English overview of the whole workflow + architecture diagram (for reporting) |
 | [Architecture](docs/architecture.md) | System design and component interactions |
 | [Dataset](docs/dataset.md) | BGP data sources, formats, and acquisition |
 | [Features](docs/features.md) | Feature engineering rationale and schema |
