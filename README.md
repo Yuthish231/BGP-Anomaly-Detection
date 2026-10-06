@@ -19,9 +19,19 @@ python -m src.pipeline --hours 24
 # Evaluation run with synthetic ground truth and a detector benchmark
 python -m src.pipeline --hours 6 --inject --compare
 
+# Re-analyse data already on disk and load the results into the dashboard DB
+python -m src.pipeline --stages features,detect,correlate,publish --window 1min
+
+# API + dashboard (build the UI once: cd frontend; npm install; npm run build)
+uvicorn backend.main:app --port 8000          # http://localhost:8000  (API docs: /docs)
+
 # Tests
 python -m pytest tests/ -v -m "not integration"
 ```
+
+> **What's new (Oct 2026):** hybrid rule + ML detection (RPKI, CAIDA valley-free
+> route-leak check, private-ASN check), incident correlation, analyst triage,
+> FastAPI backend and React dashboard. Summary: [`docs/UPDATES.md`](docs/UPDATES.md).
 
 ---
 
@@ -49,17 +59,19 @@ BGP Data Sources (RIPE RIS / RouteViews)
           ↓
   Feature Extraction  (src/features/)
           ↓
-   ┌──────────────────────┐
-   │  Unsupervised        │   Isolation Forest
-   │  Supervised          │   Random Forest / XGBoost
-   └──────────────────────┘
-          ↓
-   Model Evaluation  (src/evaluation/)
-          ↓
-   Anomaly Classification
-          ↓
-   FastAPI Backend  (backend/)
-          ↓
+   ┌──────────────────────┐     ┌──────────────────────────────┐
+   │  ML detectors        │     │  Rule evidence (src/detection)│
+   │  Isolation Forest    │     │  RPKI · CAIDA valley-free ·   │
+   │  (collector+prefix)  │     │  private ASN · new origin     │
+   └──────────┬───────────┘     └──────────────┬───────────────┘
+              └────────── Fusion (noisy-OR) ───┘
+                              ↓
+                 Incident correlation (by actor + time)
+                              ↓
+          SQLite / PostgreSQL  (src/storage/)
+                              ↓
+   FastAPI Backend (backend/)  ←  real-time worker (RIS Live / replay)
+                              ↓
    React Dashboard  (frontend/)
 ```
 
@@ -70,14 +82,15 @@ BGP Data Sources (RIPE RIS / RouteViews)
 | Layer | Technology |
 |-------|-----------|
 | Language | Python 3.12 |
-| BGP/MRT Parsing | mrtparse |
-| Data Processing | pandas, NumPy, PyArrow |
-| Machine Learning | scikit-learn (Isolation Forest, Random Forest), XGBoost |
-| Visualization | Matplotlib, Plotly, Seaborn |
+| BGP/MRT Parsing | pybgpkit-parser (Rust), mrtparse fallback |
+| Data Processing | pandas, NumPy, PyArrow, DuckDB |
+| Machine Learning | scikit-learn (Isolation Forest, LOF, RF), XGBoost, River (Half-Space Trees), SHAP |
+| Routing knowledge | RIPE RPKI ROA archive, CAIDA AS-relationships (serial-2) |
+| Visualization | Matplotlib, Plotly, Seaborn; Recharts in the dashboard |
 | Backend API | FastAPI + Uvicorn |
-| Database | PostgreSQL + SQLAlchemy |
-| Frontend | React + Vite + Tailwind CSS |
-| Testing | pytest |
+| Database | SQLAlchemy 2 — SQLite by default, PostgreSQL via `DATABASE_URL` |
+| Frontend | React 19 + Vite 6 + Tailwind CSS 4 |
+| Testing | pytest (86 tests) |
 
 ---
 
@@ -109,15 +122,20 @@ bgp-anomaly-detection/
 │   ├── preprocessing/           ← Cleaning, deduplication, normalisation
 │   ├── features/                ← Feature extraction and engineering
 │   ├── models/                  ← ML model implementations
+│   ├── labeling/                ← RPKI, documented incidents, synthetic injection
+│   ├── enrichment/              ← CAIDA AS relationships, valley-free check
+│   ├── detection/               ← Rule evidence, fusion, incident correlation
+│   ├── storage/                 ← SQLAlchemy models + publisher
+│   ├── realtime/                ← Streaming detector + RIS Live client
 │   └── evaluation/              ← Metrics and evaluation utilities
 │
 ├── backend/                     ← FastAPI REST API
 │   ├── main.py
-│   ├── routes/
-│   ├── services/
-│   └── schemas/
+│   ├── routes/                  ← overview, incidents, realtime
+│   ├── services/realtime.py     ← background stream worker
+│   └── schemas.py
 │
-├── frontend/                    ← React dashboard (later phase)
+├── frontend/                    ← React dashboard
 ├── models/trained/              ← Serialised trained models
 ├── tests/                       ← Unit and integration tests
 └── docs/                        ← Project documentation
@@ -165,17 +183,16 @@ python -m src.models.isolation_forest
 - [x] Project structure created
 - [x] Python environment configured
 - [x] Dependencies specified
-- [ ] BGP dataset identified and acquired
-- [ ] BGP parser working
-- [ ] Structured BGP records generated
-- [ ] Feature extraction implemented
-- [ ] Exploratory data analysis completed
-- [ ] Initial feature dataset generated
-- [ ] Isolation Forest baseline implemented
-- [ ] Anomaly scores generated
-- [ ] Basic tests written
-- [ ] FastAPI backend implemented
-- [ ] React dashboard implemented
+- [x] BGP dataset identified and acquired (30 min sample; 24h+ still needed)
+- [x] BGP parser working (IPv4 + IPv6, announcements + withdrawals)
+- [x] Feature extraction implemented (collector + prefix level)
+- [x] Isolation Forest baseline, detector comparison, supervised models
+- [x] Ground truth: RPKI, documented incidents, synthetic injection
+- [x] Hybrid rule + ML detection and incident correlation
+- [x] FastAPI backend, database, React dashboard, analyst triage
+- [x] Real-time detection path (replay verified; live RIS feed not yet run)
+- [ ] 24h+ dataset and the reportable evaluation
+- [ ] Validation against documented real incidents
 
 ---
 
@@ -183,6 +200,7 @@ python -m src.models.isolation_forest
 
 | Document | Description |
 |----------|-------------|
+| [Updates, Oct 2026](docs/UPDATES.md) | **Short summary of the latest improvements and new features** |
 | [Project Workflow](docs/project-workflow.md) | Plain-English overview of the whole workflow + architecture diagram (for reporting) |
 | [Architecture](docs/architecture.md) | System design and component interactions |
 | [Dataset](docs/dataset.md) | BGP data sources, formats, and acquisition |

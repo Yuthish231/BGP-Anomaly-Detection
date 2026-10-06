@@ -1,0 +1,40 @@
+{
+  "started_utc": "2026-10-05T17:40:33.609919+00:00",
+  "random_seed": 42,
+  "args": {
+    "collector": "rrc00",
+    "start": "None",
+    "end": "None",
+    "hours": "24",
+    "event": "None",
+    "pad_hours": "2.0",
+    "window": "5min",
+    "stages": "publish",
+    "rpki": "False",
+    "inject": "False",
+    "compare": "False",
+    "publish": "False",
+    "k": "10",
+    "force": "False",
+    "keep_going": "False"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.22631-SP0"
+  },
+  "stages": [
+    {
+      "stage": "publish",
+      "status": "ok",
+      "seconds": 7.66,
+      "database": "sqlite:///C:/Desktop_Items/Study/Sem9/Capstone/bgp-anomaly-detection/data/bgp_anomaly.db",
+      "run_id": 2,
+      "incidents": 290,
+      "alerts": 2328,
+      "windows": 29,
+      "triage_carried_over": 0
+    }
+  ],
+  "total_seconds": 7.66,
+  "finished_utc": "2026-10-05T17:40:41.358794+00:00"
+}

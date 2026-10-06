@@ -16,7 +16,6 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bgp_user} -d ${POSTGRES_DB:-bgp_anomaly}"]
       interval: 10s
@@ -36,11 +35,8 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      - POSTGRES_HOST=postgres
-      - POSTGRES_PORT=5432
-      - POSTGRES_DB=${POSTGRES_DB:-bgp_anomaly}
-      - POSTGRES_USER=${POSTGRES_USER:-bgp_user}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-change_me_securely}
+      # The schema is created by SQLAlchemy on startup (src/storage/db.py).
+      - DATABASE_URL=postgresql+psycopg2://${POSTGRES_USER:-bgp_user}:${POSTGRES_PASSWORD:-change_me_securely}@postgres:5432/${POSTGRES_DB:-bgp_anomaly}
     ports:
       - "8000:8000"
     volumes:

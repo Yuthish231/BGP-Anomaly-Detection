@@ -30,12 +30,13 @@ DATA_PROCESSED_DIR = PROJECT_ROOT / os.getenv("DATA_PROCESSED_DIR", "data/proces
 DATA_FEATURES_DIR  = PROJECT_ROOT / os.getenv("DATA_FEATURES_DIR",  "data/features")
 DATA_SAMPLES_DIR   = PROJECT_ROOT / os.getenv("DATA_SAMPLES_DIR",   "data/samples")
 DATA_EXTERNAL_DIR  = PROJECT_ROOT / os.getenv("DATA_EXTERNAL_DIR",  "data/external")
+DATA_RESULTS_DIR   = PROJECT_ROOT / os.getenv("DATA_RESULTS_DIR",   "data/results")
 MODELS_DIR         = PROJECT_ROOT / os.getenv("MODELS_DIR",         "models/trained")
 RUNS_DIR           = PROJECT_ROOT / os.getenv("RUNS_DIR",           "runs")
 NOTEBOOKS_DIR      = PROJECT_ROOT / "notebooks"
 
 # Ensure directories exist when config is imported
-for _d in [DATA_RAW_DIR, DATA_PROCESSED_DIR, DATA_FEATURES_DIR,
+for _d in [DATA_RAW_DIR, DATA_PROCESSED_DIR, DATA_FEATURES_DIR, DATA_RESULTS_DIR,
            DATA_SAMPLES_DIR, DATA_EXTERNAL_DIR, MODELS_DIR, RUNS_DIR]:
     _d.mkdir(parents=True, exist_ok=True)
 
@@ -67,17 +68,26 @@ DOWNLOAD_WORKERS: int = int(os.getenv("DOWNLOAD_WORKERS", 6))
 PARSER_BACKEND: str = os.getenv("PARSER_BACKEND", "auto")
 
 # ---------------------------------------------------------------------------
-# PostgreSQL
+# Database
 # ---------------------------------------------------------------------------
+# SQLite by default: zero setup, so the API and dashboard run on any machine
+# straight after the pipeline. PostgreSQL (the production target, and what
+# docker-compose provides) is selected by setting DATABASE_URL, e.g.
+#   postgresql+psycopg2://bgp_user:secret@localhost:5432/bgp_anomaly
+# The schema is plain SQLAlchemy and identical on both.
 POSTGRES_HOST     = os.getenv("POSTGRES_HOST",     "localhost")
 POSTGRES_PORT     = int(os.getenv("POSTGRES_PORT", 5432))
 POSTGRES_DB       = os.getenv("POSTGRES_DB",       "bgp_anomaly")
 POSTGRES_USER     = os.getenv("POSTGRES_USER",     "bgp_user")
 POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD", "change_me_securely")
-DATABASE_URL      = (
-    f"postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}"
-    f"@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
+DATABASE_URL: str = os.getenv(
+    "DATABASE_URL",
+    f"sqlite:///{(PROJECT_ROOT / 'data' / 'bgp_anomaly.db').as_posix()}",
 )
+
+# Incident correlation: alerts with the same key further apart than this
+# start a new incident.
+INCIDENT_GAP_MINUTES: float = float(os.getenv("INCIDENT_GAP_MINUTES", 10))
 
 # ---------------------------------------------------------------------------
 # Feature Engineering

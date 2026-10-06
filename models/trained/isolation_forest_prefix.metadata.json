@@ -1,0 +1,37 @@
+{
+  "model_type": "IsolationForest",
+  "created_utc": "2026-10-05T17:35:56.912765+00:00",
+  "n_estimators": 100,
+  "contamination": 0.05,
+  "random_seed": 42,
+  "n_training_rows": 137231,
+  "feature_cols": [
+    "prefix_length",
+    "announcement_count",
+    "withdrawal_count",
+    "total_update_count",
+    "withdrawal_ratio",
+    "unique_origin_as_count",
+    "new_origin_count",
+    "unique_as_path_count",
+    "avg_as_path_length",
+    "min_as_path_length",
+    "max_as_path_length",
+    "std_as_path_length",
+    "max_prepend_count",
+    "as_loop_count",
+    "unique_peer_count",
+    "dup_announcement_count",
+    "path_change_count",
+    "aw_flip_count",
+    "wa_flip_count",
+    "avg_inter_update_s"
+  ],
+  "severity_thresholds": {
+    "anomalous": -0.11039410285297357,
+    "suspicious": 0.0
+  },
+  "sklearn_version": "1.9.0",
+  "numpy_version": "2.5.2",
+  "pandas_version": "3.0.5"
+}

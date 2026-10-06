@@ -1,6 +1,6 @@
 {
   "model_type": "IsolationForest",
-  "created_utc": "2026-08-29T13:54:02.701012+00:00",
+  "created_utc": "2026-10-05T17:35:33.040784+00:00",
   "n_estimators": 100,
   "contamination": 0.05,
   "random_seed": 42,
@@ -43,8 +43,8 @@
     "updates_per_second"
   ],
   "severity_thresholds": {
-    "anomalous": -0.012572059543977332,
-    "suspicious": 4.5102810375396984e-17
+    "anomalous": -0.011913205310800765,
+    "suspicious": -2.1250362580715887e-17
   },
   "sklearn_version": "1.9.0",
   "numpy_version": "2.5.2",

@@ -49,8 +49,15 @@ data/processed/**/*.parquet
 data/processed/**/*.csv
 data/features/**/*.parquet
 data/features/**/*.csv
-# Cached RPKI ROA dumps: hundreds of MB, and re-fetchable by date.
+# Cached RPKI ROA dumps and CAIDA AS-relationship snapshots: large and
+# re-fetchable by date.
 data/external/rpki/
+data/external/caida/
+# Pipeline outputs and the local application database (regenerable).
+data/results/**/*.parquet
+data/*.db
+data/*.db-wal
+data/*.db-shm
 
 # Keep sample data
 !data/samples/

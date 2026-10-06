@@ -30,7 +30,10 @@ Stages
   rpki       Annotate announcements with RPKI validation state
   inject     Add labelled synthetic anomalies (evaluation only)
   features   Collector-level and prefix-level feature matrices
-  detect     Fit Isolation Forest, score, explain
+  detect     Fit Isolation Forest at both levels, score, explain
+  correlate  Rule evidence (RPKI, valley-free, bogon ASN) + ML fusion,
+             grouped into incidents
+  publish    Load incidents, alerts and activity into the application DB
   compare    Benchmark all detectors against available labels
 
 Usage
@@ -66,10 +69,12 @@ from src.config import (
     DATA_RAW_DIR,
     DATA_PROCESSED_DIR,
     DATA_FEATURES_DIR,
+    DATA_RESULTS_DIR,
     MODELS_DIR,
     RUNS_DIR,
     DEFAULT_COLLECTOR,
     DEFAULT_WINDOW_MINUTES,
+    INCIDENT_GAP_MINUTES,
     RANDOM_SEED,
     LOG_LEVEL,
 )
@@ -80,8 +85,9 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-ALL_STAGES = ["download", "parse", "clean", "rpki", "inject", "features", "detect", "compare"]
-DEFAULT_STAGES = ["download", "parse", "clean", "features", "detect"]
+ALL_STAGES = ["download", "parse", "clean", "rpki", "inject", "features", "detect",
+              "correlate", "publish", "compare"]
+DEFAULT_STAGES = ["download", "parse", "clean", "features", "detect", "correlate"]
 
 
 class Pipeline:
@@ -292,6 +298,8 @@ class Pipeline:
             source = str(DATA_PROCESSED_DIR / "*_clean.parquet")
             tag = ""
 
+        self._feature_source = source
+        self._window_minutes = ex._window_secs / 60
         collector_df = ex.extract(source)
         prefix_df = ex.extract_prefix_level(source)
 
@@ -341,10 +349,127 @@ class Pipeline:
         out = DATA_FEATURES_DIR / "anomaly_results.parquet"
         result.to_parquet(out, index=False, compression="snappy")
         model_path = detector.save()
-
         summary = detector.score_summary(result)
+
+        # Prefix level: the only level at which an alert can name the
+        # prefix and AS involved. SHAP is limited to flagged rows — on a
+        # day of data there are millions of prefix-windows.
+        prefix_info = {}
+        ppath = getattr(self, "_prefix_features", None)
+        if ppath is None or not Path(ppath).exists():
+            cands = sorted(DATA_FEATURES_DIR.glob("*prefix_*.parquet"))
+            ppath = cands[-1] if cands else None
+        if ppath is not None:
+            from src.features.extractor import PREFIX_FEATURES
+            pdf = pd.read_parquet(ppath)
+            pdet = IsolationForestDetector(features=PREFIX_FEATURES)
+            presult = pdet.fit_predict(pdf)
+            flagged = presult["classification"] != "normal"
+            presult["explanation"] = None
+            if flagged.any():
+                try:
+                    explained = pdet.explain(presult.loc[flagged], top_k=3)
+                    presult.loc[flagged, "explanation"] = explained["explanation"].values
+                except Exception as exc:
+                    logger.warning("Prefix-level explanation skipped: %s", exc)
+            pout = DATA_FEATURES_DIR / "anomaly_results_prefix.parquet"
+            presult.to_parquet(pout, index=False, compression="snappy")
+            pdet.save(MODELS_DIR / "isolation_forest_prefix.pkl")
+            prefix_info = {"prefix_results": str(pout), "prefix_rows": len(presult),
+                           "prefix_flagged": int(flagged.sum())}
+
         return {"features_file": str(path), "model": str(model_path),
-                "results": str(out), **summary}
+                "results": str(out), **summary, **prefix_info}
+
+    def _stage_correlate(self) -> dict:
+        from src.detection import build_prefix_evidence, correlate, fuse
+
+        source = getattr(self, "_feature_source", None) or str(DATA_PROCESSED_DIR / "*_clean.parquet")
+        minutes = getattr(self, "_window_minutes", None) or self._window_arg_minutes()
+
+        import duckdb
+        pattern = source.replace("\\", "/")
+        first_ts = duckdb.sql(
+            f"SELECT min(timestamp) FROM read_parquet('{pattern}', union_by_name=true)"
+        ).fetchone()[0]
+        date = pd.Timestamp(first_ts).strftime("%Y-%m-%d")
+
+        # Both external datasets are optional: a missing one disables its
+        # checks rather than failing the stage, and the manifest says so.
+        rels = rpki = None
+        sources = {}
+        try:
+            from src.enrichment.as_relationships import ASRelationships
+            rels = ASRelationships.for_date(date)
+            sources["as_relationships"] = f"CAIDA {rels.as_of}"
+        except Exception as exc:
+            logger.warning("Valley-free checks disabled: %s", exc)
+            sources["as_relationships"] = f"unavailable ({exc})"
+        try:
+            from src.labeling.rpki import RPKIValidator
+            rpki = RPKIValidator.for_date(date)
+            sources["rpki"] = f"{rpki.source} {rpki.as_of}"
+        except Exception as exc:
+            logger.warning("RPKI checks disabled: %s", exc)
+            sources["rpki"] = f"unavailable ({exc})"
+
+        evidence = build_prefix_evidence(source, int(minutes), rels, rpki)
+
+        def _load(name):
+            p = DATA_FEATURES_DIR / name
+            return pd.read_parquet(p) if p.exists() else None
+
+        alerts = fuse(evidence, _load("anomaly_results_prefix.parquet"), rels,
+                      ml_collector=_load("anomaly_results.parquet"))
+        incidents, alerts = correlate(alerts, gap_minutes=INCIDENT_GAP_MINUTES,
+                                      window_minutes=minutes)
+
+        DATA_RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+        ev_out = DATA_RESULTS_DIR / "evidence.parquet"
+        al_out = DATA_RESULTS_DIR / "alerts.parquet"
+        in_out = DATA_RESULTS_DIR / "incidents.parquet"
+        evidence.to_parquet(ev_out, index=False)
+        alerts.to_parquet(al_out, index=False)
+        incidents.to_parquet(in_out, index=False)
+
+        by_type = incidents["incident_type"].value_counts().to_dict() if len(incidents) else {}
+        by_sev = incidents["severity"].value_counts().to_dict() if len(incidents) else {}
+        return {"data_date": date, **sources, "evidence_rows": len(evidence),
+                "alerts": len(alerts), "incidents": len(incidents),
+                "incidents_by_type": by_type, "incidents_by_severity": by_sev,
+                "output_dir": str(DATA_RESULTS_DIR)}
+
+    def _stage_publish(self) -> dict:
+        from src.storage.publish import publish
+        from src.config import DATABASE_URL
+
+        inc_p = DATA_RESULTS_DIR / "incidents.parquet"
+        al_p = DATA_RESULTS_DIR / "alerts.parquet"
+        if not inc_p.exists():
+            raise FileNotFoundError("No incidents.parquet; run the correlate stage first.")
+        coll_p = DATA_FEATURES_DIR / "anomaly_results.parquet"
+        coll = pd.read_parquet(coll_p) if coll_p.exists() else None
+        # Record the window the results were actually built with, not this
+        # invocation's --window, which a publish-only run never used.
+        window = self.args.window
+        if coll is not None and len(coll) > 1:
+            step = pd.to_datetime(coll["window_start"]).sort_values().diff().median()
+            window = f"{int(step.total_seconds() // 60)}min"
+        result = publish(
+            pd.read_parquet(inc_p),
+            pd.read_parquet(al_p) if al_p.exists() else None,
+            coll,
+            manifest=self.manifest,
+            collector=self.args.collector,
+            window=window,
+        )
+        # Never write credentials into a manifest.
+        db = DATABASE_URL.split("@")[-1] if "@" in DATABASE_URL else DATABASE_URL
+        return {"database": db, **result}
+
+    def _window_arg_minutes(self) -> float:
+        w = self.args.window
+        return float(w.replace("min", "")) if w.endswith("min") else float(DEFAULT_WINDOW_MINUTES)
 
     def _stage_compare(self) -> dict:
         from src.models.comparison import DetectorComparison
@@ -416,6 +541,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--rpki", action="store_true", help="Include the RPKI validation stage.")
     p.add_argument("--inject", action="store_true", help="Include synthetic injection.")
     p.add_argument("--compare", action="store_true", help="Include the detector comparison.")
+    p.add_argument("--publish", action="store_true",
+                   help="Load incidents into the application database for the API/dashboard.")
     p.add_argument("--k", type=int, default=10, help="k for precision@k in --compare.")
     p.add_argument("--force", action="store_true", help="Recompute stages even if outputs exist.")
     p.add_argument("--keep-going", action="store_true", help="Continue after a stage fails.")
@@ -435,6 +562,8 @@ def main() -> None:
             stages.insert(stages.index("clean") + 1, "rpki")
         if args.inject:
             stages.insert(stages.index("features"), "inject")
+        if args.publish:
+            stages.append("publish")
         if args.compare:
             stages.append("compare")
 

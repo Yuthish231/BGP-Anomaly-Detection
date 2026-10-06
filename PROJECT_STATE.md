@@ -10,8 +10,8 @@
 | **Title** | AI-Based BGP Route Anomaly Detection Using Machine Learning |
 | **Type** | MSc Cyber Security capstone |
 | **Root** | `C:\Desktop_Items\Study\Sem9\Capstone\bgp-anomaly-detection\` |
-| **Last updated** | 2026-08-29 |
-| **Tests** | 63 passing (`pytest -m "not integration"`) |
+| **Last updated** | 2026-10-05 |
+| **Tests** | 86 passing (`pytest -m "not integration"`) |
 | **Python** | 3.12.10, venv at `.\venv\` |
 
 ---
@@ -34,6 +34,9 @@ actually been *built*, where it deviates from the plan, and why.
 3. The "no labels exist" blocker in the original plan has been resolved.
    Three independent ground-truth sources are implemented. Supervised
    models are now legitimately trainable.
+4. **2026-10-05:** hybrid rule + ML detection, incident correlation, and the
+   whole of Phase 6 (DB, FastAPI, React dashboard, real-time worker) were
+   added. See section 4b and `docs/UPDATES.md` (the short user-facing summary).
 
 ---
 
@@ -87,12 +90,12 @@ RIPE RIS / RouteViews archives          RIPE RIS Live (WebSocket)
 | 2 — Data acquisition & parsing | Complete | **Complete and rebuilt.** Multi-day downloader, bgpkit parser, IPv6 + withdrawals fixed |
 | 3 — Feature engineering | In progress | **Complete.** 37 collector-level + 26 prefix-level features, DuckDB SQL |
 | 4 — ML baseline & evaluation | In progress | **Framework complete, results pending data.** 6 detectors + 3 label sources + comparison harness |
-| 5 — Real-time detection | Not started | **Implemented, untested against a live feed.** Streaming detector + RIS Live client |
-| 6 — Backend / DB / dashboard | Not started | **Not started.** `backend/main.py` is a health-check stub |
-| 7 — Testing & documentation | Not started | Partially — 63 unit tests; dissertation write-up not begun |
+| 5 — Real-time detection | Not started | **Implemented; verified by replay through the API worker.** Live RIS feed still never run |
+| 6 — Backend / DB / dashboard | Not started | **Complete (2026-10-05).** SQLAlchemy (SQLite/Postgres), FastAPI, React dashboard, triage |
+| 7 — Testing & documentation | Not started | 86 tests; `docs/UPDATES.md`; dissertation write-up not begun |
 
-**Bottom line:** the machinery is built and verified on real data. What is
-missing is *volume of data*, and Phase 6.
+**Bottom line:** the machinery is built end to end and verified on real data.
+What is missing is *volume of data* and validation on real incidents.
 
 ---
 
@@ -215,6 +218,60 @@ See §5. This is what unblocks Phase 4 and the supervised models.
   cp1252 console.
 - `pipeline.py`: one entry point, writes `runs/run_<ts>.json` provenance.
 - Prefix validation memoised over distinct prefixes (~13x fewer calls).
+
+---
+
+## 4b. What was added on 2026-10-05, and why
+
+**Gaps found:** detection only scored collector-wide windows (no alert could
+name a prefix/AS); route leaks were undetectable (RPKI is origin-only);
+alerts were not grouped; Phase 6 did not exist; docker-compose referenced
+missing `Dockerfile.backend` and `scripts/init_db.sql`.
+
+1. **Valley-free route-leak check** — `src/enrichment/as_relationships.py`.
+   CAIDA serial-2, date-matched by month, cached in `data/external/caida/`.
+   The link into the collector peer is **skipped by default**: on real rrc00
+   data it produced 72% of all violations (vantage-point full-table feeds look
+   like peering to CAIDA). Remaining background: 5.5% of announcements, 146
+   ASes, led by AS6939 — misinference, not leaks. Also flags bogon ASNs.
+2. **Rule evidence** — `src/detection/evidence.py`. Per (window, prefix):
+   new origin with a *prior announced* origin, RPKI invalid-origin, new leak,
+   bogon ASN. A leak counts only if the leaker is new after a warm-up (10% of
+   the span) with >= 5 prefixes, or spikes to >= max(20, 5x its median).
+   **Every step is a materialised temp table**: as one CTE chain DuckDB took
+   228 s; now 3.5 s. Prior origin must come from announcements — counting
+   withdrawals produced 133 false "hijacks" by one AS.
+3. **Fusion** — `src/detection/fusion.py`. Noisy-OR of stated prior weights,
+   scaled by visibility (peers that saw the offending route). A new origin with
+   a CAIDA relationship to the old origin is down-weighted. ML-only rows need
+   the top 1% of prefix-level IF scores. Flap threshold = max(20, dataset
+   p99.9) (a fixed 4 flips matched 10% of all rows).
+4. **Correlation** — `src/detection/correlator.py`. Key by offending AS / time
+   / prefix depending on type; 10-min gap (`INCIDENT_GAP_MINUTES`); stable
+   SHA1 incident keys so triage survives re-publishing.
+5. **Pipeline** — `detect` now also fits a prefix-level IF (SHAP on flagged
+   rows only). New stages `correlate` (default) and `publish` (`--publish`).
+   Outputs in `data/results/`.
+6. **Storage** — `src/storage/`. `DATABASE_URL` defaults to SQLite
+   `data/bgp_anomaly.db`. Publishing replaces batch rows, keeps stream rows,
+   and carries analyst status/notes over by incident key. SQLite returns naive
+   datetimes: the API normalises everything to UTC (`backend/schemas.py`).
+7. **API** — `backend/`. Routes in `routes/overview.py`, `routes/incidents.py`,
+   `routes/realtime.py`. `/api/feedback/export` turns confirmed/false-positive
+   verdicts into labels — a fourth ground-truth source.
+8. **Real-time worker** — `backend/services/realtime.py`, replay or RIS Live,
+   HST + live bogon check, stream incidents. `StreamingWindowState.add` now
+   buckets by integer epoch seconds: `Timestamp.floor` per record was ~70% of
+   runtime (now 7.6x faster, ~12k records/s on replay).
+9. **Dashboard** — `frontend/` (React 19, Vite 6 — Node 20.16 is too old for
+   Vite 7+, Tailwind 4, Recharts). Served by FastAPI from `frontend/dist`.
+
+**Real 30-min sample, end to end:** 1.78M updates -> 2,328 alerts -> 290
+incidents (1 critical, 3 high, 10 medium, 276 low). Genuine finding: private
+AS64515 in paths for 59 (mostly IPv6) prefixes. **Injected events:** 6 of 8
+recovered; the burst is below 1 SD of background and is missed. The injector
+uses reserved ASNs, so the bogon check catches synthetic hijacks/leaks
+trivially — never credit synthetic leak recall to the valley-free check.
 
 ---
 
@@ -349,15 +406,18 @@ path features fire, that is a genuine, reportable finding.
 Run every detector against all three label sources at both feature levels.
 This is the core results chapter. `python -m src.pipeline --hours 24 --rpki --inject --compare`
 
-### PRIORITY 4 — Phase 6: backend, database, dashboard
-Not started. `backend/main.py` is a stub. Needs a PostgreSQL schema,
-SQLAlchemy models, the API groups from plan §13, and the React dashboard.
-Note the anomaly records now carry `indicator` and `explanation` columns,
-which is what the dashboard's "Explanation" column needs.
+### PRIORITY 4 — seed state from a RIB dump
+Update files only show prefixes that change, so "new origin / new leaker"
+fires on prefixes that were merely quiet earlier. Load the RIB dump at the
+start of the range to initialise the `fo`/`fl` history in `evidence.py`.
 
 ### PRIORITY 5 — validate the live feed
-`src/realtime/streaming_detector.py --live` is written but has never been
-run against RIS Live. Needs `pip install websocket-client`.
+Start it from the dashboard (Real-time -> RIPE RIS Live) or
+`streaming_detector.py --live`. Replay is verified; live never has been.
+
+### PRIORITY 6 — learn the fusion weights
+Once analyst verdicts accumulate (`/api/feedback/export`), fit the weights
+in `fusion.WEIGHTS` (e.g. logistic regression on alert `components`).
 
 ---
 
@@ -394,8 +454,15 @@ python -m src.models.supervised --features <F.parquet> --truth <T.parquet> \
 python -m src.realtime.streaming_detector --replay <clean.parquet>
 python -m src.realtime.streaming_detector --live --duration 300 --host rrc00
 
+# --- detection, storage, application ----------------------------------
+python -m src.pipeline --stages features,detect,correlate,publish --window 1min
+python -m src.enrichment.as_relationships --input <clean.parquet>
+cd frontend; npm install; npm run build; cd ..        # once
+uvicorn backend.main:app --port 8000                   # UI at /, docs at /docs
+npm --prefix frontend run dev                          # UI dev server :5173
+
 # --- tests -------------------------------------------------------------
-python -m pytest tests/ -v -m "not integration"        # 63 tests
+python -m pytest tests/ -v -m "not integration"        # 86 tests
 ```
 
 ---
@@ -422,13 +489,24 @@ src/
     random_forest.py             Thin alias -> supervised.py
     xgboost_model.py             Thin alias -> supervised.py
   realtime/streaming_detector.py Half-Space Trees + RIS Live client.
+  enrichment/as_relationships.py CAIDA relationships, valley-free, bogon ASN.
+  detection/evidence.py          Rule evidence per (window, prefix), DuckDB.
+  detection/fusion.py            Noisy-OR scoring, severity, alert types.
+  detection/correlator.py        Alerts -> incidents.
+  storage/db.py, publish.py      SQLAlchemy models; results -> DB.
   evaluation/metrics.py          Evaluation utilities.
+
+backend/                         FastAPI: main.py, schemas.py, routes/, services/realtime.py
+frontend/                        React dashboard (src/pages, src/components)
 
 data/
   raw/<collector>/               Downloaded MRT + manifest.jsonl. NEVER EDIT.
   processed/                     Per-file Parquet, *_clean, *_rpki, *_injected
   features/                      collector_w*.parquet, prefix_w*.parquet
   external/rpki/<date>/          Cached ROA dumps
+  external/caida/                Cached CAIDA AS-relationship snapshots
+  results/                       evidence / alerts / incidents Parquet
+  bgp_anomaly.db                 SQLite application DB (default)
 models/trained/                  *.joblib + *.metadata.json
 runs/                            Run manifests — provenance for every result
 ```
@@ -462,6 +540,11 @@ runs/                            Run manifests — provenance for every result
 10. **Baselines are mandatory** — Threshold(p99) and EWMA are in every
     comparison. "Isolation Forest detects anomalies" means nothing without
     evidence it beats a control chart.
+11. **Rules lead, ML supports** — protocol evidence (RPKI, valley-free,
+    bogon, new origin) is precise; ML catches the unanticipated. Fused by
+    noisy-OR with visibility scaling; weights are stated priors.
+12. **Novelty, not presence** — persistent violations (stale ROAs, CAIDA
+    misinference) exist from the start; only new ones count as evidence.
 
 ---
 
@@ -475,7 +558,11 @@ runs/                            Run manifests — provenance for every result
 - **Do not** cap parsing with `max_records` outside smoke tests — it
   truncates the time window and biases every temporal feature.
 - **Do not** treat RPKI-invalid as "confirmed hijack". See §5.1.
-- **Do not** quote the numbers in §6 — 30 minutes of data is not a result.
+- **Do not** quote the numbers in §6 or §4b — 30 minutes of data is not a result.
+- **Do not** credit synthetic route-leak recall to the valley-free check;
+  injected leakers are reserved ASNs and are caught by the bogon check.
+- **Do not** write test triage verdicts into the real DB; they become
+  exported labels.
 - **Do** add non-ASCII characters to logs if you like, but never to
   `print()`; the Windows console is cp1252 and will crash.
 - **Do** update this file at the end of each session.
@@ -488,8 +575,9 @@ Explain implementation decisions; skip basic networking exposition.
 ## 12. Known gaps and honest limitations
 
 **Gaps in the build:**
-- Phase 6 (backend/DB/dashboard) not started.
-- Live RIS feed never exercised end to end.
+- Live RIS feed never exercised end to end (replay is verified).
+- `Dockerfile.backend` image build not tested.
+- No RIB-dump seeding, so novelty checks have a warm-up false-positive tail.
 - Incident timings in `incidents.py` are unverified against RIS data.
 - No integration test covering the full parse→detect chain.
 - `evaluation/metrics.py` predates the rework and has not been revisited.
