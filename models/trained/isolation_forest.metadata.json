@@ -1,10 +1,10 @@
 {
   "model_type": "IsolationForest",
-  "created_utc": "2026-10-05T17:35:33.040784+00:00",
+  "created_utc": "2026-10-17T20:26:50.665669+00:00",
   "n_estimators": 100,
   "contamination": 0.05,
   "random_seed": 42,
-  "n_training_rows": 29,
+  "n_training_rows": 1439,
   "feature_cols": [
     "announcement_count",
     "withdrawal_count",
@@ -43,8 +43,8 @@
     "updates_per_second"
   ],
   "severity_thresholds": {
-    "anomalous": -0.011913205310800765,
-    "suspicious": -2.1250362580715887e-17
+    "anomalous": -0.15412972607932685,
+    "suspicious": -5.544227686473421e-18
   },
   "sklearn_version": "1.9.0",
   "numpy_version": "2.5.2",

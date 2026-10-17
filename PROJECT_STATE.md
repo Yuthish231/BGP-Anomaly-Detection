@@ -10,7 +10,7 @@
 | **Title** | AI-Based BGP Route Anomaly Detection Using Machine Learning |
 | **Type** | MSc Cyber Security capstone |
 | **Root** | `C:\Desktop_Items\Study\Sem9\Capstone\bgp-anomaly-detection\` |
-| **Last updated** | 2026-10-05 |
+| **Last updated** | 2026-10-18 |
 | **Tests** | 86 passing (`pytest -m "not integration"`) |
 | **Python** | 3.12.10, venv at `.\venv\` |
 
@@ -37,6 +37,9 @@ actually been *built*, where it deviates from the plan, and why.
 4. **2026-10-05:** hybrid rule + ML detection, incident correlation, and the
    whole of Phase 6 (DB, FastAPI, React dashboard, real-time worker) were
    added. See section 4b and `docs/UPDATES.md` (the short user-facing summary).
+5. **2026-10-18:** the pipeline now runs a FULL DAY (2026-08-03, 102M updates)
+   end to end in bounded memory, and the dashboard serves it. The live RIS
+   feed has been exercised. See section 4c.
 
 ---
 
@@ -89,13 +92,13 @@ RIPE RIS / RouteViews archives          RIPE RIS Live (WebSocket)
 | 1 — Initialisation | Complete | **Complete** |
 | 2 — Data acquisition & parsing | Complete | **Complete and rebuilt.** Multi-day downloader, bgpkit parser, IPv6 + withdrawals fixed |
 | 3 — Feature engineering | In progress | **Complete.** 37 collector-level + 26 prefix-level features, DuckDB SQL |
-| 4 — ML baseline & evaluation | In progress | **Framework complete, results pending data.** 6 detectors + 3 label sources + comparison harness |
-| 5 — Real-time detection | Not started | **Implemented; verified by replay through the API worker.** Live RIS feed still never run |
+| 4 — ML baseline & evaluation | In progress | **Full day processed (1,439 windows, 10.5M prefix-windows).** Formal evaluation (injected events, real incidents) not yet run |
+| 5 — Real-time detection | Not started | **Complete.** Replay verified; live RIS feed verified 2026-10-17 (258k updates in 120 s) |
 | 6 — Backend / DB / dashboard | Not started | **Complete (2026-10-05).** SQLAlchemy (SQLite/Postgres), FastAPI, React dashboard, triage |
 | 7 — Testing & documentation | Not started | 86 tests; `docs/UPDATES.md`; dissertation write-up not begun |
 
-**Bottom line:** the machinery is built end to end and verified on real data.
-What is missing is *volume of data* and validation on real incidents.
+**Bottom line:** the system works end to end on a full day of real data.
+What is missing is the formal evaluation (Phase 4 results) and the write-up.
 
 ---
 
@@ -275,6 +278,69 @@ trivially — never credit synthetic leak recall to the valley-free check.
 
 ---
 
+## 4c. Full-day scale work (2026-10-07 to 2026-10-18)
+
+**Why:** the first full-day run never finished. The machine has 13.9 GB RAM
+but typically only **1.5–2.5 GB free** (browser, Steam, Spotify, Docker…).
+The old feature SQL spilled 15 GB and, with a fixed 6 GB DuckDB cap, the OS
+swapped and the job stalled for hours without failing.
+
+1. **Parallel parse and clean** — one process per 5-minute file
+   (`PIPELINE_WORKERS`, default min(4, CPUs−2)). Parse of 282 files ~40 min.
+2. **`src/duckdb_util.py`** — every heavy DuckDB session: memory cap = half of
+   *currently free* RAM (`DUCKDB_MEMORY_LIMIT=auto`), 4 threads, on-disk
+   throwaway work DB in `data/.duckdb_tmp/` (compressed), deleted afterwards.
+3. **Feature engine rewrite** (`src/features/extractor.py`):
+   - prefix buckets `hash(prefix) % K` (~6M records each,
+     `FEATURE_ROWS_PER_SLICE`): LAG taxonomy, first-seen origin, MOAS and all
+     prefix-level features are exact per bucket;
+   - time chunks for history-free collector aggregates (exact per window);
+   - AS-edge novelty from DISTINCT paths only (was ~450M exploded rows);
+   - `extract_to_parquet()` writes via DuckDB COPY, no pandas round-trip.
+   **Verified identical** to the previous SQL on the 30-min sample, unsliced
+   and forced into 7 buckets/7 chunks.
+4. **Determinism bug fixed** — `ORDER BY timestamp` left same-second records
+   (MRT has 1 s resolution) in arbitrary order, so flip/dup counts changed
+   run to run. Tiebreak on `file_row_number` (file order). Counts moved
+   ≤0.5% vs the old output; now identical across runs.
+5. **Evidence rewrite** (`src/detection/evidence.py`) — no per-record
+   materialisation; verdicts per DISTINCT path / (prefix, origin) in batches,
+   keeping only bad ones; final pass reads only candidate groups.
+   **Verified identical** to the previous output.
+6. **Detect** — `score_prefix_file()` fits the prefix IF on a 300k reservoir
+   sample (seed 42), scores in 250k-row batches straight to Parquet, SHAP on
+   the top 1% capped at 2,000 rows.
+7. **Correlate** — `fusion.load_ml_candidates()` selects the ML rows in DuckDB
+   (cume_dist = pandas pct-rank) instead of loading 10M rows into pandas.
+8. **Inject** — `src/evaluation/injection.py` injects one event per file
+   instead of concatenating a day in pandas; injector sort is now stable.
+
+**Full-day result (2026-08-03, rrc00, 1-min windows)** — run manifest
+`runs/run_20261017T204548Z.json`:
+
+| | |
+|---|---|
+| Updates processed | 102,209,692 |
+| Collector windows | 1,439 (72 flagged by IF: 15 anomalous, 57 suspicious) |
+| Prefix-windows | 10,547,182 (524,382 flagged, 2,003 SHAP-explained) |
+| Evidence rows | 80,824 |
+| Alerts → incidents | 126,637 → 19,519 (49 critical, 184 high, 444 medium, 18,842 low) |
+| Incident types | ml_anomaly 16,545 · rpki_invalid 1,197 · hijack 792 · route_leak 789 · bogon_path 149 · collector 31 · outage 15 · flapping 1 |
+| Stage times | features ~50 min compute · detect 8.7 min · correlate 9.2 min · publish 3.3 min |
+| Peak worker RAM | < 1 GB |
+
+The features stage wall time in the manifest (14,660 s) includes a ~3 h
+pause while the PC slept — the run resumed and completed correctly.
+
+**Live RIS feed (Phase 5) verified 2026-10-17:** 258,405 live updates from
+rrc00 in 120 s (~2,150/s); HST learning (needs ~250 windows before alerting).
+
+**Known noise:** 16,545 of 19,519 incidents are low-severity ML-only, keyed
+per prefix. The dashboard's highest-severity views are unaffected; reducing
+this (e.g. group ML-only by time, or raise the ML floor) is a refinement.
+
+---
+
 ## 5. Ground truth — the three sources
 
 The plan said labels were unavailable and deferred supervised learning
@@ -384,14 +450,15 @@ absolute number is low and 30 minutes of data cannot support a conclusion.
 
 ## 7. Next actions, in priority order
 
-### PRIORITY 1 — get enough data (blocks everything in Phase 4)
-```powershell
-.\venv\Scripts\Activate.ps1
-python -m src.ingestion.bgp_loader --hours 24          # ~1.3 GB, 288 files
-python -m src.pipeline --stages parse,clean,features --window 1min
-```
-Gives ~1,440 collector windows. Then re-run the comparison and treat those
-numbers as the first real baseline.
+### PRIORITY 1 — formal evaluation on the full day (Phase 4 results)
+Data is on disk (2026-08-03, all 288 files, cleaned). Run an injection
+evaluation on a contiguous slice (e.g. 6 h) with several seeds: inject with
+`src/evaluation/injection.inject_into_files`, extract features on the
+returned file list, score every detector **and the fused hybrid score**
+against `label_prefix_windows` / `label_windows`. LOF/One-Class SVM cannot
+run on millions of rows — skip them above ~200k rows or subsample.
+Report the hybrid both with and without the bogon check (synthetic attackers
+use reserved ASNs).
 
 ### PRIORITY 2 — evaluate against a real incident
 ```powershell
@@ -411,9 +478,9 @@ Update files only show prefixes that change, so "new origin / new leaker"
 fires on prefixes that were merely quiet earlier. Load the RIB dump at the
 start of the range to initialise the `fo`/`fl` history in `evidence.py`.
 
-### PRIORITY 5 — validate the live feed
-Start it from the dashboard (Real-time -> RIPE RIS Live) or
-`streaming_detector.py --live`. Replay is verified; live never has been.
+### PRIORITY 5 — reduce ML-only incident noise
+16,545 low-severity ML-only incidents per day. Group ML-only alerts by time
+window rather than per prefix, or raise `ML_PERCENTILE_FLOOR`.
 
 ### PRIORITY 6 — learn the fusion weights
 Once analyst verdicts accumulate (`/api/feedback/export`), fit the weights
@@ -563,6 +630,12 @@ runs/                            Run manifests — provenance for every result
   injected leakers are reserved ASNs and are caught by the bogon check.
 - **Do not** write test triage verdicts into the real DB; they become
   exported labels.
+- **Do not** raise `DUCKDB_MEMORY_LIMIT` above free RAM or reintroduce
+  per-record pandas loads of a full day — the machine often has <2 GB free
+  and the job swaps and stalls rather than failing.
+- **Do not** delete `data/.duckdb_tmp/work_*.duckdb` while a run is active.
+- **Port 8000** is used by a Docker container on this machine; run the API on
+  another port (e.g. `uvicorn backend.main:app --port 8001`) or stop it.
 - **Do** add non-ASCII characters to logs if you like, but never to
   `print()`; the Windows console is cp1252 and will crash.
 - **Do** update this file at the end of each session.
@@ -575,7 +648,7 @@ Explain implementation decisions; skip basic networking exposition.
 ## 12. Known gaps and honest limitations
 
 **Gaps in the build:**
-- Live RIS feed never exercised end to end (replay is verified).
+- No formal evaluation run yet on the full day (Phase 4 results).
 - `Dockerfile.backend` image build not tested.
 - No RIB-dump seeding, so novelty checks have a warm-up false-positive tail.
 - Incident timings in `incidents.py` are unverified against RIS data.

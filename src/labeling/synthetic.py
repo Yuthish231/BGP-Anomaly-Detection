@@ -194,7 +194,9 @@ class AnomalyInjector:
             )
 
         combined = pd.concat([base, *injected_frames], ignore_index=True)
-        combined = combined.sort_values("timestamp").reset_index(drop=True)
+        # Stable sort: real records keep their MRT order within a second,
+        # which the feature extractor uses to order same-second updates.
+        combined = combined.sort_values("timestamp", kind="stable").reset_index(drop=True)
         truth_df = pd.DataFrame(truth_rows)
 
         logger.info(

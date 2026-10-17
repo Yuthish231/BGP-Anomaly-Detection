@@ -75,6 +75,7 @@ from src.config import (
     DEFAULT_COLLECTOR,
     DEFAULT_WINDOW_MINUTES,
     INCIDENT_GAP_MINUTES,
+    PIPELINE_WORKERS,
     RANDOM_SEED,
     LOG_LEVEL,
 )
@@ -88,6 +89,15 @@ logger = logging.getLogger(__name__)
 ALL_STAGES = ["download", "parse", "clean", "rpki", "inject", "features", "detect",
               "correlate", "publish", "compare"]
 DEFAULT_STAGES = ["download", "parse", "clean", "features", "detect", "correlate"]
+
+
+def _clean_one(src: str, out: str) -> dict:
+    """Process-pool worker: clean one parsed file, return its report."""
+    from src.preprocessing.cleaner import BGPCleaner
+
+    cleaner = BGPCleaner()
+    cleaner.clean(pd.read_parquet(src)).to_parquet(out, index=False, compression="snappy")
+    return dict(cleaner.report)
 
 
 class Pipeline:
@@ -182,14 +192,12 @@ class Pipeline:
         if not files:
             raise FileNotFoundError("No MRT files found. Run the download stage first.")
 
-        written = parser.parse_to_parquet(files, output_dir=DATA_PROCESSED_DIR)
+        written = parser.parse_to_parquet(files, output_dir=DATA_PROCESSED_DIR,
+                                          workers=PIPELINE_WORKERS)
         return {"backend": parser.backend, "input_files": len(files),
-                "parquet_written": len(written)}
+                "parquet_written": len(written), "workers": PIPELINE_WORKERS}
 
     def _stage_clean(self) -> dict:
-        from src.preprocessing.cleaner import BGPCleaner
-
-        cleaner = BGPCleaner()
         # Parse outputs only. Match the parser's own naming convention
         # rather than excluding suffixes: a substring blacklist missed
         # `injected.parquet` (stem "injected" does not contain "_injected"),
@@ -205,17 +213,22 @@ class Pipeline:
 
         totals = {"input_records": 0, "output_records": 0,
                   "announcements": 0, "withdrawals": 0, "ipv6_records": 0}
-        cleaned = skipped = 0
-        for pf in inputs:
-            out = DATA_PROCESSED_DIR / f"{pf.stem}_clean.parquet"
-            if out.exists() and not self.args.force:
-                skipped += 1
-                continue
-            df = cleaner.clean(pd.read_parquet(pf))
-            df.to_parquet(out, index=False, compression="snappy")
-            cleaned += 1
+        todo = [(pf, DATA_PROCESSED_DIR / f"{pf.stem}_clean.parquet") for pf in inputs]
+        skipped = sum(1 for _, out in todo if out.exists() and not self.args.force)
+        todo = [(pf, out) for pf, out in todo if self.args.force or not out.exists()]
+
+        reports = []
+        if PIPELINE_WORKERS > 1 and len(todo) > 1:
+            from concurrent.futures import ProcessPoolExecutor
+            with ProcessPoolExecutor(max_workers=PIPELINE_WORKERS) as pool:
+                reports = list(pool.map(_clean_one, [str(p) for p, _ in todo],
+                                        [str(o) for _, o in todo]))
+        else:
+            reports = [_clean_one(str(p), str(o)) for p, o in todo]
+        cleaned = len(reports)
+        for rep in reports:
             for k in totals:
-                totals[k] += cleaner.report.get(k, 0)
+                totals[k] += rep.get(k, 0)
         # Report cleaned and skipped separately. Summing zeros over skipped
         # files and calling the result "input_records: 0" is worse than
         # saying nothing — it reads as an empty dataset.
@@ -247,31 +260,31 @@ class Pipeline:
         return {"roa_date": date, "roa_payloads": validator._count, **counts}
 
     def _stage_inject(self) -> dict:
-        from src.labeling.synthetic import AnomalyInjector, default_event_suite
+        from src.labeling.synthetic import default_event_suite
+        from src.evaluation.injection import inject_into_files
 
-        files = sorted(DATA_PROCESSED_DIR.glob("*_clean.parquet"))
+        files = self._clean_files()
         if not files:
             raise FileNotFoundError("No cleaned files to inject into.")
 
-        # Injection needs one continuous frame so events can span files.
-        df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
-        df = df.sort_values("timestamp").reset_index(drop=True)
-
-        injector = AnomalyInjector(random_seed=RANDOM_SEED)
-        dirty, truth = injector.inject(df, default_event_suite())
-
-        out = DATA_PROCESSED_DIR / "injected.parquet"
+        # One event per file: concatenating a day of records to inject eight
+        # short events would need tens of GB of RAM.
+        inj_dir = DATA_PROCESSED_DIR / "injected"
+        sources, truth = inject_into_files(files, default_event_suite(), RANDOM_SEED, inj_dir)
         truth_out = DATA_PROCESSED_DIR / "injected_truth.parquet"
-        dirty.to_parquet(out, index=False, compression="snappy")
         truth.to_parquet(truth_out, index=False)
-        self._injected = out
+        self._injected_sources = [str(f) for f in sources]
         self._truth = truth_out
         return {
-            "base_records": len(df),
-            "injected_records": int(dirty["is_synthetic"].sum()),
+            "base_files": len(files),
             "events": len(truth),
-            "output": str(out),
+            "event_files": sorted(set(truth["file"])) if len(truth) else [],
+            "truth": str(truth_out),
         }
+
+    @staticmethod
+    def _clean_files() -> list[Path]:
+        return sorted(p for p in DATA_PROCESSED_DIR.glob("updates.*_clean.parquet"))
 
     def _stage_features(self) -> dict:
         from src.features.extractor import BGPFeatureExtractor
@@ -290,38 +303,36 @@ class Pipeline:
             s["stage"] == "inject" and s["status"] == "ok"
             for s in self.manifest["stages"]
         )
-        injected = DATA_PROCESSED_DIR / "injected.parquet"
-        if (self.args.inject or inject_ran) and injected.exists():
-            source = str(injected)
+        injected = getattr(self, "_injected_sources", None)
+        if (self.args.inject or inject_ran) and injected:
+            source = injected
             tag = "injected_"
         else:
-            source = str(DATA_PROCESSED_DIR / "*_clean.parquet")
+            source = [str(f) for f in self._clean_files()]
             tag = ""
+        if not source:
+            raise FileNotFoundError("No cleaned files to extract features from.")
 
         self._feature_source = source
         self._window_minutes = ex._window_secs / 60
-        collector_df = ex.extract(source)
-        prefix_df = ex.extract_prefix_level(source)
-
         c_out = DATA_FEATURES_DIR / f"{tag}collector_w{ex._window_label}.parquet"
         p_out = DATA_FEATURES_DIR / f"{tag}prefix_w{ex._window_label}.parquet"
-        ex.save_features(collector_df, c_out)
-        ex.save_features(prefix_df, p_out)
+        n_collector, n_prefix = ex.extract_to_parquet(source, c_out, p_out)
 
         self._collector_features = c_out
         self._prefix_features = p_out
 
         result = {
-            "source": source,
+            "source_files": len(source),
             "window": ex._window_label,
-            "collector_windows": len(collector_df),
-            "prefix_windows": len(prefix_df),
+            "collector_windows": n_collector,
+            "prefix_windows": n_prefix,
             "collector_file": str(c_out),
             "prefix_file": str(p_out),
         }
-        if len(collector_df) < 50:
+        if n_collector < 50:
             result["warning"] = (
-                f"Only {len(collector_df)} collector windows. Too few to fit or "
+                f"Only {n_collector} collector windows. Too few to fit or "
                 "evaluate an unsupervised model; download more data."
             )
         return result
@@ -360,23 +371,9 @@ class Pipeline:
             cands = sorted(DATA_FEATURES_DIR.glob("*prefix_*.parquet"))
             ppath = cands[-1] if cands else None
         if ppath is not None:
-            from src.features.extractor import PREFIX_FEATURES
-            pdf = pd.read_parquet(ppath)
-            pdet = IsolationForestDetector(features=PREFIX_FEATURES)
-            presult = pdet.fit_predict(pdf)
-            flagged = presult["classification"] != "normal"
-            presult["explanation"] = None
-            if flagged.any():
-                try:
-                    explained = pdet.explain(presult.loc[flagged], top_k=3)
-                    presult.loc[flagged, "explanation"] = explained["explanation"].values
-                except Exception as exc:
-                    logger.warning("Prefix-level explanation skipped: %s", exc)
+            from src.models.isolation_forest import score_prefix_file
             pout = DATA_FEATURES_DIR / "anomaly_results_prefix.parquet"
-            presult.to_parquet(pout, index=False, compression="snappy")
-            pdet.save(MODELS_DIR / "isolation_forest_prefix.pkl")
-            prefix_info = {"prefix_results": str(pout), "prefix_rows": len(presult),
-                           "prefix_flagged": int(flagged.sum())}
+            prefix_info = score_prefix_file(ppath, pout, MODELS_DIR / "isolation_forest_prefix.pkl")
 
         return {"features_file": str(path), "model": str(model_path),
                 "results": str(out), **summary, **prefix_info}
@@ -384,13 +381,13 @@ class Pipeline:
     def _stage_correlate(self) -> dict:
         from src.detection import build_prefix_evidence, correlate, fuse
 
-        source = getattr(self, "_feature_source", None) or str(DATA_PROCESSED_DIR / "*_clean.parquet")
+        source = getattr(self, "_feature_source", None) or [str(f) for f in self._clean_files()]
         minutes = getattr(self, "_window_minutes", None) or self._window_arg_minutes()
 
         import duckdb
-        pattern = source.replace("\\", "/")
+        from src import duckdb_util
         first_ts = duckdb.sql(
-            f"SELECT min(timestamp) FROM read_parquet('{pattern}', union_by_name=true)"
+            f"SELECT min(timestamp) FROM {duckdb_util.parquet_relation(source)}"
         ).fetchone()[0]
         date = pd.Timestamp(first_ts).strftime("%Y-%m-%d")
 
@@ -415,12 +412,14 @@ class Pipeline:
 
         evidence = build_prefix_evidence(source, int(minutes), rels, rpki)
 
-        def _load(name):
-            p = DATA_FEATURES_DIR / name
-            return pd.read_parquet(p) if p.exists() else None
+        from src.detection.fusion import load_ml_candidates
 
-        alerts = fuse(evidence, _load("anomaly_results_prefix.parquet"), rels,
-                      ml_collector=_load("anomaly_results.parquet"))
+        prefix_results = DATA_FEATURES_DIR / "anomaly_results_prefix.parquet"
+        collector_results = DATA_FEATURES_DIR / "anomaly_results.parquet"
+        ml_prefix = load_ml_candidates(prefix_results) if prefix_results.exists() else None
+        ml_collector = pd.read_parquet(collector_results) if collector_results.exists() else None
+
+        alerts = fuse(evidence, ml_prefix, rels, ml_collector=ml_collector)
         incidents, alerts = correlate(alerts, gap_minutes=INCIDENT_GAP_MINUTES,
                                       window_minutes=minutes)
 

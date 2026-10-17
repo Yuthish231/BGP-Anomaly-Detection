@@ -67,6 +67,20 @@ DOWNLOAD_WORKERS: int = int(os.getenv("DOWNLOAD_WORKERS", 6))
 # "mrtparse" — force the pure-Python fallback
 PARSER_BACKEND: str = os.getenv("PARSER_BACKEND", "auto")
 
+# Processes for the per-file parse and clean stages. Each holds one 5-minute
+# file (~400k records, ~1 GB peak) in memory, so keep this well under RAM/1GB.
+PIPELINE_WORKERS: int = int(os.getenv("PIPELINE_WORKERS", max(1, min(4, (os.cpu_count() or 2) - 2))))
+
+# DuckDB: "auto" caps memory at half of the RAM free when a stage starts
+# (see src/duckdb_util.py); large intermediates spill to DUCKDB_TEMP_DIR.
+DUCKDB_MEMORY_LIMIT: str = os.getenv("DUCKDB_MEMORY_LIMIT", "auto")
+DUCKDB_THREADS: int = int(os.getenv("DUCKDB_THREADS", 4))
+DUCKDB_TEMP_DIR = PROJECT_ROOT / os.getenv("DUCKDB_TEMP_DIR", "data/.duckdb_tmp")
+
+# Feature extraction processes at most this many records per slice (prefix
+# bucket or time chunk), so peak memory is bounded regardless of run length.
+FEATURE_ROWS_PER_SLICE: int = int(os.getenv("FEATURE_ROWS_PER_SLICE", 6_000_000))
+
 # ---------------------------------------------------------------------------
 # Database
 # ---------------------------------------------------------------------------

@@ -58,6 +58,7 @@ data/results/**/*.parquet
 data/*.db
 data/*.db-wal
 data/*.db-shm
+data/.duckdb_tmp/
 
 # Keep sample data
 !data/samples/

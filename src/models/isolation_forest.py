@@ -555,6 +555,90 @@ class IsolationForestDetector:
 
 
 # ---------------------------------------------------------------------------
+# Bounded-memory scoring of a large prefix-level feature file
+# ---------------------------------------------------------------------------
+
+def score_prefix_file(
+    features_path: Path | str,
+    out_path: Path | str,
+    model_path: Path | str,
+    fit_rows: int = 300_000,
+    batch_rows: int = 250_000,
+    max_explain: int = 2_000,
+) -> dict:
+    """
+    Fit on a fixed-seed sample, then score and explain the file in batches.
+
+    A day of prefix-level features is ~6M rows. Isolation Forest builds each
+    tree from 256 sampled rows anyway, so fitting on a 300k-row reservoir
+    sample gives the same model family; what has to scale is scoring, which
+    is done batch by batch straight to Parquet. SHAP explanations are
+    computed only for the most anomalous rows (top 1%, at most max_explain).
+    """
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    from src import duckdb_util
+    from src.detection.fusion import ML_PERCENTILE_FLOOR
+
+    features_path, out_path = Path(features_path), Path(out_path)
+    src = f"read_parquet('{features_path.as_posix()}')"
+    with duckdb_util.connect(on_disk=False) as con:
+        n = con.execute(f"SELECT count(*) FROM {src}").fetchone()[0]
+        sample_sql = (f"SELECT * FROM {src} USING SAMPLE reservoir({fit_rows} ROWS) REPEATABLE ({RANDOM_SEED})"
+                      if n > fit_rows else f"SELECT * FROM {src}")
+        sample = con.execute(sample_sql).df()
+
+    detector = IsolationForestDetector(features=PREFIX_FEATURES).fit(sample)
+    del sample
+
+    pfile = pq.ParquetFile(features_path)
+
+    # Pass 1: scores only, to find the explanation cut-off.
+    scores = []
+    for batch in pfile.iter_batches(batch_size=batch_rows):
+        X, _ = detector._prepare_features(batch.to_pandas(), expected_cols=detector._feature_cols)
+        scores.append(detector.pipeline_.decision_function(X))
+    scores = np.concatenate(scores)
+    # SHAP costs ~0.1 s/row on a 200-tree forest; cap it so a full day does
+    # not spend an hour explaining rows nobody will open.
+    k = max(1, min(int(len(scores) * (1 - ML_PERCENTILE_FLOOR)), max_explain))
+    explain_below = float(np.partition(scores, k - 1)[k - 1])
+    del scores
+
+    # Pass 2: full results with explanations, streamed to Parquet.
+    writer = schema = None
+    flagged = explained = 0
+    try:
+        for batch in pfile.iter_batches(batch_size=batch_rows):
+            res = detector.predict(batch.to_pandas())
+            res["explanation"] = pd.Series([None] * len(res), dtype=object, index=res.index)
+            mask = res["anomaly_score"] <= explain_below
+            if mask.any():
+                try:
+                    res.loc[mask, "explanation"] = detector.explain(res.loc[mask], top_k=3)["explanation"].values
+                    explained += int(mask.sum())
+                except Exception as exc:
+                    logger.warning("Prefix-level explanation skipped for a batch: %s", exc)
+            flagged += int((res["classification"] != "normal").sum())
+            if schema is None:
+                table = pa.Table.from_pandas(res, preserve_index=False)
+                schema = table.schema.set(
+                    table.schema.get_field_index("explanation"), pa.field("explanation", pa.string()))
+                writer = pq.ParquetWriter(out_path, schema, compression="snappy")
+            writer.write_table(pa.Table.from_pandas(res, schema=schema, preserve_index=False))
+    finally:
+        if writer is not None:
+            writer.close()
+
+    detector.save(model_path)
+    logger.info("Prefix-level scoring: %d rows, %d flagged, %d explained -> %s",
+                n, flagged, explained, out_path.name)
+    return {"prefix_results": str(out_path), "prefix_rows": int(n),
+            "prefix_flagged": flagged, "prefix_fit_rows": min(int(n), fit_rows),
+            "prefix_explained": explained}
+
+
+# ---------------------------------------------------------------------------
 # CLI entry point
 # ---------------------------------------------------------------------------
 

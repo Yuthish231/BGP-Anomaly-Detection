@@ -121,8 +121,51 @@ def _related(rels, a: str, b: str) -> bool:
         return False
 
 
+_ML_COLUMNS = ["window_start", "prefix", "anomaly_score", "withdrawal_ratio",
+               "withdrawal_count", "unique_peer_count", "aw_flip_count",
+               "wa_flip_count", "explanation"]
+
+
+def load_ml_candidates(path) -> pd.DataFrame:
+    """
+    The same selection as ``_prepare_ml``, done in DuckDB over a Parquet file.
+
+    A full day of prefix-level results is ~6M rows; loading it into pandas
+    just to keep the top 1% needs more RAM than the rest of the stage. The
+    percentile is cume_dist over descending scores, which equals pandas'
+    rank(pct=True, method="max") of the negated score used in-memory.
+    """
+    from src import duckdb_util
+
+    cols = ", ".join(_ML_COLUMNS)
+    rel = duckdb_util.parquet_relation(str(path))
+    sql = f"""
+    WITH s AS (
+        SELECT {cols},
+               cume_dist() OVER (ORDER BY anomaly_score DESC)  AS ml_percentile,
+               aw_flip_count + wa_flip_count                   AS _flips
+        FROM {rel}
+    ),
+    th AS (SELECT greatest({FLAP_MIN_FLIPS}, quantile_cont(_flips, {FLAP_QUANTILE})) AS t FROM s)
+    SELECT s.*,
+           s._flips >= th.t AS _flap,
+           (withdrawal_ratio >= 0.9 AND withdrawal_count >= 3 AND unique_peer_count >= 3) AS _outage
+    FROM s, th
+    WHERE s.ml_percentile >= {ML_PERCENTILE_FLOOR}
+       OR s._flips >= th.t
+       OR (withdrawal_ratio >= 0.9 AND withdrawal_count >= 3 AND unique_peer_count >= 3)
+    """
+    with duckdb_util.connect(on_disk=True) as con:
+        df = con.execute(sql).df()
+    df["window_start"] = pd.to_datetime(df["window_start"], utc=True)
+    logger.info("Fusion: %d candidate ML rows loaded from %s", len(df), path)
+    return df
+
+
 def _prepare_ml(ml_prefix: pd.DataFrame) -> pd.DataFrame:
     """Rank ML scores and keep rows that are extreme or trip a feature rule."""
+    if "ml_percentile" in ml_prefix.columns:
+        return ml_prefix  # already selected by load_ml_candidates
     ml = ml_prefix.copy()
     # Percentile rank with 1.0 = most anomalous; scale-free, so it does not
     # depend on decision_function's uncalibrated range.

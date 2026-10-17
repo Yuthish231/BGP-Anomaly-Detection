@@ -189,6 +189,17 @@ def bgpkit_available() -> bool:
         return False
 
 
+def _parse_one(path: str, out: str, collector_id: str, backend: str) -> bool:
+    """Process-pool worker: parse one MRT file and write its Parquet."""
+    parser = BGPParser(collector_id=collector_id, backend=backend)
+    df = parser.parse_file(path)
+    if df.empty:
+        logger.warning("No records in %s — not writing Parquet.", Path(path).name)
+        return False
+    parser.save_parsed(df, out)
+    return True
+
+
 class BGPParser:
     """
     Parse BGP MRT update files into a structured pandas DataFrame.
@@ -322,6 +333,7 @@ class BGPParser:
         files: list[Path | str],
         output_dir: Path | str = DATA_PROCESSED_DIR,
         skip_existing: bool = True,
+        workers: int = 1,
     ) -> list[Path]:
         """
         Parse many MRT files, writing ONE Parquet file per input file.
@@ -340,13 +352,38 @@ class BGPParser:
         output_dir.mkdir(parents=True, exist_ok=True)
 
         written: list[Path] = []
+        todo: list[tuple[Path, Path]] = []
         for f in files:
             f = Path(f)
             out = output_dir / (f.name.replace(".gz", "").replace(".bz2", "") + ".parquet")
             if skip_existing and out.exists():
                 logger.info("Skipping (exists): %s", out.name)
                 written.append(out)
-                continue
+            else:
+                todo.append((f, out))
+
+        if workers > 1 and len(todo) > 1:
+            # One file per process: parsing is CPU-bound Python per record,
+            # so threads would serialise on the GIL. Peak memory is one
+            # file's rows per worker.
+            from concurrent.futures import ProcessPoolExecutor, as_completed
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                futures = {
+                    pool.submit(_parse_one, str(f), str(out), self.collector_id, self.backend): out
+                    for f, out in todo
+                }
+                for i, fut in enumerate(as_completed(futures), 1):
+                    out = futures[fut]
+                    try:
+                        if fut.result():
+                            written.append(out)
+                    except Exception as exc:
+                        logger.error("Failed to parse %s: %s", out.name, exc)
+                    if i % 10 == 0 or i == len(todo):
+                        logger.info("Parsed %d/%d files", i, len(todo))
+            return sorted(written)
+
+        for f, out in todo:
             try:
                 df = self.parse_file(f)
                 if df.empty:

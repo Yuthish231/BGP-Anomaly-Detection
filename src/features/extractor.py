@@ -87,7 +87,7 @@ Update-taxonomy flags (per prefix+peer, via LAG) — after Labovitz et al.:
   awflip / waflip   Announce->Withdraw and Withdraw->Announce transitions.
                     Rapid alternation is the definition of flapping.
 
-First-occurrence flags (via ROW_NUMBER over the whole dataset):
+First-occurrence flags (first record over the whole dataset, via arg_min):
 
   new_prefix_origin First time this (prefix, origin AS) pair is seen.
                     The core hijack primitive: somebody new is claiming it.
@@ -123,8 +123,10 @@ From the command line:
 """
 
 import sys
+import math
 import logging
 import argparse
+from contextlib import contextmanager
 from pathlib import Path
 
 import pandas as pd
@@ -133,7 +135,9 @@ import numpy as np
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
+from src import duckdb_util
 from src.config import (
+    FEATURE_ROWS_PER_SLICE,
     DATA_PROCESSED_DIR,
     DATA_FEATURES_DIR,
     DEFAULT_WINDOW_MINUTES,
@@ -149,11 +153,27 @@ logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# Shared SQL: per-record enrichment
+# SQL: bounded-memory feature engine
 # ---------------------------------------------------------------------------
-# Built once and reused by both aggregation levels so the two feature sets
-# can never drift apart in how they define a loop, a prepend or a flap.
-_ENRICH_SQL = """
+# A day of rrc00 is ~95M records, and this machine may have only ~2 GB free.
+# The work is therefore split so no step holds more than a slice of records:
+#
+#   prefix buckets   hash(prefix) % K. Everything that needs per-prefix
+#                    history is exact inside a bucket: the LAG-based update
+#                    taxonomy (partitioned by prefix+peer), first-seen
+#                    (prefix, origin) pairs, MOAS and every prefix-level
+#                    feature.
+#   time chunks      ranges of windows. Every collector-level aggregate that
+#                    needs no history (counts, distincts, entropy, path
+#                    statistics) is exact inside a window.
+#   whole run        AS-edge novelty, computed from DISTINCT paths only.
+#
+# Intermediate tables live in an on-disk DuckDB file (compressed), not in
+# RAM. Paths travel through sorts as a 64-bit hash, never as strings/arrays.
+
+# Per-record derivations, shared by every pass so the feature definitions
+# cannot drift apart. {where} restricts the slice being processed.
+_RECORD_CTE = """
 WITH base AS (
     SELECT
         time_bucket(INTERVAL {window}, timestamp) AS window_start,
@@ -161,22 +181,22 @@ WITH base AS (
         prefix,
         CAST(prefix_length AS INTEGER)            AS prefix_length,
         COALESCE(origin_as, '')                   AS origin_as,
-        COALESCE(as_path, '')                     AS as_path,
+        hash(COALESCE(as_path, ''))               AS path_h,
         update_type,
         CAST(peer_as AS VARCHAR)                  AS peer_as,
         COALESCE(CAST(peer_ip AS VARCHAR), '')    AS peer_ip,
         COALESCE(is_ipv6, contains(prefix, ':'))  AS is_ipv6,
+        file_row_number                           AS seq,
         CASE
             WHEN as_path IS NULL OR as_path = '' THEN CAST([] AS VARCHAR[])
             ELSE str_split(as_path, ' ')
         END                                       AS path_arr
     FROM src
+    WHERE {where}
 ),
-enriched AS (
+derived AS (
     SELECT
-        *,
-        (update_type = 'A')                       AS is_ann,
-        (update_type = 'W')                       AS is_wdr,
+        * EXCLUDE (path_arr),
         len(path_arr)                             AS path_len,
         len(list_distinct(path_arr))              AS uniq_as,
         -- Length after collapsing consecutive duplicates. Isolating
@@ -186,158 +206,181 @@ enriched AS (
                 range(1, len(path_arr) + 1),
                 i -> i = 1 OR path_arr[i] <> path_arr[i - 1]
             ))
-        END                                       AS dedup_len,
+        END                                       AS dedup_len
+    FROM base
+),
+rec AS (
+    SELECT
+        *,
+        (update_type = 'A')                       AS is_ann,
+        (update_type = 'W')                       AS is_wdr,
+        dedup_len - uniq_as > 0                   AS has_loop,
+        path_len - dedup_len                      AS prepend_count,
         -- Address-family-aware prefix specificity
         CASE WHEN is_ipv6 THEN prefix_length >= 49 ELSE prefix_length >= 25 END
                                                   AS is_very_specific,
         CASE WHEN is_ipv6 THEN prefix_length = 128 ELSE prefix_length = 32 END
                                                   AS is_host_route
-    FROM base
-),
-sequenced AS (
+    FROM derived
+)
+"""
+
+# One prefix bucket, with the update taxonomy. Scoped to one prefix as seen
+# by one peer: mixing peers would invent transitions that no router saw.
+_FLAGGED_SQL = "CREATE OR REPLACE TABLE flagged AS " + _RECORD_CTE + """
+, sequenced AS (
     SELECT
         *,
-        dedup_len - uniq_as > 0                   AS has_loop,
-        path_len - dedup_len                      AS prepend_count,
-        -- Update taxonomy, scoped to one prefix as seen by one peer.
-        -- Mixing peers here would invent transitions that no router saw.
         LAG(update_type) OVER w                   AS prev_type,
-        LAG(as_path)     OVER w                   AS prev_path,
-        -- First occurrence of this (prefix, origin) pair anywhere in the run
-        ROW_NUMBER() OVER (
-            PARTITION BY prefix, origin_as ORDER BY timestamp
-        ) = 1                                     AS new_prefix_origin
-    FROM enriched
-    WINDOW w AS (PARTITION BY prefix, peer_ip ORDER BY timestamp)
-),
-flagged AS (
-    SELECT
-        *,
-        (prev_type = 'A' AND update_type = 'A' AND prev_path =  as_path) AS aadup,
-        (prev_type = 'A' AND update_type = 'A' AND prev_path <> as_path) AS aadiff,
-        (prev_type = 'A' AND update_type = 'W')                          AS awflip,
-        (prev_type = 'W' AND update_type = 'A')                          AS waflip
-    FROM sequenced
+        LAG(path_h)      OVER w                   AS prev_path_h
+    FROM rec
+    -- MRT timestamps have 1-second resolution, so many records tie on
+    -- timestamp. Without the file-order tiebreaker DuckDB orders ties
+    -- arbitrarily and the flip/dup counts change from run to run.
+    WINDOW w AS (PARTITION BY prefix, peer_ip ORDER BY timestamp, seq)
 )
+SELECT
+    window_start, timestamp, prefix, prefix_length, origin_as, path_h,
+    peer_as, is_ipv6, is_ann, is_wdr, path_len, prepend_count, has_loop,
+    is_very_specific,
+    (prev_type = 'A' AND update_type = 'A' AND prev_path_h =  path_h) AS aadup,
+    (prev_type = 'A' AND update_type = 'A' AND prev_path_h <> path_h) AS aadiff,
+    (prev_type = 'A' AND update_type = 'W')                           AS awflip,
+    (prev_type = 'W' AND update_type = 'A')                           AS waflip
+FROM sequenced
 """
 
-# AS-path adjacency ("edge") novelty, computed separately because it
-# requires exploding each path into consecutive pairs.
-_EDGE_SQL = """
-, edge_rows AS (
-    SELECT
-        window_start,
-        timestamp,
-        unnest(list_transform(
-            range(1, len(path_arr)),
-            i -> path_arr[i] || '>' || path_arr[i + 1]
-        )) AS edge
+# First occurrence of each (prefix, origin AS) pair anywhere in the run,
+# counted only when that first record is an announcement. Exact per bucket
+# because the pair contains the prefix.
+_NEW_PO_SQL = """
+CREATE OR REPLACE TABLE new_po AS
+SELECT fw AS window_start, prefix, COUNT(*) AS n_new
+FROM (
+    SELECT prefix, origin_as,
+           arg_min(window_start, timestamp) AS fw,
+           arg_min(is_ann, timestamp)       AS first_is_ann
     FROM flagged
-    WHERE len(path_arr) >= 2
-),
-edge_novelty AS (
-    SELECT
-        window_start,
-        ROW_NUMBER() OVER (PARTITION BY edge ORDER BY timestamp) = 1 AS is_new_edge
-    FROM edge_rows
-),
-edge_agg AS (
-    SELECT
-        window_start,
-        COUNT(*)                          AS as_edge_count,
-        SUM(CASE WHEN is_new_edge THEN 1 ELSE 0 END) AS new_as_edge_count
-    FROM edge_novelty
-    GROUP BY window_start
+    GROUP BY prefix, origin_as
 )
+WHERE first_is_ann
+GROUP BY fw, prefix
 """
 
-# ---------------------------------------------------------------------------
-# Collector-level aggregation
-# ---------------------------------------------------------------------------
-_COLLECTOR_AGG_SQL = """
-, win AS (
-    SELECT
-        window_start,
-
-        -- Volume
-        SUM(CASE WHEN is_ann THEN 1 ELSE 0 END)          AS announcement_count,
-        SUM(CASE WHEN is_wdr THEN 1 ELSE 0 END)          AS withdrawal_count,
-        COUNT(*)                                          AS total_update_count,
-
-        -- Address family mix. Only measurable now that IPv6 is parsed.
-        SUM(CASE WHEN is_ipv6 THEN 1 ELSE 0 END)         AS ipv6_update_count,
-
-        -- Diversity
-        COUNT(DISTINCT prefix)                            AS unique_prefix_count,
-        COUNT(DISTINCT CASE WHEN is_ann THEN origin_as END) AS unique_origin_as_count,
-        COUNT(DISTINCT peer_as)                           AS unique_peer_count,
-        COUNT(DISTINCT CASE WHEN is_ann THEN as_path END) AS unique_as_path_count,
-
-        -- Shannon entropy of the update distribution. Low entropy means the
-        -- window's churn is concentrated on a few prefixes/origins, which is
-        -- what a targeted event looks like; high entropy means broad churn.
-        COALESCE(entropy(prefix), 0.0)                    AS prefix_entropy,
-        COALESCE(entropy(CASE WHEN is_ann THEN origin_as END), 0.0)
-                                                          AS origin_as_entropy,
-        COALESCE(entropy(peer_as), 0.0)                   AS peer_entropy,
-
-        -- AS path statistics (announcements only: withdrawals carry no path)
-        COALESCE(AVG(CASE WHEN is_ann THEN path_len END), 0.0) AS avg_as_path_length,
-        COALESCE(MAX(CASE WHEN is_ann THEN path_len END), 0)   AS max_as_path_length,
-        COALESCE(MIN(CASE WHEN is_ann THEN path_len END), 0)   AS min_as_path_length,
-        COALESCE(STDDEV_POP(CASE WHEN is_ann THEN path_len END), 0.0)
-                                                               AS std_as_path_length,
-        COALESCE(AVG(CASE WHEN is_ann THEN uniq_as END), 0.0)  AS avg_unique_as_count,
-        COALESCE(AVG(CASE WHEN is_ann THEN prepend_count END), 0.0)
-                                                               AS avg_prepend_count,
-        COALESCE(MAX(CASE WHEN is_ann THEN prepend_count END), 0)
-                                                               AS max_prepend_count,
-
-        -- Protocol / structural anomaly counts
-        SUM(CASE WHEN has_loop THEN 1 ELSE 0 END)              AS as_loop_count,
-        SUM(CASE WHEN is_host_route THEN 1 ELSE 0 END)         AS host_route_count,
-        SUM(CASE WHEN is_very_specific THEN 1 ELSE 0 END)      AS very_specific_count,
-        COALESCE(AVG(prefix_length), 0.0)                      AS avg_prefix_length,
-
-        -- Update taxonomy
-        SUM(CASE WHEN aadup  THEN 1 ELSE 0 END)                AS dup_announcement_count,
-        SUM(CASE WHEN aadiff THEN 1 ELSE 0 END)                AS path_change_count,
-        SUM(CASE WHEN awflip THEN 1 ELSE 0 END)                AS aw_flip_count,
-        SUM(CASE WHEN waflip THEN 1 ELSE 0 END)                AS wa_flip_count,
-
-        -- Novelty
-        SUM(CASE WHEN is_ann AND new_prefix_origin THEN 1 ELSE 0 END)
-                                                               AS new_prefix_origin_count,
-
-        -- Timing: mean gap between consecutive updates in the window.
-        -- Computed from the window span and count rather than by averaging
-        -- per-record diffs, which is equivalent and far cheaper.
-        COUNT(*)                                               AS _n,
-        epoch(MAX(timestamp) - MIN(timestamp))                 AS _span_s
-    FROM flagged
-    GROUP BY window_start
-),
-moas AS (
+# Collector-level quantities that need prefix history, summed over buckets.
+_COLLECTOR_PART_SQL = """
+SELECT
+    f.window_start,
+    f.dup, f.chg, f.aw, f.wa,
+    COALESCE(m.moas, 0)  AS moas,
+    COALESCE(m.multi, 0) AS multi,
+    COALESCE(n.npo, 0)   AS npo
+FROM (
+    SELECT window_start,
+           SUM(CASE WHEN aadup  THEN 1 ELSE 0 END) AS dup,
+           SUM(CASE WHEN aadiff THEN 1 ELSE 0 END) AS chg,
+           SUM(CASE WHEN awflip THEN 1 ELSE 0 END) AS aw,
+           SUM(CASE WHEN waflip THEN 1 ELSE 0 END) AS wa
+    FROM flagged GROUP BY window_start
+) f
+LEFT JOIN (
     -- Prefixes announced by more than one origin AS inside one window.
     -- A Multiple-Origin-AS conflict is the textbook hijack indicator
-    -- (Zhao et al., 2001). Counting DISTINCT origins per prefix and
-    -- then counting the prefixes that exceed one is the direct encoding.
-    SELECT
-        window_start,
-        COUNT(*) FILTER (WHERE n_origins > 1) AS moas_prefix_count,
-        COUNT(*) FILTER (WHERE n_paths   > 1) AS multipath_prefix_count
+    -- (Zhao et al., 2001).
+    SELECT window_start,
+           COUNT(*) FILTER (WHERE n_origins > 1) AS moas,
+           COUNT(*) FILTER (WHERE n_paths   > 1) AS multi
     FROM (
-        SELECT
-            window_start,
-            prefix,
-            COUNT(DISTINCT origin_as) AS n_origins,
-            COUNT(DISTINCT as_path)   AS n_paths
-        FROM flagged
-        WHERE is_ann
-        GROUP BY window_start, prefix
+        SELECT window_start, prefix,
+               COUNT(DISTINCT origin_as) AS n_origins,
+               COUNT(DISTINCT path_h)    AS n_paths
+        FROM flagged WHERE is_ann GROUP BY window_start, prefix
     )
     GROUP BY window_start
+) m USING (window_start)
+LEFT JOIN (
+    SELECT window_start, SUM(n_new) AS npo FROM new_po GROUP BY window_start
+) n USING (window_start)
+"""
+
+# Collector-level quantities that need no history: one time chunk at a time.
+_COLLECTOR_BASE_SQL = _RECORD_CTE + """
+SELECT
+    window_start,
+
+    -- Volume
+    SUM(CASE WHEN is_ann THEN 1 ELSE 0 END)          AS announcement_count,
+    SUM(CASE WHEN is_wdr THEN 1 ELSE 0 END)          AS withdrawal_count,
+    COUNT(*)                                          AS total_update_count,
+
+    -- Address family mix. Only measurable now that IPv6 is parsed.
+    SUM(CASE WHEN is_ipv6 THEN 1 ELSE 0 END)         AS ipv6_update_count,
+
+    -- Diversity
+    COUNT(DISTINCT prefix)                            AS unique_prefix_count,
+    COUNT(DISTINCT CASE WHEN is_ann THEN origin_as END) AS unique_origin_as_count,
+    COUNT(DISTINCT peer_as)                           AS unique_peer_count,
+    COUNT(DISTINCT CASE WHEN is_ann THEN path_h END)  AS unique_as_path_count,
+
+    -- Shannon entropy of the update distribution. Low entropy means the
+    -- window's churn is concentrated on a few prefixes/origins, which is
+    -- what a targeted event looks like; high entropy means broad churn.
+    COALESCE(entropy(prefix), 0.0)                    AS prefix_entropy,
+    COALESCE(entropy(CASE WHEN is_ann THEN origin_as END), 0.0)
+                                                      AS origin_as_entropy,
+    COALESCE(entropy(peer_as), 0.0)                   AS peer_entropy,
+
+    -- AS path statistics (announcements only: withdrawals carry no path)
+    COALESCE(AVG(CASE WHEN is_ann THEN path_len END), 0.0) AS avg_as_path_length,
+    COALESCE(MAX(CASE WHEN is_ann THEN path_len END), 0)   AS max_as_path_length,
+    COALESCE(MIN(CASE WHEN is_ann THEN path_len END), 0)   AS min_as_path_length,
+    COALESCE(STDDEV_POP(CASE WHEN is_ann THEN path_len END), 0.0)
+                                                           AS std_as_path_length,
+    COALESCE(AVG(CASE WHEN is_ann THEN uniq_as END), 0.0)  AS avg_unique_as_count,
+    COALESCE(AVG(CASE WHEN is_ann THEN prepend_count END), 0.0)
+                                                           AS avg_prepend_count,
+    COALESCE(MAX(CASE WHEN is_ann THEN prepend_count END), 0)
+                                                           AS max_prepend_count,
+
+    -- Protocol / structural anomaly counts
+    SUM(CASE WHEN has_loop THEN 1 ELSE 0 END)              AS as_loop_count,
+    SUM(CASE WHEN is_host_route THEN 1 ELSE 0 END)         AS host_route_count,
+    SUM(CASE WHEN is_very_specific THEN 1 ELSE 0 END)      AS very_specific_count,
+    COALESCE(AVG(prefix_length), 0.0)                      AS avg_prefix_length,
+
+    -- Edges traversed this window (consecutive pairs per path)
+    SUM(CASE WHEN path_len >= 2 THEN path_len - 1 ELSE 0 END) AS as_edge_count,
+
+    -- Timing: mean gap between consecutive updates in the window.
+    COUNT(*)                                               AS _n,
+    epoch(MAX(timestamp) - MIN(timestamp))                 AS _span_s
+FROM rec
+GROUP BY window_start
+"""
+
+# AS-path adjacency ("edge") novelty: an edge's first window is the earliest
+# first window of any path that contains it, so only distinct paths need
+# exploding into consecutive pairs.
+_EDGE_SQL = """
+CREATE OR REPLACE TABLE new_edges AS
+WITH path_first AS (
+    SELECT as_path, MIN(time_bucket(INTERVAL {window}, timestamp)) AS fw
+    FROM src
+    WHERE as_path IS NOT NULL AND as_path <> ''
+    GROUP BY as_path
+),
+edges AS (
+    SELECT fw, unnest(list_transform(
+               range(1, len(p)), i -> p[i] || '>' || p[i + 1])) AS edge
+    FROM (SELECT fw, str_split(as_path, ' ') AS p FROM path_first)
+    WHERE len(p) >= 2
 )
+SELECT fw AS window_start, COUNT(*) AS new_as_edge_count
+FROM (SELECT edge, MIN(fw) AS fw FROM edges GROUP BY edge)
+GROUP BY fw
+"""
+
+_COLLECTOR_FINAL_SQL = """
 SELECT
     w.window_start,
     w.window_start + INTERVAL {window}                     AS window_end,
@@ -369,32 +412,35 @@ SELECT
     w.host_route_count,
     w.very_specific_count,
     w.avg_prefix_length,
-    w.dup_announcement_count,
-    w.path_change_count,
-    w.aw_flip_count,
-    w.wa_flip_count,
-    w.new_prefix_origin_count,
-    COALESCE(m.moas_prefix_count, 0)                        AS origin_change_count,
-    COALESCE(m.multipath_prefix_count, 0)                   AS multipath_prefix_count,
-    COALESCE(e.as_edge_count, 0)                            AS as_edge_count,
+    COALESCE(p.dup, 0)                                      AS dup_announcement_count,
+    COALESCE(p.chg, 0)                                      AS path_change_count,
+    COALESCE(p.aw, 0)                                       AS aw_flip_count,
+    COALESCE(p.wa, 0)                                       AS wa_flip_count,
+    COALESCE(p.npo, 0)                                      AS new_prefix_origin_count,
+    COALESCE(p.moas, 0)                                     AS origin_change_count,
+    COALESCE(p.multi, 0)                                    AS multipath_prefix_count,
+    w.as_edge_count,
     COALESCE(e.new_as_edge_count, 0)                        AS new_as_edge_count,
     CASE WHEN w._n > 1 THEN w._span_s / (w._n - 1) ELSE 0.0 END
                                                             AS avg_inter_update_s,
     w.total_update_count::DOUBLE / {window_seconds}         AS updates_per_second
-FROM win w
-LEFT JOIN moas     m USING (window_start)
-LEFT JOIN edge_agg e USING (window_start)
-ORDER BY w.window_start
+FROM coll_base w
+LEFT JOIN (
+    SELECT window_start, SUM(dup) AS dup, SUM(chg) AS chg, SUM(aw) AS aw,
+           SUM(wa) AS wa, SUM(moas) AS moas, SUM(multi) AS multi, SUM(npo) AS npo
+    FROM coll_part GROUP BY window_start
+) p USING (window_start)
+LEFT JOIN new_edges e USING (window_start)
 """
 
 # ---------------------------------------------------------------------------
-# Prefix-level aggregation
+# Prefix-level aggregation (one bucket at a time)
 # ---------------------------------------------------------------------------
 _PREFIX_AGG_SQL = """
 SELECT
-    window_start,
-    window_start + INTERVAL {window}                        AS window_end,
-    prefix,
+    f.window_start,
+    f.window_start + INTERVAL {window}                      AS window_end,
+    f.prefix,
     ANY_VALUE(prefix_length)                                AS prefix_length,
     ANY_VALUE(is_ipv6)                                      AS is_ipv6,
 
@@ -408,11 +454,10 @@ SELECT
     -- Origin behaviour. n_origins > 1 within one window IS a MOAS conflict.
     COUNT(DISTINCT CASE WHEN is_ann THEN origin_as END)      AS unique_origin_as_count,
     (COUNT(DISTINCT CASE WHEN is_ann THEN origin_as END) > 1) AS is_moas,
-    SUM(CASE WHEN is_ann AND new_prefix_origin THEN 1 ELSE 0 END)
-                                                             AS new_origin_count,
+    COALESCE(ANY_VALUE(n.n_new), 0)                          AS new_origin_count,
 
     -- Path behaviour
-    COUNT(DISTINCT CASE WHEN is_ann THEN as_path END)        AS unique_as_path_count,
+    COUNT(DISTINCT CASE WHEN is_ann THEN path_h END)         AS unique_as_path_count,
     COALESCE(AVG(CASE WHEN is_ann THEN path_len END), 0.0)   AS avg_as_path_length,
     COALESCE(MIN(CASE WHEN is_ann THEN path_len END), 0)     AS min_as_path_length,
     COALESCE(MAX(CASE WHEN is_ann THEN path_len END), 0)     AS max_as_path_length,
@@ -436,10 +481,10 @@ SELECT
     CASE WHEN COUNT(*) > 1
          THEN epoch(MAX(timestamp) - MIN(timestamp)) / (COUNT(*) - 1)
          ELSE 0.0 END                                        AS avg_inter_update_s
-FROM flagged
-GROUP BY window_start, prefix
+FROM flagged f
+LEFT JOIN new_po n ON n.window_start = f.window_start AND n.prefix = f.prefix
+GROUP BY f.window_start, f.prefix
 HAVING COUNT(*) >= {min_updates}
-ORDER BY window_start, prefix
 """
 
 
@@ -494,25 +539,11 @@ class BGPFeatureExtractor:
 
         Parameters
         ----------
-        source : A cleaned pandas DataFrame, a path to a Parquet file, or a
-                 glob such as "data/processed/*.parquet". Globs are read
-                 lazily by DuckDB — the data never has to fit in memory.
+        source : A cleaned pandas DataFrame, a path to a Parquet file, a glob
+                 such as "data/processed/*.parquet", or a list of paths.
+                 Parquet sources are read lazily by DuckDB in bounded slices.
         """
-        sql = _ENRICH_SQL + _EDGE_SQL + _COLLECTOR_AGG_SQL
-        df = self._run(
-            sql,
-            source,
-            window=self._interval,
-            window_seconds=self._window_secs,
-        )
-        if df.empty:
-            return df
-        df = self._finalise(df)
-        logger.info(
-            "Collector-level features: %d windows x %d columns (window=%s)",
-            len(df), len(df.columns), self._window_label,
-        )
-        return df
+        return self.extract_both(source, levels=("collector",))[0]
 
     def extract_prefix_level(self, source) -> pd.DataFrame:
         """
@@ -524,21 +555,46 @@ class BGPFeatureExtractor:
         of identical near-zero rows that an unsupervised model would then
         (correctly, but uselessly) treat as the definition of normal.
         """
-        sql = _ENRICH_SQL + _PREFIX_AGG_SQL
-        df = self._run(
-            sql,
-            source,
-            window=self._interval,
-            min_updates=self.min_updates_per_prefix,
-        )
-        if df.empty:
-            return df
-        df = self._finalise(df)
-        logger.info(
-            "Prefix-level features: %d prefix-windows x %d columns (window=%s)",
-            len(df), len(df.columns), self._window_label,
-        )
-        return df
+        return self.extract_both(source, levels=("prefix",))[1]
+
+    def extract_both(
+        self, source, levels: tuple[str, ...] = ("collector", "prefix"),
+    ) -> tuple[pd.DataFrame | None, pd.DataFrame | None]:
+        """Both feature levels as DataFrames (None for a level not requested)."""
+        out: dict[str, pd.DataFrame | None] = {"collector": None, "prefix": None}
+        with self._session(source) as con:
+            if con is None:
+                return pd.DataFrame(), pd.DataFrame()
+            for level, query in self._compute(con, levels).items():
+                df = con.execute(query).df()
+                logger.info("%s-level features: %d rows x %d columns (window=%s)",
+                            level.capitalize(), len(df), len(df.columns), self._window_label)
+                out[level] = df.reset_index(drop=True)
+        return out["collector"], out["prefix"]
+
+    def extract_to_parquet(
+        self, source, collector_path: Path | str, prefix_path: Path | str,
+    ) -> tuple[int, int]:
+        """
+        Both feature levels written straight to Parquet by DuckDB.
+
+        The production path: a day of prefix-level features is ~6M rows, and
+        round-tripping that through pandas would need more RAM than the
+        extraction itself. Returns (collector_rows, prefix_rows).
+        """
+        counts = {}
+        paths = {"collector": Path(collector_path), "prefix": Path(prefix_path)}
+        with self._session(source) as con:
+            if con is None:
+                return 0, 0
+            for level, query in self._compute(con, ("collector", "prefix")).items():
+                dest = paths[level]
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                con.execute(f"COPY ({query}) TO '{dest.as_posix()}' (FORMAT PARQUET, COMPRESSION SNAPPY)")
+                counts[level] = con.execute(f"SELECT count(*) FROM final_{level}").fetchone()[0]
+                logger.info("%s-level features: %d rows -> %s (window=%s)",
+                            level.capitalize(), counts[level], dest.name, self._window_label)
+        return counts["collector"], counts["prefix"]
 
     def extract_record_level(self, df: pd.DataFrame) -> pd.DataFrame:
         """
@@ -584,39 +640,101 @@ class BGPFeatureExtractor:
     # Execution
     # ------------------------------------------------------------------
 
-    def _run(self, sql: str, source, **fmt) -> pd.DataFrame:
-        """Execute a feature SQL template against a DataFrame or Parquet glob."""
-        import duckdb
-
+    @contextmanager
+    def _session(self, source):
+        """A DuckDB session with the source exposed as view ``src``."""
         if isinstance(source, pd.DataFrame):
-            if source.empty or "timestamp" not in source.columns:
-                if source.empty:
-                    logger.warning("Empty DataFrame passed to extractor.")
-                    return pd.DataFrame()
+            if source.empty:
+                logger.warning("Empty DataFrame passed to extractor.")
+                yield None
+                return
+            if "timestamp" not in source.columns:
                 raise ValueError("DataFrame must have a 'timestamp' column.")
-            src_df = self._prepare_dataframe(source)
-            relation = "src_df"
-        else:
-            pattern = str(source)
-            relation = f"read_parquet('{pattern.replace(chr(92), '/')}', union_by_name=true)"
-            src_df = None
+            with duckdb_util.connect(on_disk=False) as con:
+                con.register("src_df", self._prepare_dataframe(source))
+                con.execute("CREATE OR REPLACE TEMP VIEW src AS SELECT * FROM src_df")
+                yield con
+            return
+        with duckdb_util.connect(on_disk=True) as con:
+            con.execute(f"CREATE OR REPLACE TEMP VIEW src AS SELECT * FROM "
+                        f"{duckdb_util.parquet_relation(source)}")
+            yield con
 
-        con = duckdb.connect()
-        try:
-            # BGP archives are UTC end to end; time_bucket would otherwise
-            # bucket in the machine's local timezone and silently shift
-            # every window boundary.
-            con.execute("SET TimeZone='UTC'")
-            # The interactive progress bar writes ANSI escapes to stdout,
-            # which corrupts piped output and log files.
-            con.execute("SET enable_progress_bar=false")
-            if src_df is not None:
-                con.register("src_df", src_df)
-            con.execute(f"CREATE OR REPLACE TEMP VIEW src AS SELECT * FROM {relation}")
-            result = con.execute(sql.format(**fmt)).df()
-        finally:
-            con.close()
-        return result
+    def _compute(self, con, levels) -> dict[str, str]:
+        """
+        Build final_<level> tables in the session; return a SELECT for each,
+        sorted and with the warm-up window dropped.
+        """
+        fmt = {
+            "window": self._interval,
+            "window_seconds": self._window_secs,
+            "min_updates": self.min_updates_per_prefix,
+        }
+        want_c, want_p = "collector" in levels, "prefix" in levels
+        n = con.execute("SELECT count(*) FROM src").fetchone()[0]
+        if n == 0:
+            raise ValueError("Feature source contains no records.")
+
+        # Prefix buckets: per-prefix history (taxonomy, first-seen, MOAS,
+        # every prefix-level feature) is exact within a bucket.
+        k = max(1, math.ceil(n / FEATURE_ROWS_PER_SLICE))
+        for b in range(k):
+            where = "true" if k == 1 else f"hash(prefix) % {k} = {b}"
+            con.execute(_FLAGGED_SQL.format(where=where, **fmt))
+            con.execute(_NEW_PO_SQL)
+            if want_p:
+                self._append(con, "prefix_part", _PREFIX_AGG_SQL.format(**fmt), first=b == 0)
+            if want_c:
+                self._append(con, "coll_part", _COLLECTOR_PART_SQL, first=b == 0)
+            if k > 1:
+                logger.info("Feature prefix bucket %d/%d done", b + 1, k)
+        con.execute("DROP TABLE IF EXISTS flagged")
+        con.execute("DROP TABLE IF EXISTS new_po")
+
+        queries = {}
+        if want_c:
+            # Time chunks: history-free collector aggregates are exact per window.
+            lo, hi = con.execute(
+                f"SELECT min(time_bucket(INTERVAL {fmt['window']}, timestamp)), "
+                f"max(time_bucket(INTERVAL {fmt['window']}, timestamp)) FROM src"
+            ).fetchone()
+            chunks = max(1, math.ceil(n / FEATURE_ROWS_PER_SLICE))
+            step = (hi - lo) / chunks
+            bucket = f"time_bucket(INTERVAL {fmt['window']}, timestamp)"
+            for i in range(chunks):
+                if chunks == 1:
+                    where = "true"
+                else:
+                    a = (lo + step * i).isoformat()
+                    where = f"{bucket} >= TIMESTAMPTZ '{a}'"
+                    if i < chunks - 1:
+                        where += f" AND {bucket} < TIMESTAMPTZ '{(lo + step * (i + 1)).isoformat()}'"
+                self._append(con, "coll_base", _COLLECTOR_BASE_SQL.format(where=where, **fmt),
+                             first=i == 0)
+                if chunks > 1:
+                    logger.info("Feature time chunk %d/%d done", i + 1, chunks)
+            con.execute(_EDGE_SQL.format(**fmt))
+            con.execute(f"CREATE OR REPLACE TABLE final_collector AS {_COLLECTOR_FINAL_SQL.format(**fmt)}")
+            queries["collector"] = self._final_select(con, "final_collector", "window_start")
+        if want_p:
+            con.execute("CREATE OR REPLACE TABLE final_prefix AS SELECT * FROM prefix_part")
+            queries["prefix"] = self._final_select(con, "final_prefix", "window_start, prefix")
+        return queries
+
+    @staticmethod
+    def _append(con, table: str, query: str, first: bool) -> None:
+        if first:
+            con.execute(f"CREATE OR REPLACE TABLE {table} AS {query}")
+        else:
+            con.execute(f"INSERT INTO {table} {query}")
+
+    def _final_select(self, con, table: str, order: str) -> str:
+        """Drop the warm-up window from a final table; return a sorted SELECT."""
+        if self.drop_warmup:
+            n, first = con.execute(f"SELECT count(*), min(window_start) FROM {table}").fetchone()
+            if n > 1:
+                con.execute(f"DELETE FROM {table} WHERE window_start = ?", [first])
+        return f"SELECT * FROM {table} ORDER BY {order}"
 
     @staticmethod
     def _prepare_dataframe(df: pd.DataFrame) -> pd.DataFrame:
@@ -634,20 +752,13 @@ class BGPFeatureExtractor:
                 df[col] = default
         if "is_ipv6" not in df.columns:
             df["is_ipv6"] = df["prefix"].astype(str).str.contains(":", regex=False)
+        # Same tiebreaker the Parquet path gets from DuckDB: original row order.
+        df["file_row_number"] = np.arange(len(df), dtype="int64")
         # DuckDB cannot read pandas categoricals reliably across versions.
         for col in df.columns:
             if isinstance(df[col].dtype, pd.CategoricalDtype):
                 df[col] = df[col].astype(str)
         return df
-
-    def _finalise(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Sort, optionally drop the warm-up window, and reset the index."""
-        sort_cols = [c for c in ("window_start", "prefix") if c in df.columns]
-        df = df.sort_values(sort_cols)
-        if self.drop_warmup and len(df) > 1:
-            first = df["window_start"].min()
-            df = df[df["window_start"] > first]
-        return df.reset_index(drop=True)
 
     # ------------------------------------------------------------------
     # Individual feature functions (public for testability and reuse by

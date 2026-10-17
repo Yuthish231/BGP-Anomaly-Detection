@@ -1,5 +1,25 @@
 # Project Updates — October 2026
 
+## Update, 18 October: full day running end to end
+
+- **A full day of real data now runs through the whole pipeline**
+  (2026-08-03, rrc00): 102.2M BGP updates → 1,439 windows and 10.5M
+  prefix-windows → 19,519 incidents (49 critical, 184 high, 444 medium),
+  all served by the dashboard.
+- **Runs on a busy laptop.** Heavy stages were redesigned to work in
+  bounded memory (peak < 1 GB) by processing prefixes in hash buckets and
+  time in chunks, with on-disk working tables. Outputs were verified
+  identical to the previous implementation.
+- **Reproducibility bug fixed:** same-second updates were ordered
+  arbitrarily, so flap counts varied between runs. Now ordered by file
+  position; results are identical across runs.
+- **Live feed verified:** 258,405 live updates from RIPE RIS Live in two
+  minutes.
+- **Still to do:** formal accuracy evaluation (injected events and real
+  incidents), reducing low-severity ML-only incidents, and the write-up.
+
+---
+
 A short summary of what was analysed, improved and added in this round.
 For the full state of the project see [`PROJECT_STATE.md`](../PROJECT_STATE.md).
 
