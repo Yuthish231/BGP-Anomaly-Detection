@@ -62,4 +62,6 @@ if DIST.exists():
         target = (DIST / path).resolve()
         if path and target.is_file() and DIST.resolve() in target.parents:
             return FileResponse(target)
-        return FileResponse(DIST / "index.html")
+        # index.html names the hashed asset bundles, so it must never be
+        # cached or a rebuilt dashboard keeps loading the old JavaScript.
+        return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})

@@ -1,5 +1,6 @@
 import { fmt, useApi } from "../api";
 import { ErrorNote, Loading, Panel } from "../components/ui";
+import { DetectorBars } from "../components/Viz";
 
 const METRICS = [
   ["avg_precision", "Avg. precision"],
@@ -34,6 +35,10 @@ export default function Models() {
           <div className="text-[13px] text-muted">No comparison run yet: <code>python -m src.pipeline --inject --compare</code></div>
         ) : (
           <div className="overflow-x-auto">
+            <div className="mb-4 max-w-[720px]">
+              <div className="text-[12px] text-muted mb-2">Average precision (higher is better)</div>
+              <DetectorBars results={results} />
+            </div>
             <table className="data">
               <thead>
                 <tr><th>Detector</th>{METRICS.map(([, l]) => <th key={l} className="tnum">{l}</th>)}<th className="tnum">Fit + score (s)</th></tr>

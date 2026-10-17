@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { STATUSES, STATUS_LABEL, api, fmt, useApi } from "../api";
 import AsPath from "../components/AsPath";
-import { ComponentBars } from "../components/Charts";
+import { ComponentBars, HourlyIncidents, SEV_COLOR } from "../components/Viz";
 import {
   AsnLink, ErrorNote, Loading, Panel, PrefixLink, SeverityBadge, StatusTag, TypeTag,
 } from "../components/ui";
@@ -74,34 +74,53 @@ export default function IncidentDetail() {
 
   const alerts = showAll ? inc.alerts : inc.alerts.slice(0, 25);
   const top = [...inc.alerts].sort((a, b) => b.severity_score - a.severity_score)[0];
+  const perWindow = Object.values(inc.alerts.reduce((acc, a) => {
+    const k = a.window_start;
+    acc[k] = acc[k] || { hour: k };
+    acc[k][a.severity] = (acc[k][a.severity] || 0) + 1;
+    return acc;
+  }, {})).sort((a, b) => a.hour.localeCompare(b.hour));
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <Link to="/incidents" className="text-[13px] text-accent no-underline">&larr; Incidents</Link>
-        <div className="flex flex-wrap items-center gap-3 mt-2">
+      <Link to="/incidents" className="text-[13px] text-accent no-underline">&larr; Incidents</Link>
+      <section className="card sev-stripe px-5 py-4" style={{ "--stripe": SEV_COLOR(inc.severity) }}>
+        <div className="flex flex-wrap items-center gap-3">
           <SeverityBadge severity={inc.severity} />
           <TypeTag type={inc.incident_type} />
           <StatusTag status={inc.status} />
           {inc.source === "stream" && <span className="text-[12px] text-muted">real-time</span>}
         </div>
-        <h1 className="text-[19px] font-semibold mt-2 mb-0 leading-snug">{inc.summary}</h1>
-      </div>
+        <h1 className="text-[20px] font-semibold mt-2 mb-3 leading-snug">{inc.summary}</h1>
+        <div className="flex flex-wrap gap-x-8 gap-y-2">
+          {[["Severity score", fmt.score(inc.severity_score)], ["Prefixes", fmt.int(inc.n_prefixes)],
+            ["Alerts", fmt.int(inc.n_alerts)], ["Peers observing", fmt.int(inc.max_peers)],
+            ["Duration", `${Math.max(1, Math.round((new Date(inc.end_time) - new Date(inc.start_time)) / 60000))} min`]]
+            .map(([l, v]) => (
+              <div key={l}>
+                <div className="text-[12px] text-muted">{l}</div>
+                <div className="text-[22px] font-semibold tnum leading-tight">{v}</div>
+              </div>
+            ))}
+        </div>
+      </section>
 
       <div className="grid lg:grid-cols-[2fr_1fr] gap-4">
         <div className="flex flex-col gap-4">
           <Panel title="Details">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <Field label="Severity score"><span className="tnum">{fmt.score(inc.severity_score)}</span></Field>
               <Field label="Offending AS"><AsnLink asn={inc.offending_asn} /></Field>
               <Field label="Start">{fmt.time(inc.start_time)}</Field>
               <Field label="End">{fmt.time(inc.end_time)}</Field>
               <Field label="Peak window">{fmt.time(inc.peak_window)}</Field>
-              <Field label="Alerts"><span className="tnum">{fmt.int(inc.n_alerts)}</span></Field>
-              <Field label="Prefixes"><span className="tnum">{fmt.int(inc.n_prefixes)}</span></Field>
-              <Field label="Max peers observing"><span className="tnum">{fmt.int(inc.max_peers)}</span></Field>
             </div>
           </Panel>
+
+          {perWindow.length > 0 && (
+            <Panel title="Alert timeline" subtitle="Prefix alerts per window during this incident">
+              <HourlyIncidents data={perWindow} includeLow />
+            </Panel>
+          )}
 
           <Panel title="Evidence" subtitle="Why this was raised">
             <ul className="m-0 pl-5 text-[14px] flex flex-col gap-1">

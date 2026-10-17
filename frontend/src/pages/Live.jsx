@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, fmt, useApi } from "../api";
 import { ErrorNote, Panel, SeverityBadge, StatTile, TypeTag } from "../components/ui";
+import { ProgressMeter } from "../components/Viz";
 
 export default function Live() {
   const [status, setStatus] = useState(null);
@@ -89,10 +90,16 @@ export default function Live() {
           <StatTile label="Rule alerts" value={fmt.int(status.rule_alerts)} sub="private/reserved ASN in path" />
         </div>
       )}
-      {status?.learning && status.records > 0 && (
-        <p className="text-[13px] text-muted m-0">
-          While learning, a quiet stream means "not enough history yet", not "nothing anomalous".
-        </p>
+      {status && status.records > 0 && (
+        <div className="card p-4 flex flex-col gap-2">
+          <ProgressMeter value={status.windows} max={status.hst_reference_windows ?? 250}
+                         label={status.learning ? "Model warm-up (Half-Space Trees reference window)" : "Model warm-up complete"} />
+          {status.learning && (
+            <p className="text-[12px] text-muted m-0">
+              While learning, a quiet stream means "not enough history yet", not "nothing anomalous".
+            </p>
+          )}
+        </div>
       )}
       {status?.error && <ErrorNote error={{ message: status.error, status: 0 }} />}
 

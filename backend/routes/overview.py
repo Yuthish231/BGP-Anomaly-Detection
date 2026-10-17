@@ -31,6 +31,13 @@ def statistics(db: Session = Depends(get_db)):
         "incidents_by_type": _counts(db, Incident.incident_type),
         "incidents_by_severity": _counts(db, Incident.severity),
         "incidents_by_status": _counts(db, Incident.status),
+        "incidents_by_type_severity": [
+            {"type": t, "severity": s, "count": n}
+            for t, s, n in db.execute(
+                select(Incident.incident_type, Incident.severity, func.count())
+                .group_by(Incident.incident_type, Incident.severity)
+            ).all()
+        ],
         "alerts_by_type": _counts(db, Alert.alert_type),
         "time_range": {"start": as_utc(span[0]), "end": as_utc(span[1])},
         "latest_run": None if run is None else {
@@ -60,6 +67,90 @@ def alert_timeline(db: Session = Depends(get_db)):
         iso = as_utc(ts).isoformat()
         out.setdefault(iso, {"window_start": iso})[sev] = n
     return list(out.values())
+
+
+SEVERITY_RANK = {"critical": 4, "high": 3, "medium": 2, "low": 1, "info": 0}
+
+
+def _at_least(severity: str) -> list[str]:
+    floor = SEVERITY_RANK.get(severity, 0)
+    return [s for s, r in SEVERITY_RANK.items() if r >= floor]
+
+
+@router.get("/top/asns")
+def top_asns(
+    limit: int = Query(default=10, ge=1, le=50),
+    min_severity: str = Query(default="low", pattern="^(critical|high|medium|low|info)$"),
+    db: Session = Depends(get_db),
+):
+    """Offending ASes ranked by number of incidents, with their worst severity."""
+    rows = db.execute(
+        select(Incident.offending_asn, Incident.incident_type, Incident.severity,
+               Incident.severity_score, Incident.n_prefixes)
+        .where(Incident.offending_asn.is_not(None),
+               Incident.severity.in_(_at_least(min_severity)))
+    ).all()
+    agg: dict[str, dict] = {}
+    for asn, itype, sev, score, n_pref in rows:
+        a = agg.setdefault(asn, {"asn": asn, "incidents": 0, "prefixes": 0,
+                                 "max_score": 0.0, "severity": "info", "types": {}})
+        a["incidents"] += 1
+        a["prefixes"] += n_pref or 0
+        if score > a["max_score"]:
+            a["max_score"], a["severity"] = round(score, 4), sev
+        a["types"][itype] = a["types"].get(itype, 0) + 1
+    ranked = sorted(agg.values(), key=lambda a: (-a["incidents"], -a["max_score"]))
+    return ranked[:limit]
+
+
+@router.get("/graph")
+def as_graph(
+    min_severity: str = Query(default="high", pattern="^(critical|high|medium|low)$"),
+    limit: int = Query(default=80, ge=1, le=400),
+    db: Session = Depends(get_db),
+):
+    """
+    AS-level graph of serious incidents: an edge joins each offending AS to
+    the ASes whose prefixes it affected (previous origins for a hijack,
+    route origins for a leak).
+    """
+    incidents = db.scalars(
+        select(Incident)
+        .where(Incident.offending_asn.is_not(None), Incident.severity.in_(_at_least(min_severity)))
+        .order_by(Incident.severity_score.desc()).limit(limit)
+    ).all()
+    nodes: dict[str, dict] = {}
+    links: dict[tuple[str, str], dict] = {}
+
+    def node(asn: str, role: str) -> dict:
+        n = nodes.setdefault(asn, {"id": asn, "offender": 0, "affected": 0, "max_score": 0.0})
+        n[role] += 1
+        return n
+
+    for inc in incidents:
+        off = node(inc.offending_asn, "offender")
+        off["max_score"] = max(off["max_score"], round(inc.severity_score, 4))
+        targets = [a for a in (inc.asns or []) if a != inc.offending_asn][:8]
+        for t in targets:
+            node(t, "affected")
+            link = links.setdefault((inc.offending_asn, t), {
+                "source": inc.offending_asn, "target": t, "count": 0,
+                "type": inc.incident_type, "severity": inc.severity, "incident_id": inc.id})
+            link["count"] += 1
+    return {"nodes": list(nodes.values()), "links": list(links.values()),
+            "incidents": len(incidents)}
+
+
+@router.get("/incidents-timeline")
+def incidents_timeline(db: Session = Depends(get_db)):
+    """Incidents started per hour, by severity."""
+    rows = db.execute(select(Incident.start_time, Incident.severity)).all()
+    out: dict[str, dict] = {}
+    for ts, sev in rows:
+        hour = as_utc(ts).replace(minute=0, second=0, microsecond=0).isoformat()
+        bucket = out.setdefault(hour, {"hour": hour})
+        bucket[sev] = bucket.get(sev, 0) + 1
+    return [out[k] for k in sorted(out)]
 
 
 @router.get("/prefixes/{prefix:path}")
