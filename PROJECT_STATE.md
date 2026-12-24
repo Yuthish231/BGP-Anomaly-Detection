@@ -487,13 +487,13 @@ absolute number is low and 30 minutes of data cannot support a conclusion.
 
 ## 7. Next actions, in priority order
 
-### PRIORITY 1 — test the new outage detector on other outages
-`src/detection/outage.py` replaced the withdrawal-ratio rule, which missed the
-2021 Facebook outage. It was **designed from that event**, so the event proves
-nothing about it. Test it unchanged on other outages, for example Rogers (AS812,
-2022-07-08, about 08:45 UTC) and Optus (AS4804, 2023-11-07, about 17:05 UTC),
-and verify both from the raw records with `src/evaluation/outage_eval.py`. The
-dashboard database does not contain its results yet.
+### PRIORITY 1 — gradual outages
+The outage detector (`src/detection/outage.py`) was designed on Facebook 2021 and
+tested unchanged on two others (`docs/evaluation.md`): Rogers 2022 passed (735 of
+740 prefixes), Optus 2023 failed (68 of 149) because it fell in two steps and
+stalled just below LOST_SHARE for longer than RAPID_MINUTES. Facebook, Rogers and
+Optus have now all been seen: a fix needs a **different** outage as its test. The
+dashboard database does not contain outage-detector results yet.
 
 ### PRIORITY 1b — reduce the noise of the sub-prefix rule
 The rule (`_subprefix_verdicts` in `evidence.py`) and leak-size scoring
@@ -504,11 +504,11 @@ to 45 per hour. About a third of its flags are networks of one organisation
 See `docs/evaluation.md`. Any further change must be tested
 with **new seeds**: 1-5 and 101-105 have been seen.
 
-### PRIORITY 2 — more real incidents
-Other outages for the new rule, then `google_mainone_leak_2018` (if origin
-features stay silent and path features fire, that is a reportable finding) and
-`amazon_route53_hijack_2018`. Use one folder per event under `data/events/`, and
-verify timings from the raw records first (`src/evaluation/outage_eval.py`).
+### PRIORITY 2 — real hijacks and leaks
+`google_mainone_leak_2018` (if origin features stay silent and path features
+fire, that is a reportable finding) and `amazon_route53_hijack_2018`. Use one
+folder per event under `data/events/`, and verify timings from the raw records
+first.
 
 ### PRIORITY 3 — full evaluation matrix
 Run every detector against all three label sources at both feature levels.
@@ -692,7 +692,7 @@ Explain implementation decisions; skip basic networking exposition.
 ## 12. Known gaps and honest limitations
 
 **Gaps in the build:**
-- The outage detector has only been run on the event it was designed from.
+- The outage detector misses part of gradual outages (Optus 2023).
 - No real hijack or leak tested yet.
 - `Dockerfile.backend` image build not tested.
 - No RIB-dump seeding, so novelty checks have a warm-up false-positive tail.

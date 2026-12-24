@@ -1,0 +1,1126 @@
+{
+ "event": "optus_outage_2023",
+ "start": "2023-11-07 17:04:00+00:00",
+ "check_minutes": 30,
+ "down_share": 0.8,
+ "files": [
+  "updates.20231107.1430_clean.parquet",
+  "updates.20231107.1825_clean.parquet"
+ ],
+ "down_prefixes": 149,
+ "first_withdrawal": "2023-11-07 17:04:36+00:00",
+ "prefixes_alerted": 149,
+ "medium_or_higher": 149,
+ "high_or_higher": 149,
+ "first_alert": "2023-11-07 17:05:00+00:00",
+ "alert_types": {
+  "bogon_path": 177,
+  "route_leak": 85,
+  "outage": 68,
+  "ml_anomaly": 1
+ },
+ "incidents_total": 7871,
+ "incidents_holding_alerts": [
+  {
+   "rank": 11,
+   "type": "bogon_path",
+   "severity": "critical",
+   "start": "2023-11-07 14:30:00+00:00",
+   "end": "2023-11-07 18:30:00+00:00",
+   "prefixes": 28851,
+   "alerts_on_down_prefixes": 177,
+   "names_victim": false
+  },
+  {
+   "rank": 43,
+   "type": "outage",
+   "severity": "high",
+   "start": "2023-11-07 17:12:00+00:00",
+   "end": "2023-11-07 17:25:00+00:00",
+   "prefixes": 68,
+   "alerts_on_down_prefixes": 68,
+   "names_victim": true
+  },
+  {
+   "rank": 297,
+   "type": "route_leak",
+   "severity": "medium",
+   "start": "2023-11-07 17:07:00+00:00",
+   "end": "2023-11-07 17:10:00+00:00",
+   "prefixes": 55,
+   "alerts_on_down_prefixes": 10,
+   "names_victim": true
+  },
+  {
+   "rank": 1105,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2023-11-07 17:16:00+00:00",
+   "end": "2023-11-07 17:17:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 1644,
+   "type": "route_leak",
+   "severity": "low",
+   "start": "2023-11-07 17:06:00+00:00",
+   "end": "2023-11-07 17:07:00+00:00",
+   "prefixes": 78,
+   "alerts_on_down_prefixes": 75,
+   "names_victim": true
+  }
+ ],
+ "collector_windows_flagged": [
+  "2023-11-07 17:17:00+00:00",
+  "2023-11-07 17:28:00+00:00",
+  "2023-11-07 17:29:00+00:00",
+  "2023-11-07 17:30:00+00:00"
+ ],
+ "prefixes": [
+  {
+   "prefix": "1.42.128.0/17",
+   "peers": "51",
+   "peers_down": "50",
+   "first_withdrawal": "2023-11-07 17:05:21+00:00",
+   "median_withdrawal": "2023-11-07 17:06:27.000+00:00"
+  },
+  {
+   "prefix": "122.111.0.0/17",
+   "peers": "51",
+   "peers_down": "50",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "198.142.74.0/24",
+   "peers": "51",
+   "peers_down": "50",
+   "first_withdrawal": "2023-11-07 17:08:07+00:00",
+   "median_withdrawal": "2023-11-07 17:15:24.000+00:00"
+  },
+  {
+   "prefix": "211.28.32.0/19",
+   "peers": "51",
+   "peers_down": "50",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "220.239.96.0/19",
+   "peers": "51",
+   "peers_down": "50",
+   "first_withdrawal": "2023-11-07 17:08:07+00:00",
+   "median_withdrawal": "2023-11-07 17:12:42.000+00:00"
+  },
+  {
+   "prefix": "1.43.128.0/18",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:21+00:00",
+   "median_withdrawal": "2023-11-07 17:06:09.000+00:00"
+  },
+  {
+   "prefix": "110.20.0.0/16",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "110.21.0.0/16",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:50+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "110.22.0.0/16",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:06:42.000+00:00"
+  },
+  {
+   "prefix": "114.75.0.0/16",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "114.77.0.0/16",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "122.105.64.0/18",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "122.106.0.0/15",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:50+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "122.108.0.0/16",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "122.109.192.0/18",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "175.35.0.0/16",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "198.142.70.0/24",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:08:07+00:00",
+   "median_withdrawal": "2023-11-07 17:15:24.000+00:00"
+  },
+  {
+   "prefix": "203.164.0.0/24",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:08:07+00:00",
+   "median_withdrawal": "2023-11-07 17:15:24.000+00:00"
+  },
+  {
+   "prefix": "203.164.1.0/24",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:08:07+00:00",
+   "median_withdrawal": "2023-11-07 17:15:24.000+00:00"
+  },
+  {
+   "prefix": "203.164.2.0/24",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:08:07+00:00",
+   "median_withdrawal": "2023-11-07 17:15:24.000+00:00"
+  },
+  {
+   "prefix": "203.164.3.0/24",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:08:07+00:00",
+   "median_withdrawal": "2023-11-07 17:15:24.000+00:00"
+  },
+  {
+   "prefix": "211.28.128.0/19",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "211.28.2.0/24",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:36.000+00:00"
+  },
+  {
+   "prefix": "220.239.128.0/21",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:36.000+00:00"
+  },
+  {
+   "prefix": "220.239.144.0/21",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "220.239.152.0/21",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "220.239.32.0/19",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "42.241.128.0/17",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "49.176.208.0/21",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "49.187.0.0/16",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:50+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "49.192.0.0/16",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:50+00:00",
+   "median_withdrawal": "2023-11-07 17:06:42.000+00:00"
+  },
+  {
+   "prefix": "49.193.128.0/18",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "49.193.192.0/18",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "49.194.0.0/16",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:50+00:00",
+   "median_withdrawal": "2023-11-07 17:06:42.000+00:00"
+  },
+  {
+   "prefix": "58.106.0.0/17",
+   "peers": "51",
+   "peers_down": "49",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "1.40.0.0/14",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:11+00:00",
+   "median_withdrawal": "2023-11-07 17:06:40.000+00:00"
+  },
+  {
+   "prefix": "1.44.32.0/21",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:11:14+00:00",
+   "median_withdrawal": "2023-11-07 17:15:24.000+00:00"
+  },
+  {
+   "prefix": "1.44.40.0/21",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:11:14+00:00",
+   "median_withdrawal": "2023-11-07 17:15:24.000+00:00"
+  },
+  {
+   "prefix": "114.76.0.0/16",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:50+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "122.105.0.0/18",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:06:33.000+00:00"
+  },
+  {
+   "prefix": "122.105.128.0/18",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "122.109.128.0/18",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "175.37.0.0/16",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:50+00:00",
+   "median_withdrawal": "2023-11-07 17:06:43.000+00:00"
+  },
+  {
+   "prefix": "175.38.0.0/16",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:06:33.000+00:00"
+  },
+  {
+   "prefix": "192.131.13.0/24",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:41.000+00:00"
+  },
+  {
+   "prefix": "202.139.72.0/22",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:40.000+00:00"
+  },
+  {
+   "prefix": "203.164.96.0/19",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "203.202.52.0/24",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:40.000+00:00"
+  },
+  {
+   "prefix": "203.202.53.0/24",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:40.000+00:00"
+  },
+  {
+   "prefix": "211.28.0.0/24",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:36.000+00:00"
+  },
+  {
+   "prefix": "220.239.16.0/21",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "220.239.24.0/21",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:33.000+00:00"
+  },
+  {
+   "prefix": "220.239.64.0/19",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "27.253.0.0/17",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:33.000+00:00"
+  },
+  {
+   "prefix": "27.99.0.0/17",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:33.000+00:00"
+  },
+  {
+   "prefix": "42.241.0.0/16",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "49.176.240.0/21",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "49.176.252.0/22",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "49.188.0.0/16",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:50+00:00",
+   "median_withdrawal": "2023-11-07 17:06:43.000+00:00"
+  },
+  {
+   "prefix": "49.190.0.0/16",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:06:33.000+00:00"
+  },
+  {
+   "prefix": "49.191.0.0/16",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "49.193.64.0/18",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "49.2.0.0/16",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:06:33.000+00:00"
+  },
+  {
+   "prefix": "58.109.128.0/17",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:06:33.000+00:00"
+  },
+  {
+   "prefix": "58.111.160.0/19",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "58.145.128.0/19",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "58.145.144.0/21",
+   "peers": "51",
+   "peers_down": "48",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:40.000+00:00"
+  },
+  {
+   "prefix": "106.70.0.0/15",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "110.20.0.0/14",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "114.72.0.0/14",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "114.76.0.0/15",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "122.104.0.0/13",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "122.109.0.0/17",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:50.000+00:00"
+  },
+  {
+   "prefix": "122.111.128.0/17",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "180.216.0.0/16",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "198.142.0.0/16",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:40.000+00:00"
+  },
+  {
+   "prefix": "203.164.0.0/16",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:33.000+00:00"
+  },
+  {
+   "prefix": "203.164.160.0/19",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "203.164.32.0/19",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "203.2.75.0/24",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:06:08+00:00",
+   "median_withdrawal": "2023-11-07 17:06:43.000+00:00"
+  },
+  {
+   "prefix": "203.213.128.0/19",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:33.000+00:00"
+  },
+  {
+   "prefix": "210.49.0.0/16",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:40.000+00:00"
+  },
+  {
+   "prefix": "211.28.0.0/14",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:40.000+00:00"
+  },
+  {
+   "prefix": "211.28.192.0/19",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "220.236.0.0/14",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:40.000+00:00"
+  },
+  {
+   "prefix": "220.239.160.0/19",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "220.239.192.0/19",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "42.62.192.0/18",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "49.176.0.0/12",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "49.176.216.0/21",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "49.192.0.0/13",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "49.193.0.0/18",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "49.2.0.0/15",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "58.104.0.0/13",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "58.104.0.0/16",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "58.105.176.0/20",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:39.000+00:00"
+  },
+  {
+   "prefix": "58.109.124.0/22",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "58.111.192.0/18",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "110.32.0.0/15",
+   "peers": "51",
+   "peers_down": "46",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "110.33.0.0/17",
+   "peers": "51",
+   "peers_down": "46",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "175.32.0.0/13",
+   "peers": "51",
+   "peers_down": "46",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "203.10.68.0/24",
+   "peers": "51",
+   "peers_down": "46",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "211.28.224.0/19",
+   "peers": "51",
+   "peers_down": "46",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "220.239.136.0/21",
+   "peers": "51",
+   "peers_down": "46",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "42.241.0.0/17",
+   "peers": "51",
+   "peers_down": "46",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "49.176.160.0/20",
+   "peers": "51",
+   "peers_down": "46",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "49.176.224.0/20",
+   "peers": "51",
+   "peers_down": "46",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "49.177.0.0/16",
+   "peers": "51",
+   "peers_down": "46",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "58.106.176.0/20",
+   "peers": "51",
+   "peers_down": "46",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "61.88.184.0/24",
+   "peers": "51",
+   "peers_down": "46",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:06:30.000+00:00"
+  },
+  {
+   "prefix": "61.88.185.0/24",
+   "peers": "51",
+   "peers_down": "46",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:06:30.000+00:00"
+  },
+  {
+   "prefix": "61.88.190.0/24",
+   "peers": "51",
+   "peers_down": "46",
+   "first_withdrawal": "2023-11-07 17:05:44+00:00",
+   "median_withdrawal": "2023-11-07 17:06:30.000+00:00"
+  },
+  {
+   "prefix": "210.49.61.0/24",
+   "peers": "51",
+   "peers_down": "45",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:07:03.000+00:00"
+  },
+  {
+   "prefix": "220.239.0.0/21",
+   "peers": "51",
+   "peers_down": "45",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "49.176.176.0/20",
+   "peers": "51",
+   "peers_down": "45",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "220.239.8.0/21",
+   "peers": "51",
+   "peers_down": "44",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "49.176.248.0/22",
+   "peers": "51",
+   "peers_down": "44",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:38.000+00:00"
+  },
+  {
+   "prefix": "58.108.0.0/17",
+   "peers": "51",
+   "peers_down": "44",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:06:34.000+00:00"
+  },
+  {
+   "prefix": "49.176.192.0/20",
+   "peers": "51",
+   "peers_down": "43",
+   "first_withdrawal": "2023-11-07 17:05:49+00:00",
+   "median_withdrawal": "2023-11-07 17:12:34.000+00:00"
+  },
+  {
+   "prefix": "2405:dc00:8000::/33",
+   "peers": "43",
+   "peers_down": "39",
+   "first_withdrawal": "2023-11-07 17:16:06+00:00",
+   "median_withdrawal": "2023-11-07 17:17:00.000+00:00"
+  },
+  {
+   "prefix": "210.49.12.0/22",
+   "peers": "23",
+   "peers_down": "22",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "1.42.0.0/18",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:16+00:00",
+   "median_withdrawal": "2023-11-07 17:05:35.500+00:00"
+  },
+  {
+   "prefix": "114.72.224.0/19",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:26+00:00",
+   "median_withdrawal": "2023-11-07 17:05:44.000+00:00"
+  },
+  {
+   "prefix": "210.49.16.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.17.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.18.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.19.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.20.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.21.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.22.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.23.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.24.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:04:36+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.25.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:04:36+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.26.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:04:36+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.27.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:04:36+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.28.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:04:36+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.29.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:04:36+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.30.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:04:36+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.31.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:04:36+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.4.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:04:36+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.5.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.52.0/22",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.6.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:04:36+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.7.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.96.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:04:36+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "210.49.97.0/24",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "211.28.8.0/21",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "211.31.32.0/21",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  },
+  {
+   "prefix": "211.31.40.0/21",
+   "peers": "22",
+   "peers_down": "21",
+   "first_withdrawal": "2023-11-07 17:05:23+00:00",
+   "median_withdrawal": "2023-11-07 17:05:41.000+00:00"
+  }
+ ]
+}

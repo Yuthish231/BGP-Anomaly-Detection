@@ -273,6 +273,44 @@ KNOWN_BGP_EVENTS: dict[str, dict] = {
         ),
     },
 
+    "rogers_outage_2022": {
+        "start": _utc("2022-07-08 08:45"),
+        "end": _utc("2022-07-08 23:00"),
+        "type": "outage",
+        "offending_asns": [812],            # self-inflicted
+        "victim_asns": [812],
+        "victim_prefixes": [],
+        "description": (
+            "A maintenance error in the core network of Rogers, a large "
+            "Canadian provider, cut internet, phone and payment services for "
+            "most of a day. Its routes were withdrawn and re-announced repeatedly."
+        ),
+        "confidence": "medium",
+        "source": "Cloudflare blog on the Rogers outage (2022)",
+        "collectors": ["rrc00"],
+        "verify_before_use": True,
+        "notes": "Used to test the outage detector, which was designed on facebook_outage_2021. In rrc00, withdrawals begin at 08:44 UTC.",
+    },
+
+    "optus_outage_2023": {
+        "start": _utc("2023-11-07 17:04"),
+        "end": _utc("2023-11-07 23:00"),
+        "type": "outage",
+        "offending_asns": [4804, 7474],            # self-inflicted
+        "victim_asns": [4804, 7474],
+        "victim_prefixes": [],
+        "description": (
+            "Optus, Australia's second largest provider, lost its national "
+            "network for about half a day after a routine change caused core "
+            "routers to disconnect themselves."
+        ),
+        "confidence": "medium",
+        "source": "Optus submission to the Australian Senate inquiry; Cloudflare Radar (2023)",
+        "collectors": ["rrc00"],
+        "verify_before_use": True,
+        "notes": "Used to test the outage detector, which was designed on facebook_outage_2021. In rrc00, withdrawals begin at 17:04 UTC.",
+    },
+
     # ---------------------------------------------------------------
     # Worm / large-scale instability
     # These are the standard benchmark events in the BGP anomaly

@@ -5,8 +5,9 @@ Two rounds on injected events and one real outage, all on 25 December 2026.
 **In short:** two improvements doubled the detection of injected events at
 medium severity or higher, from 23% to 46%. On its first real event, the 2021
 Facebook outage, the system raised only low alerts on a third of the affected
-prefixes and did not name Facebook. A new outage detector has been built from
-that event but not yet tested on another one.
+prefixes and did not name Facebook. A new outage detector was built from that
+event and tested on two others. It named the right network in both: Rogers 2022
+met all conditions, and Optus 2023 narrowly failed one.
 
 The injected events use data from collector rrc00, 3 August 2026.
 
@@ -75,8 +76,8 @@ and compared with that network's own earlier losses.
 | Rank of the incident | 2,094 of 3,764 | 35 of 4,278 |
 | First outage alert | 15:47 | 15:46 |
 
-**This is not a test of the detector.** It was designed from this event, so it was
-expected to find it. It still has to be tested on other outages.
+**This table is not a test of the detector.** It was designed from this event. The
+test on other outages follows below.
 
 **Cost.** On 3 August 2026 it reports 1,731 outage incidents: 9 critical, 116
 high, 261 medium and 1,345 low. These are real losses of reachability, but many
@@ -86,7 +87,56 @@ will be planned maintenance.
 hosting providers, need a much larger outage to stand out. In a check with three
 injected outages, one of 40 prefixes in AS20473 was missed for this reason.
 
-## Reproducing it
+# Test on two outages the detector had not seen
+
+The detector was committed (`a178da4`) before any data of these events was
+downloaded, and was not changed. The ground truth was taken from the raw records
+in the same way as for Facebook.
+
+| | Rogers, Canada | Optus, Australia |
+|---|---|---|
+| Date and range (UTC) | 8 July 2022, 06:00-10:00 | 7 November 2023, 14:30-18:30 |
+| Withdrawals begin | 08:44 | 17:04 |
+| Prefixes down after 30 minutes | 740 | 149 |
+
+An event counted as passed only if all four conditions, set in advance, were met:
+
+| Condition | Rogers | Optus |
+|---|---|---|
+| At least half of the lost prefixes get an outage alert | 735 of 740 (99%) | **68 of 149 (46%)** |
+| Incident of medium severity or higher | Critical | High |
+| Right network named | Yes, AS812 | Yes, AS4804 |
+| Alert within 10 minutes of the start | 2 minutes | 8 minutes (first serious alert after 14) |
+| **Result** | **Passed** | **Failed** |
+| Rank of the incident | 9 of 6,898 | 43 of 7,871 |
+
+The old rule on the same data gave outage alerts to 195 Rogers prefixes and 1
+Optus prefix, all low, and named neither network.
+
+The system also reported a critical outage of AS3602 at 08:51 on the Rogers day.
+RIPE lists AS3602 as a second Rogers network.
+
+## Why Optus failed
+
+Optus disappeared in two steps. By 17:07 about three quarters of the peers had
+lost the 81 missed prefixes, just below the 80% the detector requires. The rest
+followed at 17:18. By then most withdrawals were older than 10 minutes, so the
+loss no longer counted as sudden. The detector handles sudden outages well and
+gradual ones only in part.
+
+A likely fix is to measure the speed over a longer period, or to let a loss
+count once it passes a lower level. It has not been made, because a change
+designed from Optus would need yet another outage to test it.
+
+## What can be claimed
+
+On two unseen outages, the detector named the right network at high severity or
+above in both, and met all conditions in one. Two events are too few for a
+detection rate. In the same data it reported other outages too: 20 high or
+critical ones in four hours on the Rogers day, one of them AS3602, and 7 on the
+Optus day. Whether those were accidents or planned work is not known.
+
+# Reproducing the outage tests
 
 ```powershell
 $d = "data/events/facebook_outage_2021"
@@ -96,6 +146,9 @@ $env:MODELS_DIR = "$d/models"; $env:RUNS_DIR = "$d/runs"
 python -m src.pipeline --start "2021-10-04 12:30" --end "2021-10-04 17:30"
 python -m src.evaluation.outage_eval --event facebook_outage_2021
 ```
+
+The other events work the same way, as `rogers_outage_2022` and
+`optus_outage_2023`, with the ranges given above.
 
 Use a new terminal afterwards, so that later runs return to the normal folders.
 
@@ -303,12 +356,14 @@ flapping and outage events reached medium severity only with its contribution.
 
 # What to do next
 
-1. Test the new outage detector on other real outages, then test documented
-   hijacks and leaks.
+1. Test documented hijacks and leaks, such as Amazon 2018 and Google and MainOne
+   2018. All real events so far are outages.
 2. Reduce false alerts from the sub-prefix rule: treat networks of the same
    organisation as related (CAIDA publishes such a list), and load a full
    routing table at the start of a run so that quiet prefixes are not mistaken
    for new ones.
 3. Let machine learning support rule evidence instead of raising alerts alone.
-4. For any further change, use **new seeds** again. Round 2 events have now been
+4. Improve the detection of gradual outages and test it on an outage not used so
+   far.
+5. For any further change, use **new seeds** again. Round 2 events have now been
    seen and should not be used to claim an improvement.

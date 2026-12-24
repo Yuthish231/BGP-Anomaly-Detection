@@ -1,0 +1,7211 @@
+{
+ "event": "rogers_outage_2022",
+ "start": "2022-07-08 08:45:00+00:00",
+ "check_minutes": 30,
+ "down_share": 0.8,
+ "files": [
+  "updates.20220708.0600_clean.parquet",
+  "updates.20220708.0955_clean.parquet"
+ ],
+ "down_prefixes": 740,
+ "first_withdrawal": "2022-07-08 08:45:00+00:00",
+ "prefixes_alerted": 738,
+ "medium_or_higher": 736,
+ "high_or_higher": 735,
+ "first_alert": "2022-07-08 08:45:00+00:00",
+ "alert_types": {
+  "route_leak": 817,
+  "outage": 735,
+  "ml_anomaly": 190,
+  "bogon_path": 28,
+  "hijack": 6
+ },
+ "incidents_total": 6898,
+ "incidents_holding_alerts": [
+  {
+   "rank": 3,
+   "type": "bogon_path",
+   "severity": "critical",
+   "start": "2022-07-08 06:00:00+00:00",
+   "end": "2022-07-08 10:00:00+00:00",
+   "prefixes": 338,
+   "alerts_on_down_prefixes": 28,
+   "names_victim": true
+  },
+  {
+   "rank": 9,
+   "type": "outage",
+   "severity": "critical",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 09:09:00+00:00",
+   "prefixes": 744,
+   "alerts_on_down_prefixes": 735,
+   "names_victim": true
+  },
+  {
+   "rank": 30,
+   "type": "route_leak",
+   "severity": "high",
+   "start": "2022-07-08 08:16:00+00:00",
+   "end": "2022-07-08 09:54:00+00:00",
+   "prefixes": 899,
+   "alerts_on_down_prefixes": 2,
+   "names_victim": false
+  },
+  {
+   "rank": 64,
+   "type": "route_leak",
+   "severity": "high",
+   "start": "2022-07-08 09:09:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 216,
+   "alerts_on_down_prefixes": 172,
+   "names_victim": true
+  },
+  {
+   "rank": 71,
+   "type": "route_leak",
+   "severity": "high",
+   "start": "2022-07-08 08:52:00+00:00",
+   "end": "2022-07-08 08:53:00+00:00",
+   "prefixes": 111,
+   "alerts_on_down_prefixes": 91,
+   "names_victim": true
+  },
+  {
+   "rank": 120,
+   "type": "route_leak",
+   "severity": "high",
+   "start": "2022-07-08 08:35:00+00:00",
+   "end": "2022-07-08 09:01:00+00:00",
+   "prefixes": 726,
+   "alerts_on_down_prefixes": 353,
+   "names_victim": true
+  },
+  {
+   "rank": 135,
+   "type": "route_leak",
+   "severity": "medium",
+   "start": "2022-07-08 08:47:00+00:00",
+   "end": "2022-07-08 08:53:00+00:00",
+   "prefixes": 133,
+   "alerts_on_down_prefixes": 95,
+   "names_victim": true
+  },
+  {
+   "rank": 141,
+   "type": "route_leak",
+   "severity": "medium",
+   "start": "2022-07-08 08:51:00+00:00",
+   "end": "2022-07-08 09:08:00+00:00",
+   "prefixes": 190,
+   "alerts_on_down_prefixes": 28,
+   "names_victim": true
+  },
+  {
+   "rank": 162,
+   "type": "route_leak",
+   "severity": "medium",
+   "start": "2022-07-08 09:13:00+00:00",
+   "end": "2022-07-08 09:14:00+00:00",
+   "prefixes": 74,
+   "alerts_on_down_prefixes": 58,
+   "names_victim": true
+  },
+  {
+   "rank": 259,
+   "type": "route_leak",
+   "severity": "medium",
+   "start": "2022-07-08 09:09:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 20,
+   "alerts_on_down_prefixes": 18,
+   "names_victim": true
+  },
+  {
+   "rank": 293,
+   "type": "hijack",
+   "severity": "medium",
+   "start": "2022-07-08 08:47:00+00:00",
+   "end": "2022-07-08 08:56:00+00:00",
+   "prefixes": 12,
+   "alerts_on_down_prefixes": 6,
+   "names_victim": true
+  },
+  {
+   "rank": 966,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 1535,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:07:00+00:00",
+   "end": "2022-07-08 09:08:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 1555,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:11:00+00:00",
+   "end": "2022-07-08 09:12:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 1670,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:07:00+00:00",
+   "end": "2022-07-08 09:08:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 1671,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:08:00+00:00",
+   "end": "2022-07-08 09:09:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 1709,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:11:00+00:00",
+   "end": "2022-07-08 09:12:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 1710,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:11:00+00:00",
+   "end": "2022-07-08 09:12:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 1758,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 1856,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 1857,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 1900,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 1921,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:09:00+00:00",
+   "end": "2022-07-08 09:10:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 2008,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:11:00+00:00",
+   "end": "2022-07-08 09:12:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 2930,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:07:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 2,
+   "names_victim": false
+  },
+  {
+   "rank": 2955,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:45:00+00:00",
+   "end": "2022-07-08 08:46:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 2981,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:07:00+00:00",
+   "end": "2022-07-08 09:08:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3090,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:45:00+00:00",
+   "end": "2022-07-08 08:46:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3194,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3222,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:45:00+00:00",
+   "end": "2022-07-08 08:46:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3320,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3321,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3335,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3534,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3536,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:11:00+00:00",
+   "end": "2022-07-08 09:12:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3544,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3545,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3565,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3567,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:01:00+00:00",
+   "end": "2022-07-08 09:02:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3568,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3569,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3584,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3585,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3586,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3599,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3671,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3716,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3717,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3718,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3719,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3720,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3733,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3766,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3767,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3837,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3838,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3867,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3868,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3869,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3894,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3905,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:09:00+00:00",
+   "end": "2022-07-08 09:10:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3919,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3948,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3960,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3963,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3987,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 3988,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 4029,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 4032,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 4093,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 4170,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:11:00+00:00",
+   "end": "2022-07-08 09:12:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 4180,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 4210,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 4249,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 4258,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 4274,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 4275,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 4276,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 4285,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5326,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5327,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5328,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5331,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5350,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5351,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5352,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5353,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5354,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5355,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5383,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5384,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5385,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5394,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5395,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5396,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5397,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5398,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5399,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5400,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5418,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5476,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:59:00+00:00",
+   "end": "2022-07-08 09:00:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5485,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:45:00+00:00",
+   "end": "2022-07-08 08:46:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5491,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5492,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5493,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5495,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5540,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:01:00+00:00",
+   "end": "2022-07-08 09:02:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5552,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5553,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5554,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5596,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5597,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5599,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5600,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5601,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5602,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5603,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5604,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5626,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5627,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5628,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5638,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5670,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5671,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5672,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5673,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5674,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5700,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:01:00+00:00",
+   "end": "2022-07-08 09:02:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5751,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5753,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5754,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5755,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5756,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5819,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5871,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5872,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5873,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5874,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5875,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5876,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5884,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5904,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:01:00+00:00",
+   "end": "2022-07-08 09:02:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5974,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5975,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:02:00+00:00",
+   "end": "2022-07-08 09:03:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5977,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 5978,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6001,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:45:00+00:00",
+   "end": "2022-07-08 08:46:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6043,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:01:00+00:00",
+   "end": "2022-07-08 09:02:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6093,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:13:00+00:00",
+   "end": "2022-07-08 09:14:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6102,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6115,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6129,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6160,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6161,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6162,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6163,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6164,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6165,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6166,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:13:00+00:00",
+   "end": "2022-07-08 09:14:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6167,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:13:00+00:00",
+   "end": "2022-07-08 09:14:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6183,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6192,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6193,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6194,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6195,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6196,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6197,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6198,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6227,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6228,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6229,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6230,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6231,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:49:00+00:00",
+   "end": "2022-07-08 08:50:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6232,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:01:00+00:00",
+   "end": "2022-07-08 09:02:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6252,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6265,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:59:00+00:00",
+   "end": "2022-07-08 09:00:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6269,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6276,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:54:00+00:00",
+   "end": "2022-07-08 08:55:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6291,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6308,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6346,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6347,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:13:00+00:00",
+   "end": "2022-07-08 09:14:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6348,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:13:00+00:00",
+   "end": "2022-07-08 09:14:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6358,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:47:00+00:00",
+   "end": "2022-07-08 08:48:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6365,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6374,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:45:00+00:00",
+   "end": "2022-07-08 08:46:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6376,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:58:00+00:00",
+   "end": "2022-07-08 08:59:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6415,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:13:00+00:00",
+   "end": "2022-07-08 09:14:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6416,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:13:00+00:00",
+   "end": "2022-07-08 09:14:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6438,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:58:00+00:00",
+   "end": "2022-07-08 08:59:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6463,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:46:00+00:00",
+   "end": "2022-07-08 08:47:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6501,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:13:00+00:00",
+   "end": "2022-07-08 09:14:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6520,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6521,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:12:00+00:00",
+   "end": "2022-07-08 09:13:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6545,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:45:00+00:00",
+   "end": "2022-07-08 08:46:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6546,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:45:00+00:00",
+   "end": "2022-07-08 08:46:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6562,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 08:45:00+00:00",
+   "end": "2022-07-08 08:46:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6570,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:13:00+00:00",
+   "end": "2022-07-08 09:14:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6571,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:13:00+00:00",
+   "end": "2022-07-08 09:14:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  },
+  {
+   "rank": 6593,
+   "type": "ml_anomaly",
+   "severity": "low",
+   "start": "2022-07-08 09:10:00+00:00",
+   "end": "2022-07-08 09:11:00+00:00",
+   "prefixes": 1,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  }
+ ],
+ "collector_windows_flagged": [
+  "2022-07-08 08:52:00+00:00"
+ ],
+ "prefixes": [
+  {
+   "prefix": "159.33.160.0/19",
+   "peers": "53",
+   "peers_down": "53",
+   "first_withdrawal": "2022-07-08 08:49:54+00:00",
+   "median_withdrawal": "2022-07-08 08:51:21.000+00:00"
+  },
+  {
+   "prefix": "192.206.28.0/24",
+   "peers": "53",
+   "peers_down": "53",
+   "first_withdrawal": "2022-07-08 08:54:43+00:00",
+   "median_withdrawal": "2022-07-08 08:55:28.000+00:00"
+  },
+  {
+   "prefix": "192.237.25.0/24",
+   "peers": "53",
+   "peers_down": "53",
+   "first_withdrawal": "2022-07-08 08:54:19+00:00",
+   "median_withdrawal": "2022-07-08 08:55:22.000+00:00"
+  },
+  {
+   "prefix": "192.251.28.0/24",
+   "peers": "53",
+   "peers_down": "53",
+   "first_withdrawal": "2022-07-08 08:54:43+00:00",
+   "median_withdrawal": "2022-07-08 08:55:28.000+00:00"
+  },
+  {
+   "prefix": "198.96.212.0/23",
+   "peers": "53",
+   "peers_down": "53",
+   "first_withdrawal": "2022-07-08 08:56:34+00:00",
+   "median_withdrawal": "2022-07-08 08:57:27.000+00:00"
+  },
+  {
+   "prefix": "199.166.219.0/24",
+   "peers": "53",
+   "peers_down": "53",
+   "first_withdrawal": "2022-07-08 08:56:34+00:00",
+   "median_withdrawal": "2022-07-08 08:57:42.000+00:00"
+  },
+  {
+   "prefix": "209.104.188.0/24",
+   "peers": "53",
+   "peers_down": "53",
+   "first_withdrawal": "2022-07-08 08:59:25+00:00",
+   "median_withdrawal": "2022-07-08 09:00:39.000+00:00"
+  },
+  {
+   "prefix": "209.183.12.0/24",
+   "peers": "53",
+   "peers_down": "53",
+   "first_withdrawal": "2022-07-08 08:59:54+00:00",
+   "median_withdrawal": "2022-07-08 09:00:38.000+00:00"
+  },
+  {
+   "prefix": "209.183.20.0/24",
+   "peers": "53",
+   "peers_down": "53",
+   "first_withdrawal": "2022-07-08 08:59:54+00:00",
+   "median_withdrawal": "2022-07-08 09:00:35.000+00:00"
+  },
+  {
+   "prefix": "99.226.64.0/18",
+   "peers": "53",
+   "peers_down": "53",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:22.000+00:00"
+  },
+  {
+   "prefix": "99.249.128.0/17",
+   "peers": "53",
+   "peers_down": "53",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "99.249.64.0/18",
+   "peers": "53",
+   "peers_down": "53",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "99.253.224.0/19",
+   "peers": "53",
+   "peers_down": "53",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:21.000+00:00"
+  },
+  {
+   "prefix": "99.254.128.0/18",
+   "peers": "53",
+   "peers_down": "53",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:21.000+00:00"
+  },
+  {
+   "prefix": "155.194.200.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:49:54+00:00",
+   "median_withdrawal": "2022-07-08 08:50:23.000+00:00"
+  },
+  {
+   "prefix": "173.35.102.0/23",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.168.0/23",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.206.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "192.197.61.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:54:43+00:00",
+   "median_withdrawal": "2022-07-08 08:55:40.000+00:00"
+  },
+  {
+   "prefix": "192.197.88.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:54:43+00:00",
+   "median_withdrawal": "2022-07-08 08:55:28.000+00:00"
+  },
+  {
+   "prefix": "192.237.24.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:54:19+00:00",
+   "median_withdrawal": "2022-07-08 08:55:22.000+00:00"
+  },
+  {
+   "prefix": "198.161.182.0/23",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:56:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:29.000+00:00"
+  },
+  {
+   "prefix": "198.163.180.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:56:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:31.000+00:00"
+  },
+  {
+   "prefix": "198.235.63.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:56:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:28.000+00:00"
+  },
+  {
+   "prefix": "198.34.246.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:56:34+00:00",
+   "median_withdrawal": "2022-07-08 08:57:31.000+00:00"
+  },
+  {
+   "prefix": "199.71.189.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:56:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:33.000+00:00"
+  },
+  {
+   "prefix": "204.138.84.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:58:36+00:00",
+   "median_withdrawal": "2022-07-08 08:59:22.000+00:00"
+  },
+  {
+   "prefix": "204.225.32.0/23",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 09:00:19.000+00:00"
+  },
+  {
+   "prefix": "204.225.34.0/23",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 09:00:19.000+00:00"
+  },
+  {
+   "prefix": "205.189.158.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:58:54+00:00",
+   "median_withdrawal": "2022-07-08 08:59:27.000+00:00"
+  },
+  {
+   "prefix": "205.189.88.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:58:54+00:00",
+   "median_withdrawal": "2022-07-08 08:59:22.000+00:00"
+  },
+  {
+   "prefix": "205.207.98.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:58:54+00:00",
+   "median_withdrawal": "2022-07-08 08:59:25.000+00:00"
+  },
+  {
+   "prefix": "205.210.143.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 08:59:29.000+00:00"
+  },
+  {
+   "prefix": "205.210.90.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 08:59:42.000+00:00"
+  },
+  {
+   "prefix": "205.211.115.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 09:00:19.000+00:00"
+  },
+  {
+   "prefix": "207.107.7.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:58:46+00:00",
+   "median_withdrawal": "2022-07-08 09:00:05.000+00:00"
+  },
+  {
+   "prefix": "216.254.159.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 09:00:48+00:00",
+   "median_withdrawal": "2022-07-08 09:02:58.000+00:00"
+  },
+  {
+   "prefix": "216.254.223.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 09:00:48+00:00",
+   "median_withdrawal": "2022-07-08 09:02:58.000+00:00"
+  },
+  {
+   "prefix": "66.252.144.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:01+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.500+00:00"
+  },
+  {
+   "prefix": "72.139.194.0/23",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:56.000+00:00"
+  },
+  {
+   "prefix": "72.139.200.0/23",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:56.000+00:00"
+  },
+  {
+   "prefix": "72.139.202.0/23",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:56.000+00:00"
+  },
+  {
+   "prefix": "72.139.204.0/23",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:56.000+00:00"
+  },
+  {
+   "prefix": "72.139.206.0/23",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:56.000+00:00"
+  },
+  {
+   "prefix": "72.139.224.0/22",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:56.000+00:00"
+  },
+  {
+   "prefix": "72.139.228.0/22",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "72.139.238.0/23",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:56.000+00:00"
+  },
+  {
+   "prefix": "72.139.240.0/22",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:56.000+00:00"
+  },
+  {
+   "prefix": "72.139.244.0/22",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:56.000+00:00"
+  },
+  {
+   "prefix": "72.139.248.0/22",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:56.000+00:00"
+  },
+  {
+   "prefix": "72.139.252.0/22",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:46:07.000+00:00"
+  },
+  {
+   "prefix": "74.198.11.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.50.0/24",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "99.210.112.0/20",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "99.212.128.0/21",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "99.212.136.0/21",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.212.144.0/21",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.212.16.0/20",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:34+00:00",
+   "median_withdrawal": "2022-07-08 08:47:14.000+00:00"
+  },
+  {
+   "prefix": "99.215.128.0/19",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:34+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "99.215.160.0/19",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:34+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "99.231.96.0/19",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "99.232.0.0/17",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:15.000+00:00"
+  },
+  {
+   "prefix": "99.232.128.0/19",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:15.000+00:00"
+  },
+  {
+   "prefix": "99.236.128.0/18",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "99.236.192.0/18",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "99.237.0.0/16",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:34+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.247.128.0/17",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.247.64.0/18",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.249.0.0/18",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "99.253.128.0/18",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.253.192.0/19",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.253.64.0/18",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.254.0.0/17",
+   "peers": "53",
+   "peers_down": "52",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:21.000+00:00"
+  },
+  {
+   "prefix": "104.171.204.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:47:23+00:00",
+   "median_withdrawal": "2022-07-08 08:48:19.000+00:00"
+  },
+  {
+   "prefix": "104.171.206.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:47:23+00:00",
+   "median_withdrawal": "2022-07-08 08:48:19.000+00:00"
+  },
+  {
+   "prefix": "104.71.244.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:47:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:47.000+00:00"
+  },
+  {
+   "prefix": "142.202.198.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:49:23+00:00",
+   "median_withdrawal": "2022-07-08 08:49:54.000+00:00"
+  },
+  {
+   "prefix": "142.222.0.0/16",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:49:23+00:00",
+   "median_withdrawal": "2022-07-08 08:49:54.000+00:00"
+  },
+  {
+   "prefix": "159.6.88.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:49:32+00:00",
+   "median_withdrawal": "2022-07-08 08:50:25.000+00:00"
+  },
+  {
+   "prefix": "173.33.149.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.33.153.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.33.154.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.33.156.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.33.157.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.110.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.112.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.116.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.120.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.132.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.138.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.142.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.152.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.156.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.160.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.170.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.180.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.186.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.188.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.192.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.195.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.209.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.96.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "192.139.152.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:54:06+00:00",
+   "median_withdrawal": "2022-07-08 08:55:22.000+00:00"
+  },
+  {
+   "prefix": "192.152.79.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:54:24+00:00",
+   "median_withdrawal": "2022-07-08 08:55:22.000+00:00"
+  },
+  {
+   "prefix": "192.234.223.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:54:43+00:00",
+   "median_withdrawal": "2022-07-08 08:55:28.000+00:00"
+  },
+  {
+   "prefix": "192.237.29.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:54:35+00:00",
+   "median_withdrawal": "2022-07-08 08:55:24.000+00:00"
+  },
+  {
+   "prefix": "192.251.26.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:54:43+00:00",
+   "median_withdrawal": "2022-07-08 08:55:28.000+00:00"
+  },
+  {
+   "prefix": "192.251.27.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:54:43+00:00",
+   "median_withdrawal": "2022-07-08 08:55:28.000+00:00"
+  },
+  {
+   "prefix": "192.75.203.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:54:17+00:00",
+   "median_withdrawal": "2022-07-08 08:54:58.000+00:00"
+  },
+  {
+   "prefix": "192.75.238.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:54:17+00:00",
+   "median_withdrawal": "2022-07-08 08:55:20.000+00:00"
+  },
+  {
+   "prefix": "198.33.246.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:56:34+00:00",
+   "median_withdrawal": "2022-07-08 08:57:38.000+00:00"
+  },
+  {
+   "prefix": "199.212.138.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:56:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:49.000+00:00"
+  },
+  {
+   "prefix": "199.212.51.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:56:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:49.000+00:00"
+  },
+  {
+   "prefix": "199.212.80.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:56:54+00:00",
+   "median_withdrawal": "2022-07-08 08:57:19.000+00:00"
+  },
+  {
+   "prefix": "199.246.72.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:56:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:37.000+00:00"
+  },
+  {
+   "prefix": "199.246.74.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:56:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:37.000+00:00"
+  },
+  {
+   "prefix": "204.13.48.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:07+00:00",
+   "median_withdrawal": "2022-07-08 08:59:00.000+00:00"
+  },
+  {
+   "prefix": "204.13.49.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:07+00:00",
+   "median_withdrawal": "2022-07-08 08:59:00.000+00:00"
+  },
+  {
+   "prefix": "204.13.50.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:07+00:00",
+   "median_withdrawal": "2022-07-08 08:59:00.000+00:00"
+  },
+  {
+   "prefix": "204.138.111.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:36+00:00",
+   "median_withdrawal": "2022-07-08 08:59:20.000+00:00"
+  },
+  {
+   "prefix": "204.187.34.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:14.000+00:00"
+  },
+  {
+   "prefix": "204.187.36.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:14.000+00:00"
+  },
+  {
+   "prefix": "204.187.38.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 09:00:19.000+00:00"
+  },
+  {
+   "prefix": "204.187.39.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:38+00:00",
+   "median_withdrawal": "2022-07-08 08:59:14.000+00:00"
+  },
+  {
+   "prefix": "204.225.1.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:14.000+00:00"
+  },
+  {
+   "prefix": "204.225.2.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:14.000+00:00"
+  },
+  {
+   "prefix": "204.225.4.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:14.000+00:00"
+  },
+  {
+   "prefix": "204.50.143.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:38+00:00",
+   "median_withdrawal": "2022-07-08 08:59:50.000+00:00"
+  },
+  {
+   "prefix": "204.50.184.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:36+00:00",
+   "median_withdrawal": "2022-07-08 08:59:29.000+00:00"
+  },
+  {
+   "prefix": "204.50.192.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:36+00:00",
+   "median_withdrawal": "2022-07-08 08:59:27.000+00:00"
+  },
+  {
+   "prefix": "205.189.47.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:33+00:00",
+   "median_withdrawal": "2022-07-08 08:59:30.000+00:00"
+  },
+  {
+   "prefix": "205.207.180.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:33+00:00",
+   "median_withdrawal": "2022-07-08 08:59:30.000+00:00"
+  },
+  {
+   "prefix": "205.210.89.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 08:59:42.000+00:00"
+  },
+  {
+   "prefix": "205.210.92.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 08:59:42.000+00:00"
+  },
+  {
+   "prefix": "205.211.11.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 08:59:29.000+00:00"
+  },
+  {
+   "prefix": "205.211.114.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 08:59:29.000+00:00"
+  },
+  {
+   "prefix": "205.236.14.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 08:59:35.000+00:00"
+  },
+  {
+   "prefix": "216.129.195.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.129.212.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:05.000+00:00"
+  },
+  {
+   "prefix": "216.138.213.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.138.218.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.138.225.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.138.226.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:05.000+00:00"
+  },
+  {
+   "prefix": "216.138.228.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.138.234.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.138.236.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:05.000+00:00"
+  },
+  {
+   "prefix": "216.176.216.0/21",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 09:00:48+00:00",
+   "median_withdrawal": "2022-07-08 09:02:58.000+00:00"
+  },
+  {
+   "prefix": "216.254.209.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 09:00:48+00:00",
+   "median_withdrawal": "2022-07-08 09:02:58.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:ae00::/48",
+   "peers": "52",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:49:16+00:00",
+   "median_withdrawal": "2022-07-08 08:54:01.000+00:00"
+  },
+  {
+   "prefix": "2607:f798:2500::/40",
+   "peers": "52",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:41+00:00",
+   "median_withdrawal": "2022-07-08 08:51:06.000+00:00"
+  },
+  {
+   "prefix": "45.43.87.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:00+00:00",
+   "median_withdrawal": "2022-07-08 08:45:37.000+00:00"
+  },
+  {
+   "prefix": "69.63.240.0/20",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "69.88.49.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:47.000+00:00"
+  },
+  {
+   "prefix": "72.136.100.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.102.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.104.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.106.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.128.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.132.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.136.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.140.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.144.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.148.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.156.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.176.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.177.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.178.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.179.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.180.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.181.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "72.136.182.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.96.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.98.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.142.122.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:18+00:00",
+   "median_withdrawal": "2022-07-08 08:46:08.000+00:00"
+  },
+  {
+   "prefix": "74.198.10.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:53.000+00:00"
+  },
+  {
+   "prefix": "74.198.112.0/21",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.180.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:50.000+00:00"
+  },
+  {
+   "prefix": "74.198.184.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:50.000+00:00"
+  },
+  {
+   "prefix": "74.198.185.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.186.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:48.000+00:00"
+  },
+  {
+   "prefix": "74.198.244.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.248.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.28.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:53.000+00:00"
+  },
+  {
+   "prefix": "74.198.29.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.32.0/21",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.40.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.44.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.49.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.76.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.8.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:53.000+00:00"
+  },
+  {
+   "prefix": "74.198.80.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.84.0/23",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.92.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "97.109.184.0/21",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "97.109.8.0/24",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "97.111.128.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:47:02+00:00",
+   "median_withdrawal": "2022-07-08 08:47:49.000+00:00"
+  },
+  {
+   "prefix": "97.111.136.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:47:02+00:00",
+   "median_withdrawal": "2022-07-08 08:47:49.000+00:00"
+  },
+  {
+   "prefix": "97.111.140.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:47:02+00:00",
+   "median_withdrawal": "2022-07-08 08:47:49.000+00:00"
+  },
+  {
+   "prefix": "97.111.192.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:47:02+00:00",
+   "median_withdrawal": "2022-07-08 08:47:48.000+00:00"
+  },
+  {
+   "prefix": "97.111.196.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:47:02+00:00",
+   "median_withdrawal": "2022-07-08 08:47:49.000+00:00"
+  },
+  {
+   "prefix": "97.111.200.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:47:02+00:00",
+   "median_withdrawal": "2022-07-08 08:47:49.000+00:00"
+  },
+  {
+   "prefix": "97.111.204.0/22",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:47:02+00:00",
+   "median_withdrawal": "2022-07-08 08:47:49.000+00:00"
+  },
+  {
+   "prefix": "97.111.224.0/20",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:47:02+00:00",
+   "median_withdrawal": "2022-07-08 08:47:49.000+00:00"
+  },
+  {
+   "prefix": "99.210.128.0/20",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:34+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.210.16.0/20",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:34+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.210.176.0/21",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:34+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.210.32.0/20",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:34+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.212.152.0/21",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.215.192.0/19",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:34+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.215.224.0/19",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:34+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "99.224.0.0/16",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:11.000+00:00"
+  },
+  {
+   "prefix": "99.225.0.0/17",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:11.000+00:00"
+  },
+  {
+   "prefix": "99.225.128.0/19",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.226.128.0/18",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "99.226.192.0/18",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.227.0.0/16",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.231.128.0/17",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:15.000+00:00"
+  },
+  {
+   "prefix": "99.232.160.0/19",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:14.000+00:00"
+  },
+  {
+   "prefix": "99.232.192.0/19",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:14.000+00:00"
+  },
+  {
+   "prefix": "99.232.224.0/19",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:15.000+00:00"
+  },
+  {
+   "prefix": "99.233.0.0/19",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:15.000+00:00"
+  },
+  {
+   "prefix": "99.233.128.0/18",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "99.233.192.0/19",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "99.238.128.0/17",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.239.0.0/17",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.239.128.0/18",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.239.192.0/19",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.239.224.0/20",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.240.128.0/17",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:34+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.240.32.0/19",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "99.240.64.0/18",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:34+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.242.0.0/16",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.243.0.0/16",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.244.0.0/19",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.244.128.0/17",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "99.244.32.0/19",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "99.244.64.0/18",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "99.248.0.0/16",
+   "peers": "53",
+   "peers_down": "51",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "104.171.205.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:47:23+00:00",
+   "median_withdrawal": "2022-07-08 08:48:14.000+00:00"
+  },
+  {
+   "prefix": "159.18.69.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:49:49+00:00",
+   "median_withdrawal": "2022-07-08 08:50:16.000+00:00"
+  },
+  {
+   "prefix": "173.32.198.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.226.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.37.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.33.144.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.114.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.178.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "192.102.11.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:54:05+00:00",
+   "median_withdrawal": "2022-07-08 08:54:52.000+00:00"
+  },
+  {
+   "prefix": "199.202.146.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:56:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:44.000+00:00"
+  },
+  {
+   "prefix": "199.202.200.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:56:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:44.000+00:00"
+  },
+  {
+   "prefix": "199.204.208.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:56:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:44.000+00:00"
+  },
+  {
+   "prefix": "199.204.213.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:56:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:44.000+00:00"
+  },
+  {
+   "prefix": "199.204.214.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:56:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:44.000+00:00"
+  },
+  {
+   "prefix": "199.212.48.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:57:01+00:00",
+   "median_withdrawal": "2022-07-08 08:58:57.000+00:00"
+  },
+  {
+   "prefix": "199.43.119.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:56:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:28.000+00:00"
+  },
+  {
+   "prefix": "199.85.192.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:56:34+00:00",
+   "median_withdrawal": "2022-07-08 08:57:19.000+00:00"
+  },
+  {
+   "prefix": "204.138.85.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:36+00:00",
+   "median_withdrawal": "2022-07-08 08:59:22.000+00:00"
+  },
+  {
+   "prefix": "204.138.86.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:14.000+00:00"
+  },
+  {
+   "prefix": "204.187.66.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 08:59:38.000+00:00"
+  },
+  {
+   "prefix": "204.187.78.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 08:59:38.000+00:00"
+  },
+  {
+   "prefix": "204.225.103.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 08:59:38.000+00:00"
+  },
+  {
+   "prefix": "204.50.67.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:38+00:00",
+   "median_withdrawal": "2022-07-08 08:59:38.000+00:00"
+  },
+  {
+   "prefix": "205.210.85.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:16.000+00:00"
+  },
+  {
+   "prefix": "205.210.87.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:16.000+00:00"
+  },
+  {
+   "prefix": "205.210.88.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:16.000+00:00"
+  },
+  {
+   "prefix": "205.210.91.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:16.000+00:00"
+  },
+  {
+   "prefix": "205.210.94.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:16.000+00:00"
+  },
+  {
+   "prefix": "205.210.95.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:16.000+00:00"
+  },
+  {
+   "prefix": "205.211.26.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "205.211.28.0/22",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "205.211.48.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "205.211.50.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "205.211.52.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "205.211.54.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "205.211.56.0/21",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "205.211.64.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "205.211.66.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "205.211.68.0/22",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "205.211.72.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "205.211.74.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "205.211.76.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "205.211.77.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "206.123.18.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:38.000+00:00"
+  },
+  {
+   "prefix": "206.130.174.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:34.000+00:00"
+  },
+  {
+   "prefix": "206.130.9.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:38.000+00:00"
+  },
+  {
+   "prefix": "206.51.9.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:38.000+00:00"
+  },
+  {
+   "prefix": "209.5.228.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:59:38+00:00",
+   "median_withdrawal": "2022-07-08 09:00:27.000+00:00"
+  },
+  {
+   "prefix": "216.129.200.0/21",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.129.216.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.129.222.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.138.200.0/22",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.138.214.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.138.222.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.138.246.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "24.114.104.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:09+00:00",
+   "median_withdrawal": "2022-07-08 08:45:37.000+00:00"
+  },
+  {
+   "prefix": "24.114.106.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:09+00:00",
+   "median_withdrawal": "2022-07-08 08:45:37.000+00:00"
+  },
+  {
+   "prefix": "24.114.50.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.62.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "24.114.72.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "24.114.78.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "24.114.94.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:37.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:7603::/48",
+   "peers": "52",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:07+00:00",
+   "median_withdrawal": "2022-07-08 08:54:02.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:7607::/48",
+   "peers": "52",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:21+00:00",
+   "median_withdrawal": "2022-07-08 08:54:02.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:9b00::/48",
+   "peers": "52",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:47:43+00:00",
+   "median_withdrawal": "2022-07-08 08:57:03.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:9e00::/48",
+   "peers": "52",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:51+00:00",
+   "median_withdrawal": "2022-07-08 08:54:01.500+00:00"
+  },
+  {
+   "prefix": "65.111.152.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:00+00:00",
+   "median_withdrawal": "2022-07-08 08:45:23.500+00:00"
+  },
+  {
+   "prefix": "72.1.221.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "72.136.108.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:47.000+00:00"
+  },
+  {
+   "prefix": "72.136.110.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:47.000+00:00"
+  },
+  {
+   "prefix": "72.136.112.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:47.000+00:00"
+  },
+  {
+   "prefix": "72.136.114.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:47.000+00:00"
+  },
+  {
+   "prefix": "72.136.116.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.118.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.120.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.122.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.183.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.197.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 09:09:12+00:00",
+   "median_withdrawal": "2022-07-08 09:10:02.000+00:00"
+  },
+  {
+   "prefix": "72.139.192.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:46:09.000+00:00"
+  },
+  {
+   "prefix": "72.139.196.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:46:09.000+00:00"
+  },
+  {
+   "prefix": "72.139.198.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:46:09.000+00:00"
+  },
+  {
+   "prefix": "72.139.216.0/22",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:51+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "72.140.224.0/22",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:51+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "72.143.192.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:22+00:00",
+   "median_withdrawal": "2022-07-08 08:46:09.000+00:00"
+  },
+  {
+   "prefix": "72.143.194.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:22+00:00",
+   "median_withdrawal": "2022-07-08 08:46:09.000+00:00"
+  },
+  {
+   "prefix": "72.143.196.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:22+00:00",
+   "median_withdrawal": "2022-07-08 08:46:09.000+00:00"
+  },
+  {
+   "prefix": "72.143.198.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:22+00:00",
+   "median_withdrawal": "2022-07-08 08:46:10.000+00:00"
+  },
+  {
+   "prefix": "72.143.200.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:22+00:00",
+   "median_withdrawal": "2022-07-08 08:46:10.000+00:00"
+  },
+  {
+   "prefix": "72.143.202.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:22+00:00",
+   "median_withdrawal": "2022-07-08 08:46:10.000+00:00"
+  },
+  {
+   "prefix": "72.143.204.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:22+00:00",
+   "median_withdrawal": "2022-07-08 08:46:10.000+00:00"
+  },
+  {
+   "prefix": "72.143.206.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:22+00:00",
+   "median_withdrawal": "2022-07-08 08:46:10.000+00:00"
+  },
+  {
+   "prefix": "72.143.64.0/18",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:20+00:00",
+   "median_withdrawal": "2022-07-08 08:46:08.000+00:00"
+  },
+  {
+   "prefix": "74.198.0.0/21",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.12.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:53.000+00:00"
+  },
+  {
+   "prefix": "74.198.120.0/21",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:50.000+00:00"
+  },
+  {
+   "prefix": "74.198.130.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.14.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.156.0/22",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:50.000+00:00"
+  },
+  {
+   "prefix": "74.198.16.0/21",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.160.0/22",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:50.000+00:00"
+  },
+  {
+   "prefix": "74.198.188.0/22",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:48.000+00:00"
+  },
+  {
+   "prefix": "74.198.192.0/21",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:48.000+00:00"
+  },
+  {
+   "prefix": "74.198.202.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.204.0/22",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:48.000+00:00"
+  },
+  {
+   "prefix": "74.198.246.0/23",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.64.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:53.000+00:00"
+  },
+  {
+   "prefix": "74.198.90.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "97.109.0.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "97.109.1.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "97.109.10.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:11.000+00:00"
+  },
+  {
+   "prefix": "97.109.100.0/22",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "97.109.104.0/22",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "97.109.108.0/22",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:11.000+00:00"
+  },
+  {
+   "prefix": "97.109.11.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:11.000+00:00"
+  },
+  {
+   "prefix": "97.109.16.0/20",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:11.000+00:00"
+  },
+  {
+   "prefix": "97.109.160.0/21",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:11.000+00:00"
+  },
+  {
+   "prefix": "97.109.168.0/21",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:11.000+00:00"
+  },
+  {
+   "prefix": "97.109.176.0/21",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "97.109.2.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "97.109.224.0/20",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:47:02+00:00",
+   "median_withdrawal": "2022-07-08 08:47:49.000+00:00"
+  },
+  {
+   "prefix": "97.109.3.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "97.109.32.0/20",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:11.000+00:00"
+  },
+  {
+   "prefix": "97.109.9.0/24",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "97.109.96.0/22",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:47:11.000+00:00"
+  },
+  {
+   "prefix": "97.111.132.0/22",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:47:02+00:00",
+   "median_withdrawal": "2022-07-08 08:47:49.000+00:00"
+  },
+  {
+   "prefix": "97.111.160.0/20",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:47:02+00:00",
+   "median_withdrawal": "2022-07-08 08:47:49.000+00:00"
+  },
+  {
+   "prefix": "97.111.176.0/20",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:47:02+00:00",
+   "median_withdrawal": "2022-07-08 08:47:48.000+00:00"
+  },
+  {
+   "prefix": "97.111.240.0/20",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:47:02+00:00",
+   "median_withdrawal": "2022-07-08 08:47:49.000+00:00"
+  },
+  {
+   "prefix": "99.225.160.0/19",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:15.000+00:00"
+  },
+  {
+   "prefix": "99.225.192.0/18",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:15.000+00:00"
+  },
+  {
+   "prefix": "99.226.0.0/18",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.233.224.0/19",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.233.32.0/19",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "99.233.64.0/18",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:12+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "99.234.0.0/16",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.235.0.0/17",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.235.128.0/18",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.235.192.0/19",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.236.0.0/17",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.238.0.0/17",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:34+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "99.240.0.0/19",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.241.0.0/16",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:34+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.245.0.0/16",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.246.0.0/16",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.247.0.0/18",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.250.0.0/16",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "99.251.0.0/17",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "99.251.128.0/18",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "99.252.0.0/16",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.254.192.0/18",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.255.0.0/18",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:19.000+00:00"
+  },
+  {
+   "prefix": "99.255.64.0/18",
+   "peers": "53",
+   "peers_down": "50",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:14.000+00:00"
+  },
+  {
+   "prefix": "140.165.53.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:48:40+00:00",
+   "median_withdrawal": "2022-07-08 08:49:49.000+00:00"
+  },
+  {
+   "prefix": "140.165.54.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:48:40+00:00",
+   "median_withdrawal": "2022-07-08 08:49:45.000+00:00"
+  },
+  {
+   "prefix": "140.165.55.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:48:40+00:00",
+   "median_withdrawal": "2022-07-08 08:49:45.000+00:00"
+  },
+  {
+   "prefix": "140.165.56.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:48:40+00:00",
+   "median_withdrawal": "2022-07-08 08:49:45.000+00:00"
+  },
+  {
+   "prefix": "173.32.202.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.228.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.34.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.41.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.42.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.44.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.33.128.0/20",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.201.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.207.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.215.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.114.0.0/16",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.115.0.0/17",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "199.246.24.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:57:01+00:00",
+   "median_withdrawal": "2022-07-08 08:58:56.000+00:00"
+  },
+  {
+   "prefix": "204.138.87.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:14.000+00:00"
+  },
+  {
+   "prefix": "204.225.67.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 08:59:38.000+00:00"
+  },
+  {
+   "prefix": "204.225.68.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 08:59:38.000+00:00"
+  },
+  {
+   "prefix": "204.225.88.0/21",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 08:59:38.000+00:00"
+  },
+  {
+   "prefix": "216.129.192.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.129.196.0/22",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.129.208.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:05.000+00:00"
+  },
+  {
+   "prefix": "216.129.220.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "216.138.196.0/22",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:05.000+00:00"
+  },
+  {
+   "prefix": "216.138.208.0/22",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "23.76.196.0/22",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:06+00:00",
+   "median_withdrawal": "2022-07-08 08:46:32.000+00:00"
+  },
+  {
+   "prefix": "24.114.100.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:37.000+00:00"
+  },
+  {
+   "prefix": "24.114.108.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:37.000+00:00"
+  },
+  {
+   "prefix": "24.114.110.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:37.000+00:00"
+  },
+  {
+   "prefix": "24.114.48.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.52.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "24.114.54.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.56.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "24.114.58.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.64.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.66.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "24.114.70.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.74.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.76.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.80.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.82.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.84.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.92.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:37.000+00:00"
+  },
+  {
+   "prefix": "24.114.96.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "2606:240:2::/48",
+   "peers": "52",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:39+00:00",
+   "median_withdrawal": "2022-07-08 08:50:13.500+00:00"
+  },
+  {
+   "prefix": "2606:f900:4404::/48",
+   "peers": "52",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:41+00:00",
+   "median_withdrawal": "2022-07-08 08:50:14.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:4405::/48",
+   "peers": "52",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:39+00:00",
+   "median_withdrawal": "2022-07-08 08:50:14.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:4406::/48",
+   "peers": "52",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:41+00:00",
+   "median_withdrawal": "2022-07-08 08:50:14.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:9f00::/48",
+   "peers": "52",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:39+00:00",
+   "median_withdrawal": "2022-07-08 08:50:13.500+00:00"
+  },
+  {
+   "prefix": "2606:f900:9f01::/48",
+   "peers": "52",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:39+00:00",
+   "median_withdrawal": "2022-07-08 08:50:13.500+00:00"
+  },
+  {
+   "prefix": "72.136.196.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:48:35+00:00",
+   "median_withdrawal": "2022-07-08 09:10:01.000+00:00"
+  },
+  {
+   "prefix": "72.140.0.0/15",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:56.000+00:00"
+  },
+  {
+   "prefix": "72.142.0.0/17",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:46:09.000+00:00"
+  },
+  {
+   "prefix": "72.142.160.0/20",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:18+00:00",
+   "median_withdrawal": "2022-07-08 08:46:08.000+00:00"
+  },
+  {
+   "prefix": "72.142.184.0/21",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:18+00:00",
+   "median_withdrawal": "2022-07-08 08:46:09.000+00:00"
+  },
+  {
+   "prefix": "74.198.128.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:50.000+00:00"
+  },
+  {
+   "prefix": "74.198.13.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.132.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "74.198.133.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.144.0/22",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:50.000+00:00"
+  },
+  {
+   "prefix": "74.198.174.0/23",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:45.000+00:00"
+  },
+  {
+   "prefix": "74.198.176.0/22",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:50.000+00:00"
+  },
+  {
+   "prefix": "74.198.220.0/22",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:48.000+00:00"
+  },
+  {
+   "prefix": "74.198.224.0/21",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:47.000+00:00"
+  },
+  {
+   "prefix": "74.198.24.0/22",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.252.0/22",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "74.198.65.0/24",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:45.000+00:00"
+  },
+  {
+   "prefix": "74.210.0.0/17",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:45:38+00:00",
+   "median_withdrawal": "2022-07-08 08:46:19.000+00:00"
+  },
+  {
+   "prefix": "97.109.240.0/20",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:47:02+00:00",
+   "median_withdrawal": "2022-07-08 08:47:49.000+00:00"
+  },
+  {
+   "prefix": "97.111.0.0/20",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:49:58+00:00",
+   "median_withdrawal": "2022-07-08 09:07:29.000+00:00"
+  },
+  {
+   "prefix": "97.75.0.0/18",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.212.32.0/20",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:49:58+00:00",
+   "median_withdrawal": "2022-07-08 09:07:29.000+00:00"
+  },
+  {
+   "prefix": "99.228.0.0/16",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:17.000+00:00"
+  },
+  {
+   "prefix": "99.229.0.0/17",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.229.128.0/18",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.235.224.0/19",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:15.000+00:00"
+  },
+  {
+   "prefix": "99.251.224.0/19",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.253.0.0/18",
+   "peers": "53",
+   "peers_down": "49",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "140.165.52.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:48:40+00:00",
+   "median_withdrawal": "2022-07-08 08:49:44.000+00:00"
+  },
+  {
+   "prefix": "140.165.58.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:48:40+00:00",
+   "median_withdrawal": "2022-07-08 08:49:45.000+00:00"
+  },
+  {
+   "prefix": "142.146.49.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:49:08+00:00",
+   "median_withdrawal": "2022-07-08 08:49:43.000+00:00"
+  },
+  {
+   "prefix": "155.63.206.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:49:54+00:00",
+   "median_withdrawal": "2022-07-08 08:50:25.000+00:00"
+  },
+  {
+   "prefix": "173.32.200.0/23",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.33.155.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.104.0/23",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.106.0/23",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.126.0/23",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.144.0/23",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.146.0/23",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.160.0/20",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.205.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.115.128.0/18",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.117.128.0/18",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:50:54+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.117.192.0/19",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.117.64.0/18",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:50:54+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "204.225.65.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:58:49+00:00",
+   "median_withdrawal": "2022-07-08 08:59:38.000+00:00"
+  },
+  {
+   "prefix": "206.51.248.0/22",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:37.000+00:00"
+  },
+  {
+   "prefix": "206.51.252.0/23",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:58:34+00:00",
+   "median_withdrawal": "2022-07-08 08:59:37.000+00:00"
+  },
+  {
+   "prefix": "216.138.207.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 09:00:53+00:00",
+   "median_withdrawal": "2022-07-08 09:02:51.000+00:00"
+  },
+  {
+   "prefix": "24.114.0.0/16",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:46:52.000+00:00"
+  },
+  {
+   "prefix": "24.114.102.0/23",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.60.0/23",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "24.114.68.0/23",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "24.114.86.0/23",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.88.0/23",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.90.0/23",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "24.114.98.0/23",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:42.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:9404::/48",
+   "peers": "50",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 09:00:36+00:00",
+   "median_withdrawal": "2022-07-08 09:04:12.500+00:00"
+  },
+  {
+   "prefix": "2606:f900:9900::/48",
+   "peers": "50",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:54:03.500+00:00"
+  },
+  {
+   "prefix": "2606:f900:a401::/48",
+   "peers": "50",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:46:20+00:00",
+   "median_withdrawal": "2022-07-08 08:54:03.500+00:00"
+  },
+  {
+   "prefix": "64.201.32.0/19",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:06+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "66.207.96.0/19",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:01+00:00",
+   "median_withdrawal": "2022-07-08 08:45:53.000+00:00"
+  },
+  {
+   "prefix": "72.138.112.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "72.138.113.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "72.138.117.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "72.138.118.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "72.138.119.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "72.142.152.0/22",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:18+00:00",
+   "median_withdrawal": "2022-07-08 08:46:08.000+00:00"
+  },
+  {
+   "prefix": "72.142.156.0/22",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:18+00:00",
+   "median_withdrawal": "2022-07-08 08:46:08.000+00:00"
+  },
+  {
+   "prefix": "72.142.176.0/22",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:18+00:00",
+   "median_withdrawal": "2022-07-08 08:46:09.000+00:00"
+  },
+  {
+   "prefix": "72.142.180.0/22",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:20+00:00",
+   "median_withdrawal": "2022-07-08 08:46:08.000+00:00"
+  },
+  {
+   "prefix": "72.143.0.0/18",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:20+00:00",
+   "median_withdrawal": "2022-07-08 08:46:08.000+00:00"
+  },
+  {
+   "prefix": "74.198.131.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "74.198.134.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "74.198.212.0/22",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:48.000+00:00"
+  },
+  {
+   "prefix": "74.198.232.0/21",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:47.000+00:00"
+  },
+  {
+   "prefix": "74.198.240.0/22",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:45:47.000+00:00"
+  },
+  {
+   "prefix": "97.108.0.0/14",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "97.109.200.0/21",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:12.000+00:00"
+  },
+  {
+   "prefix": "97.109.6.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:47:55.000+00:00"
+  },
+  {
+   "prefix": "97.109.7.0/24",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:47:55.000+00:00"
+  },
+  {
+   "prefix": "99.208.0.0/12",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:46:53+00:00",
+   "median_withdrawal": "2022-07-08 08:47:26.000+00:00"
+  },
+  {
+   "prefix": "99.210.144.0/20",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:14.000+00:00"
+  },
+  {
+   "prefix": "99.210.48.0/20",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:13.000+00:00"
+  },
+  {
+   "prefix": "99.210.64.0/20",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:13.000+00:00"
+  },
+  {
+   "prefix": "99.210.80.0/20",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:14.000+00:00"
+  },
+  {
+   "prefix": "99.210.96.0/20",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:13.000+00:00"
+  },
+  {
+   "prefix": "99.224.0.0/11",
+   "peers": "53",
+   "peers_down": "48",
+   "first_withdrawal": "2022-07-08 08:46:38+00:00",
+   "median_withdrawal": "2022-07-08 08:47:18.000+00:00"
+  },
+  {
+   "prefix": "142.146.192.0/23",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:48:53+00:00",
+   "median_withdrawal": "2022-07-08 08:49:45.000+00:00"
+  },
+  {
+   "prefix": "142.146.28.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:48:53+00:00",
+   "median_withdrawal": "2022-07-08 08:49:45.000+00:00"
+  },
+  {
+   "prefix": "142.146.29.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:48:53+00:00",
+   "median_withdrawal": "2022-07-08 08:49:45.000+00:00"
+  },
+  {
+   "prefix": "155.63.207.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:49:54+00:00",
+   "median_withdrawal": "2022-07-08 08:50:25.000+00:00"
+  },
+  {
+   "prefix": "159.126.40.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:49:54+00:00",
+   "median_withdrawal": "2022-07-08 08:50:52.000+00:00"
+  },
+  {
+   "prefix": "173.32.192.0/23",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.206.0/23",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.236.0/23",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.36.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.38.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.43.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.45.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.34.224.0/20",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:46+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.112.0/20",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.118.0/23",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.158.0/23",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.203.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.210.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.35.222.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.112.0.0/16",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.113.0.0/19",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.113.128.0/17",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:31.000+00:00"
+  },
+  {
+   "prefix": "184.24.146.0/23",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:51:39+00:00",
+   "median_withdrawal": "2022-07-08 08:52:48.000+00:00"
+  },
+  {
+   "prefix": "198.207.10.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:56:51+00:00",
+   "median_withdrawal": "2022-07-08 08:57:50.000+00:00"
+  },
+  {
+   "prefix": "205.211.65.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 09:00:20.000+00:00"
+  },
+  {
+   "prefix": "205.211.78.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 09:00:20.000+00:00"
+  },
+  {
+   "prefix": "207.112.10.0/23",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:58:58+00:00",
+   "median_withdrawal": "2022-07-08 08:59:58.000+00:00"
+  },
+  {
+   "prefix": "207.112.12.0/22",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:58:58+00:00",
+   "median_withdrawal": "2022-07-08 08:59:58.000+00:00"
+  },
+  {
+   "prefix": "207.112.9.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:58:58+00:00",
+   "median_withdrawal": "2022-07-08 08:59:58.000+00:00"
+  },
+  {
+   "prefix": "23.49.80.0/20",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:00+00:00",
+   "median_withdrawal": "2022-07-08 09:11:50.000+00:00"
+  },
+  {
+   "prefix": "24.137.192.0/19",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:46:52.000+00:00"
+  },
+  {
+   "prefix": "24.156.128.0/19",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:46:52.000+00:00"
+  },
+  {
+   "prefix": "24.235.96.0/19",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:46:52.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:4400::/48",
+   "peers": "50",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:50:40+00:00",
+   "median_withdrawal": "2022-07-08 08:54:30.500+00:00"
+  },
+  {
+   "prefix": "2606:f900:4401::/48",
+   "peers": "50",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:00+00:00",
+   "median_withdrawal": "2022-07-08 08:50:14.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:9001::/48",
+   "peers": "50",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:00+00:00",
+   "median_withdrawal": "2022-07-08 08:50:14.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:9403::/48",
+   "peers": "52",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:47:43+00:00",
+   "median_withdrawal": "2022-07-08 09:04:08.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:a800::/48",
+   "peers": "50",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:00+00:00",
+   "median_withdrawal": "2022-07-08 08:50:14.000+00:00"
+  },
+  {
+   "prefix": "2607:f798:2000::/36",
+   "peers": "51",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:39+00:00",
+   "median_withdrawal": "2022-07-08 08:50:14.000+00:00"
+  },
+  {
+   "prefix": "64.119.96.0/19",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:06+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "64.71.240.0/20",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:06+00:00",
+   "median_withdrawal": "2022-07-08 08:45:53.000+00:00"
+  },
+  {
+   "prefix": "67.224.80.0/20",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:01+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "67.231.208.0/20",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:01+00:00",
+   "median_withdrawal": "2022-07-08 08:45:53.000+00:00"
+  },
+  {
+   "prefix": "69.58.100.0/23",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:00+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "72.136.0.0/13",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.139.232.0/22",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:41+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "72.139.236.0/23",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:41+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "72.143.210.0/23",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:22+00:00",
+   "median_withdrawal": "2022-07-08 08:46:09.000+00:00"
+  },
+  {
+   "prefix": "72.143.212.0/23",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:22+00:00",
+   "median_withdrawal": "2022-07-08 08:46:09.000+00:00"
+  },
+  {
+   "prefix": "72.143.214.0/23",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:45:22+00:00",
+   "median_withdrawal": "2022-07-08 08:46:09.000+00:00"
+  },
+  {
+   "prefix": "97.109.192.0/21",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:47:55.000+00:00"
+  },
+  {
+   "prefix": "97.109.208.0/21",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:19.000+00:00"
+  },
+  {
+   "prefix": "97.109.216.0/21",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:19.000+00:00"
+  },
+  {
+   "prefix": "97.109.4.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:47:55.000+00:00"
+  },
+  {
+   "prefix": "97.109.5.0/24",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:47:55.000+00:00"
+  },
+  {
+   "prefix": "97.111.148.0/22",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:19.000+00:00"
+  },
+  {
+   "prefix": "97.111.152.0/22",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:19.000+00:00"
+  },
+  {
+   "prefix": "97.111.156.0/22",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:12.000+00:00"
+  },
+  {
+   "prefix": "97.111.208.0/22",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:19.000+00:00"
+  },
+  {
+   "prefix": "97.111.212.0/22",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:12.000+00:00"
+  },
+  {
+   "prefix": "97.111.220.0/22",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:19.000+00:00"
+  },
+  {
+   "prefix": "99.212.0.0/20",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:15.000+00:00"
+  },
+  {
+   "prefix": "99.229.192.0/18",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.230.0.0/16",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.231.0.0/18",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "99.231.64.0/19",
+   "peers": "53",
+   "peers_down": "47",
+   "first_withdrawal": "2022-07-08 08:46:23+00:00",
+   "median_withdrawal": "2022-07-08 08:47:20.000+00:00"
+  },
+  {
+   "prefix": "108.160.240.0/20",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:47:38+00:00",
+   "median_withdrawal": "2022-07-08 08:48:14.000+00:00"
+  },
+  {
+   "prefix": "108.174.16.0/20",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:47:23+00:00",
+   "median_withdrawal": "2022-07-08 08:48:12.000+00:00"
+  },
+  {
+   "prefix": "142.146.198.0/24",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:48:39+00:00",
+   "median_withdrawal": "2022-07-08 08:49:49.000+00:00"
+  },
+  {
+   "prefix": "173.195.48.0/20",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.209.128.0/19",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.0.0/14",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.238.0/23",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.33.48.0/20",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.34.96.0/19",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:46+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.113.32.0/19",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:47.000+00:00"
+  },
+  {
+   "prefix": "174.113.96.0/19",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.117.0.0/19",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:31.000+00:00"
+  },
+  {
+   "prefix": "174.117.224.0/19",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:47.000+00:00"
+  },
+  {
+   "prefix": "174.118.0.0/19",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.118.128.0/19",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:31.000+00:00"
+  },
+  {
+   "prefix": "174.118.192.0/18",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.118.32.0/19",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.118.64.0/20",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.118.96.0/19",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:47.000+00:00"
+  },
+  {
+   "prefix": "174.119.0.0/20",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "198.207.9.0/24",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:56:51+00:00",
+   "median_withdrawal": "2022-07-08 08:57:50.000+00:00"
+  },
+  {
+   "prefix": "205.210.162.0/24",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 08:59:37.000+00:00"
+  },
+  {
+   "prefix": "205.211.75.0/24",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:58:44+00:00",
+   "median_withdrawal": "2022-07-08 09:00:20.000+00:00"
+  },
+  {
+   "prefix": "207.107.64.0/20",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:59:08+00:00",
+   "median_withdrawal": "2022-07-08 09:03:55.000+00:00"
+  },
+  {
+   "prefix": "207.107.96.0/20",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:59:08+00:00",
+   "median_withdrawal": "2022-07-08 09:03:55.000+00:00"
+  },
+  {
+   "prefix": "208.124.128.0/17",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:59:25+00:00",
+   "median_withdrawal": "2022-07-08 09:03:55.000+00:00"
+  },
+  {
+   "prefix": "209.104.160.0/19",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:59:25+00:00",
+   "median_withdrawal": "2022-07-08 09:03:56.000+00:00"
+  },
+  {
+   "prefix": "209.148.128.0/18",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 09:00:07+00:00",
+   "median_withdrawal": "2022-07-08 09:03:53.500+00:00"
+  },
+  {
+   "prefix": "209.148.196.0/23",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:49:58+00:00",
+   "median_withdrawal": "2022-07-08 09:02:57.000+00:00"
+  },
+  {
+   "prefix": "209.5.224.0/20",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:59:25+00:00",
+   "median_withdrawal": "2022-07-08 09:03:55.000+00:00"
+  },
+  {
+   "prefix": "23.132.104.0/24",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:48:30.000+00:00"
+  },
+  {
+   "prefix": "24.102.0.0/18",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:45:06+00:00",
+   "median_withdrawal": "2022-07-08 09:11:28.000+00:00"
+  },
+  {
+   "prefix": "24.114.36.0/23",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:45:24+00:00",
+   "median_withdrawal": "2022-07-08 08:46:47.000+00:00"
+  },
+  {
+   "prefix": "24.114.42.0/23",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:45:24+00:00",
+   "median_withdrawal": "2022-07-08 08:46:47.000+00:00"
+  },
+  {
+   "prefix": "24.137.196.0/24",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:46:52.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:7100::/48",
+   "peers": "52",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 09:00:36+00:00",
+   "median_withdrawal": "2022-07-08 09:04:08.000+00:00"
+  },
+  {
+   "prefix": "65.97.192.0/18",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:45:06+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "66.146.128.0/19",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:45:01+00:00",
+   "median_withdrawal": "2022-07-08 08:45:53.000+00:00"
+  },
+  {
+   "prefix": "66.242.96.0/20",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:45:01+00:00",
+   "median_withdrawal": "2022-07-08 08:45:53.000+00:00"
+  },
+  {
+   "prefix": "69.58.96.0/20",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:45:02+00:00",
+   "median_withdrawal": "2022-07-08 08:45:51.000+00:00"
+  },
+  {
+   "prefix": "72.136.0.0/14",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.136.195.0/24",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 09:08:34+00:00",
+   "median_withdrawal": "2022-07-08 09:13:33.000+00:00"
+  },
+  {
+   "prefix": "72.138.120.0/24",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "72.143.208.0/23",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:45:22+00:00",
+   "median_withdrawal": "2022-07-08 08:46:09.000+00:00"
+  },
+  {
+   "prefix": "74.198.216.0/22",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "74.198.51.0/24",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "97.111.144.0/22",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:12.000+00:00"
+  },
+  {
+   "prefix": "97.111.16.0/20",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:46:33+00:00",
+   "median_withdrawal": "2022-07-08 08:48:12.000+00:00"
+  },
+  {
+   "prefix": "97.111.216.0/22",
+   "peers": "53",
+   "peers_down": "46",
+   "first_withdrawal": "2022-07-08 08:46:10+00:00",
+   "median_withdrawal": "2022-07-08 08:48:12.000+00:00"
+  },
+  {
+   "prefix": "142.0.144.0/20",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:48:39+00:00",
+   "median_withdrawal": "2022-07-08 08:49:52.000+00:00"
+  },
+  {
+   "prefix": "162.208.80.0/22",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:15+00:00",
+   "median_withdrawal": "2022-07-08 08:50:57.000+00:00"
+  },
+  {
+   "prefix": "162.212.232.0/21",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:15+00:00",
+   "median_withdrawal": "2022-07-08 08:50:57.000+00:00"
+  },
+  {
+   "prefix": "162.252.252.0/22",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:15+00:00",
+   "median_withdrawal": "2022-07-08 08:50:57.000+00:00"
+  },
+  {
+   "prefix": "173.239.128.0/18",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:22+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.0.0/20",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.16.0/20",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.32.224.0/23",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.33.145.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.33.152.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.112.0.0/13",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.113.64.0/19",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:31.000+00:00"
+  },
+  {
+   "prefix": "174.115.192.0/18",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.116.0.0/17",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.116.128.0/17",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:31.000+00:00"
+  },
+  {
+   "prefix": "174.118.160.0/19",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "174.118.80.0/20",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:50:59+00:00",
+   "median_withdrawal": "2022-07-08 08:52:47.000+00:00"
+  },
+  {
+   "prefix": "184.25.64.0/20",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:51:39+00:00",
+   "median_withdrawal": "2022-07-08 08:52:48.000+00:00"
+  },
+  {
+   "prefix": "198.207.8.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:56:51+00:00",
+   "median_withdrawal": "2022-07-08 08:57:50.000+00:00"
+  },
+  {
+   "prefix": "207.107.144.0/20",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:59:30+00:00",
+   "median_withdrawal": "2022-07-08 09:03:55.000+00:00"
+  },
+  {
+   "prefix": "208.97.64.0/18",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:59:54+00:00",
+   "median_withdrawal": "2022-07-08 09:03:55.000+00:00"
+  },
+  {
+   "prefix": "216.185.64.0/19",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 09:01:08+00:00",
+   "median_withdrawal": "2022-07-08 09:03:58.000+00:00"
+  },
+  {
+   "prefix": "23.213.188.0/22",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:06+00:00",
+   "median_withdrawal": "2022-07-08 09:10:55.000+00:00"
+  },
+  {
+   "prefix": "24.114.22.0/23",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:24+00:00",
+   "median_withdrawal": "2022-07-08 08:46:45.000+00:00"
+  },
+  {
+   "prefix": "24.114.228.0/22",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:46:52.000+00:00"
+  },
+  {
+   "prefix": "24.114.24.0/23",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:24+00:00",
+   "median_withdrawal": "2022-07-08 08:46:45.000+00:00"
+  },
+  {
+   "prefix": "24.114.26.0/23",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:24+00:00",
+   "median_withdrawal": "2022-07-08 08:46:45.000+00:00"
+  },
+  {
+   "prefix": "24.114.38.0/23",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:24+00:00",
+   "median_withdrawal": "2022-07-08 08:46:45.000+00:00"
+  },
+  {
+   "prefix": "24.114.40.0/23",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:24+00:00",
+   "median_withdrawal": "2022-07-08 08:46:45.000+00:00"
+  },
+  {
+   "prefix": "24.114.44.0/23",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:24+00:00",
+   "median_withdrawal": "2022-07-08 08:46:45.000+00:00"
+  },
+  {
+   "prefix": "24.137.200.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:24+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "24.137.214.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:46:52.000+00:00"
+  },
+  {
+   "prefix": "24.137.48.0/20",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:46:52.000+00:00"
+  },
+  {
+   "prefix": "24.153.0.0/19",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:03+00:00",
+   "median_withdrawal": "2022-07-08 08:46:52.000+00:00"
+  },
+  {
+   "prefix": "24.215.0.0/18",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:06+00:00",
+   "median_withdrawal": "2022-07-08 09:11:28.000+00:00"
+  },
+  {
+   "prefix": "2606:f900:9000::/48",
+   "peers": "52",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:47:43+00:00",
+   "median_withdrawal": "2022-07-08 09:10:03.000+00:00"
+  },
+  {
+   "prefix": "64.87.64.0/18",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:06+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "67.210.160.0/20",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:01+00:00",
+   "median_withdrawal": "2022-07-08 08:45:54.000+00:00"
+  },
+  {
+   "prefix": "69.17.128.0/18",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:02+00:00",
+   "median_withdrawal": "2022-07-08 08:45:53.000+00:00"
+  },
+  {
+   "prefix": "69.17.159.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:02+00:00",
+   "median_withdrawal": "2022-07-08 08:45:53.000+00:00"
+  },
+  {
+   "prefix": "69.88.60.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "69.88.61.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "69.88.62.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "69.88.63.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "72.12.128.0/18",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "72.136.152.0/22",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:46:39.500+00:00"
+  },
+  {
+   "prefix": "72.136.184.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:46:39.500+00:00"
+  },
+  {
+   "prefix": "72.136.185.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "72.136.186.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:46:39.500+00:00"
+  },
+  {
+   "prefix": "72.136.187.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:46:39.500+00:00"
+  },
+  {
+   "prefix": "72.136.194.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:04+00:00",
+   "median_withdrawal": "2022-07-08 08:45:51.000+00:00"
+  },
+  {
+   "prefix": "72.137.0.0/16",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:49.000+00:00"
+  },
+  {
+   "prefix": "72.138.0.0/16",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:46:08.000+00:00"
+  },
+  {
+   "prefix": "72.138.121.0/24",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "72.143.216.0/23",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:51+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "72.143.220.0/23",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:51+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "74.210.12.0/22",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:50.500+00:00"
+  },
+  {
+   "prefix": "74.210.16.0/23",
+   "peers": "53",
+   "peers_down": "45",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:50.500+00:00"
+  },
+  {
+   "prefix": "142.146.204.0/24",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:48:39+00:00",
+   "median_withdrawal": "2022-07-08 08:49:51.000+00:00"
+  },
+  {
+   "prefix": "142.146.48.0/24",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:48:39+00:00",
+   "median_withdrawal": "2022-07-08 08:49:49.000+00:00"
+  },
+  {
+   "prefix": "142.146.8.0/24",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:48:39+00:00",
+   "median_withdrawal": "2022-07-08 08:49:52.000+00:00"
+  },
+  {
+   "prefix": "173.32.32.0/20",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "173.33.151.0/24",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:50:21+00:00",
+   "median_withdrawal": "2022-07-08 08:52:30.000+00:00"
+  },
+  {
+   "prefix": "184.26.180.0/22",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 09:02:08+00:00",
+   "median_withdrawal": "2022-07-08 09:03:15.000+00:00"
+  },
+  {
+   "prefix": "192.65.232.0/21",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 09:02:08+00:00",
+   "median_withdrawal": "2022-07-08 09:03:15.000+00:00"
+  },
+  {
+   "prefix": "204.50.167.0/24",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:58:36+00:00",
+   "median_withdrawal": "2022-07-08 08:59:27.000+00:00"
+  },
+  {
+   "prefix": "204.50.231.0/24",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:58:36+00:00",
+   "median_withdrawal": "2022-07-08 08:59:27.000+00:00"
+  },
+  {
+   "prefix": "209.148.192.0/20",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 09:00:07+00:00",
+   "median_withdrawal": "2022-07-08 09:03:53.500+00:00"
+  },
+  {
+   "prefix": "209.148.208.0/21",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 09:00:07+00:00",
+   "median_withdrawal": "2022-07-08 09:03:53.500+00:00"
+  },
+  {
+   "prefix": "209.148.224.0/19",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 09:00:07+00:00",
+   "median_withdrawal": "2022-07-08 09:03:53.500+00:00"
+  },
+  {
+   "prefix": "209.5.237.0/24",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:59:25+00:00",
+   "median_withdrawal": "2022-07-08 09:00:33.000+00:00"
+  },
+  {
+   "prefix": "209.5.239.0/24",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:49:58+00:00",
+   "median_withdrawal": "2022-07-08 09:07:27.000+00:00"
+  },
+  {
+   "prefix": "216.172.32.0/20",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 09:01:08+00:00",
+   "median_withdrawal": "2022-07-08 09:03:58.000+00:00"
+  },
+  {
+   "prefix": "24.137.201.0/24",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:24+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "66.185.80.0/20",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:01+00:00",
+   "median_withdrawal": "2022-07-08 08:45:53.000+00:00"
+  },
+  {
+   "prefix": "69.58.103.0/24",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:00+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "69.58.99.0/24",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:00+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "72.1.192.0/19",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:08+00:00",
+   "median_withdrawal": "2022-07-08 08:45:52.000+00:00"
+  },
+  {
+   "prefix": "72.143.218.0/23",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:51+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "72.143.222.0/23",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:51+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "72.143.224.0/23",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:51+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "72.143.226.0/23",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:51+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "72.143.228.0/23",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:51+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "72.143.230.0/23",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:51+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "72.143.232.0/23",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:51+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "72.143.234.0/23",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:51+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "72.143.236.0/23",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:51+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "72.143.238.0/23",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:51+00:00",
+   "median_withdrawal": "2022-07-08 08:46:46.000+00:00"
+  },
+  {
+   "prefix": "74.198.148.0/24",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "74.198.149.0/24",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "74.198.208.0/23",
+   "peers": "53",
+   "peers_down": "44",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "209.5.224.0/22",
+   "peers": "53",
+   "peers_down": "43",
+   "first_withdrawal": "2022-07-08 08:49:58+00:00",
+   "median_withdrawal": "2022-07-08 09:07:27.000+00:00"
+  },
+  {
+   "prefix": "72.142.48.0/20",
+   "peers": "53",
+   "peers_down": "43",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "74.198.135.0/24",
+   "peers": "53",
+   "peers_down": "43",
+   "first_withdrawal": "2022-07-08 08:45:58+00:00",
+   "median_withdrawal": "2022-07-08 08:46:49.000+00:00"
+  },
+  {
+   "prefix": "2607:fcf8:0:5::/64",
+   "peers": "5",
+   "peers_down": "5",
+   "first_withdrawal": "2022-07-08 08:46:15+00:00",
+   "median_withdrawal": "2022-07-08 08:46:22.000+00:00"
+  }
+ ]
+}

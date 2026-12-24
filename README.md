@@ -195,7 +195,8 @@ python -m src.models.isolation_forest
 - [x] 24h dataset and evaluation on injected events ([`docs/evaluation.md`](docs/evaluation.md))
 - [x] First real incident tested: 2021 Facebook outage, largely missed (see the evaluation)
 - [x] New outage detector, built from that event
-- [ ] Test it on other outages, then on real hijacks and leaks
+- [x] Tested on two unseen outages: Rogers 2022 passed, Optus 2023 narrowly failed
+- [ ] Real hijacks and leaks
 - [ ] Validation against documented real incidents
 
 ---
