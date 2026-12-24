@@ -11,7 +11,7 @@
 | **Type** | MSc Cyber Security capstone |
 | **Root** | The repository root (moved to a new laptop in December 2026) |
 | **Last updated** | 2026-12-25 |
-| **Tests** | 105 passing (`pytest -m "not integration"`) |
+| **Tests** | 107 passing (`pytest -m "not integration"`) |
 | **Python** | 3.12.10, venv at `.\venv\` |
 
 ---
@@ -97,7 +97,7 @@ RIPE RIS / RouteViews archives          RIPE RIS Live (WebSocket)
 | 4 — ML baseline & evaluation | In progress | **Full day processed (1,439 windows, 10.5M prefix-windows).** Injection evaluation done 2026-12-25 (`docs/evaluation.md`); real incidents not yet run |
 | 5 — Real-time detection | Not started | **Complete.** Replay verified; live RIS feed verified 2026-10-17 (258k updates in 120 s) |
 | 6 — Backend / DB / dashboard | Not started | **Complete (2026-10-05).** SQLAlchemy (SQLite/Postgres), FastAPI, React dashboard, triage |
-| 7 — Testing & documentation | Not started | 105 tests; `docs/UPDATES.md`; dissertation write-up not begun |
+| 7 — Testing & documentation | Not started | 107 tests; `docs/UPDATES.md`; dissertation write-up not begun |
 
 **Bottom line:** the system works end to end on a full day of real data.
 What is missing is the evaluation on real incidents and the write-up.
@@ -361,10 +361,16 @@ this (e.g. group ML-only by time, or raise the ML floor) is a refinement.
    timestamps), and the truth table listed at most 50 prefixes per event, so
    correct detections of large events were scored as false positives.
    Comparison runs from August used the truncated labels.
-5. **Dashboard database:** still holds the October results, from before the
-   sub-prefix rule and leak-size scoring. Refresh with
-   `python -m src.pipeline --stages correlate,publish --window 1min`.
-6. **Not transferred:** the raw MRT files (`data/raw/`), `venv/` and
+5. **Dashboard database:** refreshed on 2026-12-25 with the sub-prefix rule and
+   leak-size scoring (22,728 batch incidents, run `run_20261224T205557Z`). The
+   October database is kept as `data/bgp_anomaly_october_2026.db` and its
+   results as `data/results/october_2026/` (both local only).
+   Refresh with `python -m src.pipeline --stages correlate,publish --window 1min`.
+6. **Evidence stage:** the final aggregation runs in slices, because it ran out
+   of memory with about 1.3 GB free. AS lists are now sorted: their order was
+   arbitrary, so the named AS, and with it the incident key that carries triage
+   over, could change between runs. Scores were not affected.
+7. **Not transferred:** the raw MRT files (`data/raw/`), `venv/` and
    `node_modules/`. Parsed and cleaned Parquet, features, results and the
    database are present. Recreate the environment with
    `py -V:3.12 -m venv venv` and `pip install -r requirements.txt`. Re-parsing
@@ -559,7 +565,7 @@ uvicorn backend.main:app --port 8000                   # UI at /, docs at /docs
 npm --prefix frontend run dev                          # UI dev server :5173
 
 # --- tests -------------------------------------------------------------
-python -m pytest tests/ -v -m "not integration"        # 105 tests
+python -m pytest tests/ -v -m "not integration"        # 107 tests
 ```
 
 ---

@@ -1,0 +1,68 @@
+{
+  "started_utc": "2026-12-24T20:51:08.723763+00:00",
+  "random_seed": 42,
+  "args": {
+    "collector": "rrc00",
+    "start": "None",
+    "end": "None",
+    "hours": "24",
+    "event": "None",
+    "pad_hours": "2.0",
+    "window": "1min",
+    "stages": "correlate,publish",
+    "rpki": "False",
+    "inject": "False",
+    "compare": "False",
+    "publish": "False",
+    "k": "10",
+    "force": "False",
+    "keep_going": "False"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "stages": [
+    {
+      "stage": "correlate",
+      "status": "ok",
+      "seconds": 216.03,
+      "data_date": "2026-08-03",
+      "as_relationships": "CAIDA 2026-08-01",
+      "rpki": "ripe-archive:afrinic.tal,apnic.tal,arin.tal,lacnic.tal,ripencc.tal 2026-08-03",
+      "evidence_rows": 96552,
+      "alerts": 142363,
+      "incidents": 22728,
+      "incidents_by_type": {
+        "ml_anomaly": 16544,
+        "hijack": 4011,
+        "rpki_invalid": 1193,
+        "route_leak": 784,
+        "bogon_path": 149,
+        "collector_anomaly": 31,
+        "outage": 15,
+        "flapping": 1
+      },
+      "incidents_by_severity": {
+        "low": 21859,
+        "medium": 618,
+        "high": 202,
+        "critical": 49
+      },
+      "output_dir": "C:\\Old_Laptop_Data\\Laptop_Transfer\\Desktop_Items\\Study\\Sem9\\Capstone\\bgp-anomaly-detection\\data\\results"
+    },
+    {
+      "stage": "publish",
+      "status": "ok",
+      "seconds": 72.65,
+      "database": "sqlite:///C:/Old_Laptop_Data/Laptop_Transfer/Desktop_Items/Study/Sem9/Capstone/bgp-anomaly-detection/data/bgp_anomaly.db",
+      "run_id": 6,
+      "incidents": 22728,
+      "alerts": 142363,
+      "windows": 1439,
+      "triage_carried_over": 0
+    }
+  ],
+  "total_seconds": 288.68,
+  "finished_utc": "2026-12-24T20:55:57.448384+00:00"
+}

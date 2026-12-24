@@ -62,6 +62,9 @@ WARMUP_FRACTION = 0.10
 MIN_COVER_LENGTH = {4: 8, 6: 19}
 
 _BATCH = 200_000
+# Records per slice of the final aggregation. Its DISTINCT lists cannot spill
+# to disk, so on a machine with little free RAM one pass over a day fails.
+EVIDENCE_ROWS_PER_SLICE = 250_000
 
 HISTORY_SQL = [
     # first window each (prefix, origin) was announced
@@ -171,19 +174,19 @@ SELECT
     count(*)                 FILTER (WHERE violation)               AS valley_violations,
     list(DISTINCT leak_asn)  FILTER (WHERE is_new_leak)             AS new_leakers,
     count(DISTINCT peer_ip)  FILTER (WHERE is_new_leak)             AS new_leak_peers,
-    any_value(as_path)       FILTER (WHERE is_new_leak)             AS leak_example_path,
+    min(as_path)             FILTER (WHERE is_new_leak)             AS leak_example_path,
     list(DISTINCT bogon_asn) FILTER (WHERE bogon_asn IS NOT NULL)   AS bogon_asns,
-    any_value(as_path)       FILTER (WHERE bogon_asn IS NOT NULL)   AS bogon_example_path,
-    any_value(as_path)       FILTER (WHERE is_new_origin)           AS hijack_example_path,
+    min(as_path)             FILTER (WHERE bogon_asn IS NOT NULL)   AS bogon_example_path,
+    min(as_path)             FILTER (WHERE is_new_origin)           AS hijack_example_path,
     list(DISTINCT origin_as) FILTER (WHERE is_sub)                  AS sub_origins,
     count(DISTINCT peer_ip)  FILTER (WHERE is_sub)                  AS sub_peers,
-    any_value(cover_prefix)  FILTER (WHERE is_sub)                  AS cover_prefix,
-    any_value(cover_origins) FILTER (WHERE is_sub)                  AS cover_origins,
+    min(cover_prefix)        FILTER (WHERE is_sub)                  AS cover_prefix,
+    min(cover_origins)       FILTER (WHERE is_sub)                  AS cover_origins,
     bool_or(rpki_state = 'invalid') FILTER (WHERE is_sub)           AS sub_rpki_invalid,
-    any_value(as_path)       FILTER (WHERE is_sub)                  AS sub_example_path
+    min(as_path)             FILTER (WHERE is_sub)                  AS sub_example_path
 FROM jc
+WHERE hash(prefix) % {slices} = {slice}
 GROUP BY 1, 2
-ORDER BY 1, 2
 """
 
 EVIDENCE_COLUMNS = [
@@ -382,7 +385,14 @@ def build_prefix_evidence(
                 spike_min=LEAK_SPIKE_MIN_PREFIXES, spike_factor=LEAK_SPIKE_FACTOR,
             ))
 
-        out = con.execute(EVIDENCE_SQL).df()
+        # Exact per slice: a (window, prefix) group never spans two slices.
+        n_rows = con.execute("SELECT count(*) FROM jc").fetchone()[0]
+        slices = max(1, -(-n_rows // EVIDENCE_ROWS_PER_SLICE))
+        parts = [con.execute(EVIDENCE_SQL.format(slices=slices, slice=i)).df() for i in range(slices)]
+        parts = [p for p in parts if len(p)] or parts[:1]
+        out = pd.concat(parts, ignore_index=True).sort_values(["window_start", "prefix"],
+                                                             ignore_index=True)
+        logger.info("Evidence: aggregated %d records in %d slice(s)", n_rows, slices)
         prior = con.execute(PRIOR_ORIGINS_SQL).df()
         leak_size = con.execute(LEAK_SIZE_SQL).df()
 
@@ -393,7 +403,10 @@ def build_prefix_evidence(
     for col in ("origins", "new_origins", "prior_origins", "rpki_invalid_origins",
                 "new_leakers", "bogon_asns", "sub_origins"):
         out[col] = out[col].apply(
-            lambda v: [str(x) for x in v] if isinstance(v, (list, tuple)) or hasattr(v, "__array__") else []
+            # Sorted: DISTINCT returns an arbitrary order, and fusion names the
+            # first AS in the alert, which also determines the incident key.
+            lambda v: sorted((str(x) for x in v), key=lambda x: (len(x), x))
+            if isinstance(v, (list, tuple)) or hasattr(v, "__array__") else []
         )
 
     logger.info(

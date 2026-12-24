@@ -108,6 +108,22 @@ class TestEvidence:
         row = evidence[evidence.bogon_asns.str.len() > 0]
         assert list(row.prefix) == ["203.0.113.0/24"]
 
+    def test_slicing_the_aggregation_changes_nothing(self, evidence, records, rels, monkeypatch):
+        import src.detection.evidence as ev
+        monkeypatch.setattr(ev, "EVIDENCE_ROWS_PER_SLICE", 3)
+        sliced = build_prefix_evidence(records, 1, rels, FakeRPKI())
+        # An empty slice yields None where a full one yields NaN; both mean "no value".
+        a, b = (d.astype(object).where(d.notna(), None) for d in (evidence, sliced))
+        pd.testing.assert_frame_equal(a, b)
+
+    def test_as_lists_have_a_fixed_order(self, records, rels):
+        """Fusion names the first AS, so an arbitrary order changes incident keys."""
+        extra = [_rec(5, "192.0.2.0/24", f"4 3 {asn}", peer=f"10.0.1.{i}")
+                 for i, asn in enumerate((9000, 77, 800))]
+        ev = build_prefix_evidence(pd.concat([records, pd.DataFrame(extra)]), 1, rels)
+        row = ev[(ev.prefix == "192.0.2.0/24") & (ev.new_origins.str.len() > 0)].iloc[0]
+        assert row["new_origins"] == ["77", "666", "800", "9000"]
+
     def test_quiet_prefixes_produce_no_rows(self, evidence):
         assert len(evidence) == 1 + 6 + 1
 

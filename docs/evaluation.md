@@ -69,15 +69,16 @@ ranks them better.
 
 ### Full day
 
-Running the improved detection on all 288 files took 3.4 minutes for the
-correlate stage, with a peak of 2.4 GB of memory.
+Running the improved detection on all 288 files takes about 4 minutes for the
+correlate stage (`runs/run_20261224T205557Z.json`). It also completes with
+DuckDB limited to 600 MB of memory.
 
 | Incidents, 3 August | Previous version | Improved version |
 |---|---|---|
 | Critical | 49 | 49 |
-| High | 184 | 207 |
-| Medium | 444 | 623 |
-| Low | 18,842 | 21,855 |
+| High | 184 | 202 |
+| Medium | 444 | 618 |
+| Low | 18,842 | 21,859 |
 
 The new rule flagged 15,862 prefix-minutes, and 95% of them were seen by a single
 peer. In 34%, the surrounding block was announced by AS721. Its pieces were
