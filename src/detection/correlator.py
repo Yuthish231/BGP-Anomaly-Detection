@@ -41,9 +41,13 @@ def _group_key(alert: dict) -> str:
     return f"{t}|{alert['prefix']}"
 
 
-def _summary(t: str, asn, n_prefixes: int, top_prefix: str, peers: int, origins: list[str]) -> str:
+def _summary(t: str, asn, n_prefixes: int, top_prefix: str, peers: int, origins: list[str],
+             subprefix: bool = False) -> str:
     plural = "prefix" if n_prefixes == 1 else "prefixes"
     others = ", ".join(f"AS{o}" for o in origins if o != str(asn))[:80]
+    if t == "hijack" and subprefix:
+        return (f"Possible sub-prefix hijack: AS{asn} began originating {n_prefixes} new {plural} "
+                f"(e.g. {top_prefix}) inside address space announced by {others or 'another AS'}")
     if t == "hijack":
         return (f"Possible prefix hijack: AS{asn} began originating {n_prefixes} {plural} "
                 f"(e.g. {top_prefix}) previously originated by {others or 'another AS'}")
@@ -142,7 +146,8 @@ def correlate(
             "asns": asns[:100],
             "max_peers": int(grp["n_peers"].max()),
             "summary": _summary(t, top["offending_asn"], len(prefixes), top["prefix"],
-                                off_peers, prior or origins),
+                                off_peers, prior or origins,
+                                any(k.startswith("subprefix") for k in top.get("components") or {})),
             "reasons": reasons,
             "example_path": top["example_path"],
             "path_annotation": top["path_annotation"],

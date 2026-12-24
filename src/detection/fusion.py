@@ -41,6 +41,8 @@ WEIGHTS = {
     "hijack_rpki_invalid": 0.90,   # new origin that RPKI says is unauthorised
     "hijack_new_origin":   0.55,   # new origin for an already-routed prefix
     "hijack_related":      0.25,   # new origin is a customer/provider/peer of the old one
+    "subprefix_rpki_invalid": 0.80,  # new block inside another AS's, not authorised by RPKI
+    "subprefix_new_origin":   0.50,  # the same, but RPKI has no record to check
     "rpki_invalid":        0.35,   # wrong-origin invalid, but not new: often a stale ROA
     "route_leak":          0.60,   # new / spiking valley-free violation
     "bogon_path":          0.70,   # private or reserved ASN in a public path
@@ -69,6 +71,8 @@ TYPE_OF = {
     "hijack_rpki_invalid": "hijack",
     "hijack_new_origin": "hijack",
     "hijack_related": "hijack",
+    "subprefix_rpki_invalid": "hijack",
+    "subprefix_new_origin": "hijack",
     "rpki_invalid": "rpki_invalid",
     "route_leak": "route_leak",
     "bogon_path": "bogon_path",
@@ -88,6 +92,19 @@ def visibility(n_peers) -> float:
     if np.isnan(n):
         n = 0.0
     return min(1.0, 0.5 + 0.1 * n)
+
+
+def leak_strength(n_peers, n_prefixes) -> float:
+    """
+    How convincing a route leak is, in [0.6, 1.0].
+
+    A leak is a bulk event, but each leaked prefix often reaches only one
+    collector peer, so peers alone understate it. Prefixes leaked together by
+    a newly appeared leaker corroborate each other: 5 -> 0.6, 100 or more -> 1.0.
+    """
+    n = _num({"n": n_prefixes}, "n")
+    size = 0.6 + 0.4 * float(np.log(n / 5) / np.log(20)) if n >= 5 else 0.0
+    return min(1.0, max(visibility(n_peers), size))
 
 
 def severity_label(score: float) -> str:
@@ -219,16 +236,33 @@ def _score_row(row: dict, rels) -> dict | None:
             actor[k] = culprit
         reasons.append(f"new origin seen by {int(_num(row, 'new_origin_peers'))} peer(s)")
         paths["hijack"] = row.get("hijack_example_path")
+    elif _list(row.get("sub_origins")):
+        culprit = _list(row.get("sub_origins"))[0]
+        holders = str(row.get("cover_origins") or "").split()
+        kind = "subprefix_rpki_invalid" if row.get("sub_rpki_invalid") is True else "subprefix_new_origin"
+        comps[kind] = WEIGHTS[kind] * visibility(row.get("sub_peers"))
+        actor[kind] = culprit
+        prior = holders
+        reasons.append(f"new prefix originated by AS{culprit} inside {row.get('cover_prefix')}, "
+                       f"announced by {', '.join('AS' + h for h in holders)}")
+        reasons.append("RPKI does not authorise this announcement" if kind == "subprefix_rpki_invalid"
+                       else "no RPKI record covers this prefix")
+        reasons.append(f"new prefix seen by {int(_num(row, 'sub_peers'))} peer(s)")
+        paths["hijack"] = row.get("sub_example_path")
     elif invalid:
         comps["rpki_invalid"] = WEIGHTS["rpki_invalid"]
         actor["rpki_invalid"] = sorted(invalid)[0]
         reasons.append(f"origin AS{actor['rpki_invalid']} is RPKI-invalid (wrong origin)")
 
     if new_leakers:
-        comps["route_leak"] = WEIGHTS["route_leak"] * visibility(row.get("new_leak_peers"))
+        comps["route_leak"] = WEIGHTS["route_leak"] * leak_strength(row.get("new_leak_peers"),
+                                                                      row.get("fresh_leak_prefixes"))
         actor["route_leak"] = new_leakers[0]
         reasons.append(f"AS{new_leakers[0]} re-exported the route against valley-free "
                        f"policy (seen by {int(_num(row, 'new_leak_peers'))} peer(s))")
+        n_leaked = int(_num(row, "fresh_leak_prefixes"))
+        if n_leaked:
+            reasons.append(f"AS{new_leakers[0]} leaked {n_leaked} prefixes in this window")
         paths["route_leak"] = row.get("leak_example_path")
 
     if bogons:
@@ -278,11 +312,11 @@ def _score_row(row: dict, rels) -> dict | None:
         "ml_percentile": None if np.isnan(pct) else round(pct, 5),
         "offending_asn": actor.get(top),
         "origins": origins,
-        "prior_origins": prior if new_origins else [],
+        "prior_origins": prior if alert_type == "hijack" or new_origins else [],
         "n_peers": int(max(_num(row, "n_peers"), _num(row, "unique_peer_count"))),
         # Peers that saw the offending route itself, as opposed to every peer
         # that sent any update for the prefix in the window.
-        "offending_peers": int(_num(row, {"hijack": "new_origin_peers",
+        "offending_peers": int(_num(row, {"hijack": "new_origin_peers" if new_origins else "sub_peers",
                                           "route_leak": "new_leak_peers"}.get(alert_type, ""))),
         "reasons": reasons,
         "components": {k: round(v, 4) for k, v in comps.items()},

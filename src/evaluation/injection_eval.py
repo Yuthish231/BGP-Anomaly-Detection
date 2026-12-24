@@ -59,11 +59,14 @@ BUDGETS_PER_HOUR = (100, 1000)
 HYBRID = "Hybrid (all rules)"
 HYBRID_NB = "Hybrid, no private-ASN rule"
 RULES_NB = "Rules only, no private-ASN rule"
+# The system before the sub-prefix rule and leak-size scoring (December 2026),
+# scored on the same events so that the effect of the two can be measured.
+PREVIOUS_NB = "Previous version, no private-ASN rule"
 IFOREST = "Isolation Forest"
 THRESHOLD = "Threshold (p99)"
 EWMA = "EWMA z-score"
-METHODS = [HYBRID, HYBRID_NB, RULES_NB, IFOREST, THRESHOLD, EWMA]
-FUSED = (HYBRID, HYBRID_NB, RULES_NB)
+METHODS = [HYBRID, HYBRID_NB, PREVIOUS_NB, RULES_NB, IFOREST, THRESHOLD, EWMA]
+FUSED = (HYBRID, HYBRID_NB, PREVIOUS_NB, RULES_NB)
 
 # Alert types that name the injected event correctly.
 CORRECT_TYPE = {
@@ -151,9 +154,13 @@ def run_chain(files: list[Path], work: Path, rels, rpki) -> dict:
 
     ev_nb = evidence.copy()
     ev_nb["bogon_asns"] = [[] for _ in range(len(ev_nb))]
+    ev_prev = ev_nb.copy()
+    ev_prev["sub_origins"] = [[] for _ in range(len(ev_prev))]
+    ev_prev["fresh_leak_prefixes"] = 0
     fused = {
         HYBRID: fuse(evidence, ml, rels, min_score=0.0),
         HYBRID_NB: fuse(ev_nb, ml, rels, min_score=0.0),
+        PREVIOUS_NB: fuse(ev_prev, ml, rels, min_score=0.0),
         # Outage and flapping rules read feature columns carried by the ML
         # rows, so the rows stay and only the ML percentile is blanked.
         RULES_NB: fuse(ev_nb, ml.assign(ml_percentile=np.nan), rels, min_score=0.0),
@@ -177,11 +184,13 @@ def run_chain(files: list[Path], work: Path, rels, rpki) -> dict:
                               on=KEY, how="outer")
     scores = scores.fillna({m: 0.0 for m in METHODS})
 
-    alerts_nb = fused[HYBRID_NB]
-    alerts_nb = alerts_nb[alerts_nb["severity_score"] >= THRESHOLDS["low"]]
-    incidents, _ = correlate(alerts_nb.reset_index(drop=True))
-    return {"scores": scores, "collector": collector, "fused": fused,
-            "incidents": incidents["severity"].value_counts().to_dict() if len(incidents) else {}}
+    incidents = {}
+    for name in (HYBRID_NB, PREVIOUS_NB):
+        a = fused[name]
+        inc, _ = correlate(a[a["severity_score"] >= THRESHOLDS["low"]].reset_index(drop=True))
+        for sev, n in (inc["severity"].value_counts().items() if len(inc) else ()):
+            incidents[f"{name}|{sev}"] = int(n)
+    return {"scores": scores, "collector": collector, "fused": fused, "incidents": incidents}
 
 
 def pick_leak(rels, sample: pd.DataFrame, rng: np.random.Generator) -> dict:
@@ -340,7 +349,7 @@ def summarise(slices: list[dict]) -> dict:
         "overall": {op: _rate(e["detected"][op] for e in prefix_events) for op in ops},
         "by_type": {t: {op: _rate(e["detected"][op] for e in prefix_events if e["type"] == t)
                         for op in ops} for t in types},
-        "by_size": {t: {z: {op: _rate(e["detected"][op] for e in es) for op in ops if op.startswith("Hybrid")}
+        "by_size": {t: {z: {op: _rate(e["detected"][op] for e in es) for op in ops if op.startswith(("Hybrid", "Previous"))}
                         for z, es in by_size(t).items()} for t in types},
         "type_named_correctly": {t: _rate(e["alert_type"] in CORRECT_TYPE[t] for e in found if e["type"] == t)
                                  for t in types},
@@ -359,13 +368,14 @@ def summarise(slices: list[dict]) -> dict:
                                        for k in slices[0]["background_alerts_per_hour"]},
         "background_incidents_per_hour": {
             k: round(float(np.mean([s["background_incidents_per_hour"].get(k, 0.0) for s in slices])), 1)
-            for k in ("critical", "high", "medium", "low")},
+            for k in (f"{m}|{sev}" for m in (HYBRID_NB, PREVIOUS_NB)
+                      for sev in ("critical", "high", "medium", "low"))},
     }
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Evaluate detection on injected events.")
-    ap.add_argument("--hours", default="0,5,10,15,20", help="Start hour (UTC) of each slice.")
+    ap.add_argument("--hours", default="0,5,10,15,20", help="Start (UTC) of each slice, as H or HH:MM.")
     ap.add_argument("--files", type=int, default=30, help="5-minute files per slice (30 = 2.5 h).")
     ap.add_argument("--seed", type=int, default=1, help="Seed of the first slice; later slices add 1.")
     ap.add_argument("--quick", action="store_true", help="One event per type; checks the script only.")
@@ -389,12 +399,14 @@ def main() -> None:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     root = DATA_RESULTS_DIR / "evaluation" / stamp
     slices = []
-    for i, hour in enumerate(int(h) for h in args.hours.split(",")):
-        start = next(j for j, f in enumerate(files) if f.name.split(".")[2][:4] >= f"{hour:02d}00")
+    for i, at in enumerate(args.hours.split(",")):
+        hour, _, minute = at.strip().partition(":")
+        at = f"{int(hour):02d}{minute or '00'}"
+        start = next(j for j, f in enumerate(files) if f.name.split(".")[2][:4] >= at)
         chunk = files[start:start + args.files]
-        work = root / f"h{hour:02d}"
+        work = root / f"h{at}"
         slices.append(evaluate_slice(chunk, args.seed + i, work, rels, rpki, suite))
-        print(f"  slice {hour:02d}:00 done in {slices[-1]['seconds']:.0f}s", flush=True)
+        print(f"  slice {at} done in {slices[-1]['seconds']:.0f}s", flush=True)
         if not args.keep:
             shutil.rmtree(work, ignore_errors=True)
 

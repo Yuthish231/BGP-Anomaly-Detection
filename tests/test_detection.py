@@ -5,7 +5,7 @@ import pytest
 
 from src.detection.correlator import correlate
 from src.detection.evidence import build_prefix_evidence
-from src.detection.fusion import fuse, severity_label, visibility
+from src.detection.fusion import fuse, leak_strength, severity_label, visibility
 from src.enrichment.as_relationships import ASRelationships, is_bogon_asn
 
 # Topology: 1 and 3 are providers of 2; 1 is the provider of origin 10;
@@ -115,6 +115,74 @@ class TestEvidence:
         df = pd.DataFrame([_rec(0, "192.0.2.0/24", "", utype="W"),
                            _rec(3, "192.0.2.0/24", "4 3 1 10")])
         assert build_prefix_evidence(df, 1, rels).empty
+
+
+def _sub_records(origin="666", path="4 3 666"):
+    """AS10 announces 192.0.0.0/16 throughout; a new /24 inside it appears late."""
+    rows = [_rec(m, "192.0.0.0/16", "4 3 1 10") for m in range(20)]
+    rows += [_rec(12, "192.0.2.0/24", path, peer=f"10.0.0.{i}") for i in range(5)]
+    return pd.DataFrame(rows)
+
+
+class LengthRPKI:
+    """A ROA for the block without permission for smaller pieces."""
+    def validate_detailed(self, prefix, origin):
+        if prefix.endswith("/16"):
+            return "valid", None
+        return ("invalid", "invalid-length")
+
+
+class TestSubprefixHijack:
+    def test_new_piece_of_anothers_block_is_flagged(self, rels):
+        a = fuse(build_prefix_evidence(_sub_records(), 1, rels), None, rels)
+        assert len(a) == 1
+        a = a.iloc[0]
+        assert (a.alert_type, a.offending_asn, a.prior_origins) == ("hijack", "666", ["10"])
+        assert a.components == {"subprefix_new_origin": pytest.approx(0.50)}
+        assert a.offending_peers == 5
+
+    def test_rpki_violation_raises_the_score_even_when_only_the_length_is_wrong(self, rels):
+        a = fuse(build_prefix_evidence(_sub_records(), 1, rels, LengthRPKI()), None, rels).iloc[0]
+        assert a.components == {"subprefix_rpki_invalid": pytest.approx(0.80)}
+
+    def test_rpki_authorised_piece_is_ignored(self, rels):
+        class Valid:
+            def validate_detailed(self, prefix, origin):
+                return "valid", None
+        assert build_prefix_evidence(_sub_records(), 1, rels, Valid()).empty
+
+    def test_owner_splitting_its_own_block_is_ignored(self, rels):
+        assert build_prefix_evidence(_sub_records(path="4 3 1 10"), 1, rels).empty
+
+    def test_customer_of_the_holder_is_ignored(self):
+        r = ASRelationships([*EDGES, (10, 666, -1)])
+        assert build_prefix_evidence(_sub_records(), 1, r).empty
+
+    def test_prefix_from_the_warm_up_is_ignored(self, rels):
+        df = _sub_records()
+        early = _rec(0, "192.0.2.0/24", "4 3 666")
+        assert build_prefix_evidence(pd.concat([df, pd.DataFrame([early])]), 1, rels).empty
+
+    def test_ipv6(self, rels):
+        rows = [_rec(m, "2001:db8::/32", "4 3 1 10") for m in range(20)]
+        rows.append(_rec(12, "2001:db8:1::/48", "4 3 666"))
+        ev = build_prefix_evidence(pd.DataFrame(rows), 1, rels)
+        assert ev.iloc[0]["cover_prefix"] == "2001:db8::/32"
+
+    def test_incident_summary_names_the_block_holder(self, rels):
+        inc, _ = correlate(fuse(build_prefix_evidence(_sub_records(), 1, rels), None, rels))
+        assert inc.iloc[0]["summary"].startswith("Possible sub-prefix hijack: AS666")
+        assert "AS10" in inc.iloc[0]["summary"]
+
+
+def test_leak_strength_grows_with_size_but_not_below_visibility():
+    assert leak_strength(1, 0) == pytest.approx(0.6)       # chronic leaker: size unknown
+    assert leak_strength(1, 5) == pytest.approx(0.6)
+    assert leak_strength(1, 100) == pytest.approx(1.0)
+    assert leak_strength(1, 10_000) == 1.0
+    assert leak_strength(10, 5) == 1.0
+    assert leak_strength(1, 10) < leak_strength(1, 50)
+    assert leak_strength(1, float("nan")) == pytest.approx(0.6)
 
 
 class TestFusionAndCorrelation:

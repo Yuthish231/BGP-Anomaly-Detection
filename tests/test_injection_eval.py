@@ -6,7 +6,7 @@ import pandas as pd
 from src.enrichment.as_relationships import ASRelationships
 from src.evaluation.injection import inject_into_files
 from src.evaluation.injection_eval import (
-    coverage, event_suite, pick_leak, summarise, top_k_mask, wilson, METHODS,
+    HYBRID_NB, coverage, event_suite, pick_leak, summarise, top_k_mask, wilson, METHODS,
 )
 from src.labeling.synthetic import AnomalyInjector
 
@@ -70,7 +70,7 @@ def test_summary_counts_detected_events():
            "alert_type": "hijack"} for hit in (True, True, False, False)]
     s = summarise([{"events": ev, "average_precision": dict.fromkeys(METHODS, 0.1),
                     "average_precision_by_type": {"x": 0.1}, "prevalence": 0.01,
-                    "background_alerts_per_hour": {op: 5.0}, "background_incidents_per_hour": {"low": 2.0}}])
+                    "background_alerts_per_hour": {op: 5.0}, "background_incidents_per_hour": {f"{HYBRID_NB}|low": 2.0}}])
     assert s["overall"][op]["detected"] == 2 and s["overall"][op]["rate"] == 0.5
     assert s["type_named_correctly"]["hijack"]["events"] == 2
 
