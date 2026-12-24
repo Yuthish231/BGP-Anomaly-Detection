@@ -9,8 +9,8 @@
 |---|---|
 | **Title** | AI-Based BGP Route Anomaly Detection Using Machine Learning |
 | **Type** | MSc Cyber Security capstone |
-| **Root** | `C:\Desktop_Items\Study\Sem9\Capstone\bgp-anomaly-detection\` |
-| **Last updated** | 2026-10-18 |
+| **Root** | The repository root (moved to a new laptop in December 2026) |
+| **Last updated** | 2026-12-25 |
 | **Tests** | 86 passing (`pytest -m "not integration"`) |
 | **Python** | 3.12.10, venv at `.\venv\` |
 
@@ -40,6 +40,8 @@ actually been *built*, where it deviates from the plan, and why.
 5. **2026-10-18:** the pipeline now runs a FULL DAY (2026-08-03, 102M updates)
    end to end in bounded memory, and the dashboard serves it. The live RIS
    feed has been exercised. See section 4c.
+6. **2026-12-25:** set up on a new laptop and made compatible with DuckDB 2.x.
+   See section 4d.
 
 ---
 
@@ -338,6 +340,24 @@ rrc00 in 120 s (~2,150/s); HST learning (needs ~250 windows before alerting).
 **Known noise:** 16,545 of 19,519 incidents are low-severity ML-only, keyed
 per prefix. The dashboard's highest-severity views are unaffected; reducing
 this (e.g. group ML-only by time, or raise the ML floor) is a refinement.
+
+---
+
+## 4d. New laptop and DuckDB 2.x (2026-12-25)
+
+1. **DuckDB 2.x** (tested with 2.0.1) removed two things the code used: the
+   `x -> ...` lambda syntax (`src/features/extractor.py`, now `lambda x: ...`,
+   which needs DuckDB >= 1.3) and `fetchone()` on relations
+   (`src/pipeline.py`, now `duckdb.execute`). Features for the first two files
+   of 2026-08-03 are identical to the October output on every column.
+2. **Live page** listed stream incidents only if they were among the 20 newest
+   of all incidents, so a replay showed none once a full day was loaded.
+   `/api/incidents` now takes `source=batch|stream`.
+3. **Not transferred:** the raw MRT files (`data/raw/`), `venv/` and
+   `node_modules/`. Parsed and cleaned Parquet, features, results and the
+   database are present. Recreate the environment with
+   `py -V:3.12 -m venv venv` and `pip install -r requirements.txt`. Re-parsing
+   needs a fresh download.
 
 ---
 

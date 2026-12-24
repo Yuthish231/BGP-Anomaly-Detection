@@ -111,3 +111,6 @@ desktop.ini
 # produced a result. Negations must come after the ignore rules above.
 !data/raw/**/manifest.jsonl
 !data/processed/cleaning_report.json
+
+# Claude Code local settings (machine-specific)
+.claude/
