@@ -11,7 +11,7 @@
 | **Type** | MSc Cyber Security capstone |
 | **Root** | The repository root (moved to a new laptop in December 2026) |
 | **Last updated** | 2026-12-25 |
-| **Tests** | 109 passing (`pytest -m "not integration"`) |
+| **Tests** | 121 passing (`pytest -m "not integration"`) |
 | **Python** | 3.12.10, venv at `.\venv\` |
 
 ---
@@ -97,7 +97,7 @@ RIPE RIS / RouteViews archives          RIPE RIS Live (WebSocket)
 | 4 — ML baseline & evaluation | In progress | **Full day processed (1,439 windows, 10.5M prefix-windows).** Injected events and the 2021 Facebook outage tested 2026-12-25 (`docs/evaluation.md`) |
 | 5 — Real-time detection | Not started | **Complete.** Replay verified; live RIS feed verified 2026-10-17 (258k updates in 120 s) |
 | 6 — Backend / DB / dashboard | Not started | **Complete (2026-10-05).** SQLAlchemy (SQLite/Postgres), FastAPI, React dashboard, triage |
-| 7 — Testing & documentation | Not started | 109 tests; `docs/UPDATES.md`; dissertation write-up not begun |
+| 7 — Testing & documentation | Not started | 121 tests; `docs/UPDATES.md`; dissertation write-up not begun |
 
 **Bottom line:** the system works end to end on a full day of real data.
 What is missing is reliable outage detection, more real incidents and the write-up.
@@ -487,14 +487,13 @@ absolute number is low and 30 minutes of data cannot support a conclusion.
 
 ## 7. Next actions, in priority order
 
-### PRIORITY 1 — redesign outage detection
-The unchanged system was tested on the 2021 Facebook outage and largely missed
-it: 15 of 47 lost prefixes got a low outage alert, none medium, and Facebook was
-not named (`docs/evaluation.md`). The rule (withdrawal ratio >= 0.9 per minute)
-cannot fire during path hunting. Needed: per-prefix peer state, grouping by last
-known origin, score by prefixes lost together. **Do not validate the new rule on
-the Facebook event alone**; it was designed from it. Data is in
-`data/events/facebook_outage_2021/` (local only).
+### PRIORITY 1 — test the new outage detector on other outages
+`src/detection/outage.py` replaced the withdrawal-ratio rule, which missed the
+2021 Facebook outage. It was **designed from that event**, so the event proves
+nothing about it. Test it unchanged on other outages, for example Rogers (AS812,
+2022-07-08, about 08:45 UTC) and Optus (AS4804, 2023-11-07, about 17:05 UTC),
+and verify both from the raw records with `src/evaluation/outage_eval.py`. The
+dashboard database does not contain its results yet.
 
 ### PRIORITY 1b — reduce the noise of the sub-prefix rule
 The rule (`_subprefix_verdicts` in `evidence.py`) and leak-size scoring
@@ -571,7 +570,7 @@ uvicorn backend.main:app --port 8000                   # UI at /, docs at /docs
 npm --prefix frontend run dev                          # UI dev server :5173
 
 # --- tests -------------------------------------------------------------
-python -m pytest tests/ -v -m "not integration"        # 109 tests
+python -m pytest tests/ -v -m "not integration"        # 121 tests
 ```
 
 ---
@@ -601,6 +600,7 @@ src/
   enrichment/as_relationships.py CAIDA relationships, valley-free, bogon ASN.
   detection/evidence.py          Rule evidence per (window, prefix), DuckDB.
   detection/fusion.py            Noisy-OR scoring, severity, alert types.
+  detection/outage.py            Outages from per-peer reachability.
   detection/correlator.py        Alerts -> incidents.
   storage/db.py, publish.py      SQLAlchemy models; results -> DB.
   evaluation/metrics.py          Evaluation utilities.
@@ -692,7 +692,7 @@ Explain implementation decisions; skip basic networking exposition.
 ## 12. Known gaps and honest limitations
 
 **Gaps in the build:**
-- Outage detection largely missed the one real outage tested (Facebook 2021).
+- The outage detector has only been run on the event it was designed from.
 - No real hijack or leak tested yet.
 - `Dockerfile.backend` image build not tested.
 - No RIB-dump seeding, so novelty checks have a warm-up false-positive tail.

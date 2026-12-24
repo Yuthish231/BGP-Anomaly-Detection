@@ -5,7 +5,8 @@ Two rounds on injected events and one real outage, all on 25 December 2026.
 **In short:** two improvements doubled the detection of injected events at
 medium severity or higher, from 23% to 46%. On its first real event, the 2021
 Facebook outage, the system raised only low alerts on a third of the affected
-prefixes and did not name Facebook. The outage rule needs to be redesigned.
+prefixes and did not name Facebook. A new outage detector has been built from
+that event but not yet tested on another one.
 
 The injected events use data from collector rrc00, 3 August 2026.
 
@@ -58,13 +59,32 @@ so this is not counted as a detection.
 The injected outages contain no path hunting, so they could not reveal the first
 problem. The outage results in the rounds below are therefore too optimistic.
 
-## What to change
+## The new outage detector
 
-Track, for each prefix, how many peers still have a route. Report an outage when
-most of them lose it within a few minutes, group by the last known origin, and
-score by the number of that network's prefixes lost together. Because this
-design comes from studying the Facebook event, it must be tested on **other**
-outages, and injected outages should include path hunting.
+`src/detection/outage.py` follows what each peer can still reach instead of
+counting messages. A prefix is lost when at least 80% of the peers heard from,
+and at least half of all peers with a full table, withdraw it within 10 minutes.
+Losses are attributed to the network that announced the prefix, counted together
+and compared with that network's own earlier losses.
+
+| Facebook outage | Old rule | New detector |
+|---|---|---|
+| Lost prefixes with an outage alert | 15 of 47 | 46 of 47 |
+| At medium severity or higher | 0 | 44 |
+| Facebook named | No | Yes |
+| Rank of the incident | 2,094 of 3,764 | 35 of 4,278 |
+| First outage alert | 15:47 | 15:46 |
+
+**This is not a test of the detector.** It was designed from this event, so it was
+expected to find it. It still has to be tested on other outages.
+
+**Cost.** On 3 August 2026 it reports 1,731 outage incidents: 9 critical, 116
+high, 261 medium and 1,345 low. These are real losses of reachability, but many
+will be planned maintenance.
+
+**Known limit.** Networks that drop and restore routes all day, such as large
+hosting providers, need a much larger outage to stand out. In a check with three
+injected outages, one of 40 prefixes in AS20473 was missed for this reason.
 
 ## Reproducing it
 
@@ -283,8 +303,8 @@ flapping and outage events reached medium severity only with its contribution.
 
 # What to do next
 
-1. Redesign outage detection as described above, test it on other real outages,
-   then test documented hijacks and leaks.
+1. Test the new outage detector on other real outages, then test documented
+   hijacks and leaks.
 2. Reduce false alerts from the sub-prefix rule: treat networks of the same
    organisation as related (CAIDA publishes such a list), and load a full
    routing table at the start of a run so that quiet prefixes are not mistaken

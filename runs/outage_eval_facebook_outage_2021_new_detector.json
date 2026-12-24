@@ -1,0 +1,382 @@
+{
+ "event": "facebook_outage_2021",
+ "start": "2021-10-04 15:39:00+00:00",
+ "check_minutes": 30,
+ "down_share": 0.8,
+ "files": [
+  "updates.20211004.1230_clean.parquet",
+  "updates.20211004.1725_clean.parquet"
+ ],
+ "down_prefixes": 47,
+ "first_withdrawal": "2021-10-04 15:40:31+00:00",
+ "prefixes_alerted": 46,
+ "medium_or_higher": 44,
+ "high_or_higher": 25,
+ "first_alert": "2021-10-04 15:41:00+00:00",
+ "alert_types": {
+  "outage": 46,
+  "route_leak": 1
+ },
+ "incidents_total": 4278,
+ "incidents_holding_alerts": [
+  {
+   "rank": 35,
+   "type": "outage",
+   "severity": "high",
+   "start": "2021-10-04 15:46:00+00:00",
+   "end": "2021-10-04 16:01:00+00:00",
+   "prefixes": 46,
+   "alerts_on_down_prefixes": 46,
+   "names_victim": true
+  },
+  {
+   "rank": 40,
+   "type": "route_leak",
+   "severity": "high",
+   "start": "2021-10-04 12:33:00+00:00",
+   "end": "2021-10-04 17:04:00+00:00",
+   "prefixes": 1274,
+   "alerts_on_down_prefixes": 1,
+   "names_victim": false
+  }
+ ],
+ "collector_windows_flagged": [
+  "2021-10-04 16:02:00+00:00",
+  "2021-10-04 16:03:00+00:00",
+  "2021-10-04 16:04:00+00:00",
+  "2021-10-04 16:05:00+00:00",
+  "2021-10-04 16:06:00+00:00",
+  "2021-10-04 16:07:00+00:00"
+ ],
+ "prefixes": [
+  {
+   "prefix": "129.134.30.0/23",
+   "peers": "63",
+   "peers_down": "63",
+   "first_withdrawal": "2021-10-04 15:42:17+00:00",
+   "median_withdrawal": "2021-10-04 15:45:29.000+00:00"
+  },
+  {
+   "prefix": "185.89.218.0/23",
+   "peers": "63",
+   "peers_down": "60",
+   "first_withdrawal": "2021-10-04 15:42:26+00:00",
+   "median_withdrawal": "2021-10-04 15:44:43.000+00:00"
+  },
+  {
+   "prefix": "2a03:2880:f0fc::/47",
+   "peers": "59",
+   "peers_down": "59",
+   "first_withdrawal": "2021-10-04 15:43:40+00:00",
+   "median_withdrawal": "2021-10-04 15:45:19.000+00:00"
+  },
+  {
+   "prefix": "2a03:2880:f1fc::/47",
+   "peers": "59",
+   "peers_down": "59",
+   "first_withdrawal": "2021-10-04 15:42:49+00:00",
+   "median_withdrawal": "2021-10-04 15:44:50.000+00:00"
+  },
+  {
+   "prefix": "69.171.250.0/24",
+   "peers": "61",
+   "peers_down": "59",
+   "first_withdrawal": "2021-10-04 15:41:59+00:00",
+   "median_withdrawal": "2021-10-04 15:44:43.000+00:00"
+  },
+  {
+   "prefix": "129.134.25.0/24",
+   "peers": "60",
+   "peers_down": "57",
+   "first_withdrawal": "2021-10-04 15:40:39+00:00",
+   "median_withdrawal": "2021-10-04 15:44:26.000+00:00"
+  },
+  {
+   "prefix": "129.134.71.0/24",
+   "peers": "57",
+   "peers_down": "57",
+   "first_withdrawal": "2021-10-04 15:51:07+00:00",
+   "median_withdrawal": "2021-10-04 15:52:27.000+00:00"
+  },
+  {
+   "prefix": "129.134.72.0/24",
+   "peers": "57",
+   "peers_down": "57",
+   "first_withdrawal": "2021-10-04 15:50:46+00:00",
+   "median_withdrawal": "2021-10-04 15:52:31.000+00:00"
+  },
+  {
+   "prefix": "129.134.73.0/24",
+   "peers": "57",
+   "peers_down": "57",
+   "first_withdrawal": "2021-10-04 15:50:46+00:00",
+   "median_withdrawal": "2021-10-04 15:52:31.000+00:00"
+  },
+  {
+   "prefix": "129.134.74.0/24",
+   "peers": "57",
+   "peers_down": "57",
+   "first_withdrawal": "2021-10-04 15:50:52+00:00",
+   "median_withdrawal": "2021-10-04 15:52:22.000+00:00"
+  },
+  {
+   "prefix": "129.134.76.0/24",
+   "peers": "57",
+   "peers_down": "57",
+   "first_withdrawal": "2021-10-04 15:50:55+00:00",
+   "median_withdrawal": "2021-10-04 15:52:34.000+00:00"
+  },
+  {
+   "prefix": "2a03:2880:f0fc::/48",
+   "peers": "57",
+   "peers_down": "57",
+   "first_withdrawal": "2021-10-04 15:42:38+00:00",
+   "median_withdrawal": "2021-10-04 15:44:19.000+00:00"
+  },
+  {
+   "prefix": "2a03:2880:f1fc::/48",
+   "peers": "57",
+   "peers_down": "57",
+   "first_withdrawal": "2021-10-04 15:42:31+00:00",
+   "median_withdrawal": "2021-10-04 15:44:53.000+00:00"
+  },
+  {
+   "prefix": "2a03:2880:ff08::/48",
+   "peers": "58",
+   "peers_down": "57",
+   "first_withdrawal": "2021-10-04 15:42:00+00:00",
+   "median_withdrawal": "2021-10-04 15:44:26.000+00:00"
+  },
+  {
+   "prefix": "2a03:2880:ff09::/48",
+   "peers": "58",
+   "peers_down": "57",
+   "first_withdrawal": "2021-10-04 15:40:35+00:00",
+   "median_withdrawal": "2021-10-04 15:44:05.000+00:00"
+  },
+  {
+   "prefix": "2a03:2880:ff0a::/48",
+   "peers": "58",
+   "peers_down": "57",
+   "first_withdrawal": "2021-10-04 15:40:31+00:00",
+   "median_withdrawal": "2021-10-04 15:43:49.500+00:00"
+  },
+  {
+   "prefix": "2a03:2881:4001::/48",
+   "peers": "57",
+   "peers_down": "57",
+   "first_withdrawal": "2021-10-04 15:50:43+00:00",
+   "median_withdrawal": "2021-10-04 15:51:55.000+00:00"
+  },
+  {
+   "prefix": "2a03:2881:4009::/48",
+   "peers": "57",
+   "peers_down": "57",
+   "first_withdrawal": "2021-10-04 15:50:59+00:00",
+   "median_withdrawal": "2021-10-04 15:52:21.000+00:00"
+  },
+  {
+   "prefix": "129.134.26.0/24",
+   "peers": "59",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:41:00+00:00",
+   "median_withdrawal": "2021-10-04 15:43:58.000+00:00"
+  },
+  {
+   "prefix": "129.134.27.0/24",
+   "peers": "60",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:40:36+00:00",
+   "median_withdrawal": "2021-10-04 15:44:12.000+00:00"
+  },
+  {
+   "prefix": "129.134.30.0/24",
+   "peers": "62",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:42:16+00:00",
+   "median_withdrawal": "2021-10-04 15:44:42.000+00:00"
+  },
+  {
+   "prefix": "129.134.66.0/24",
+   "peers": "57",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:50:57+00:00",
+   "median_withdrawal": "2021-10-04 15:52:44.500+00:00"
+  },
+  {
+   "prefix": "129.134.75.0/24",
+   "peers": "57",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:50:45+00:00",
+   "median_withdrawal": "2021-10-04 15:52:22.000+00:00"
+  },
+  {
+   "prefix": "129.134.79.0/24",
+   "peers": "57",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:50:55+00:00",
+   "median_withdrawal": "2021-10-04 15:52:07.500+00:00"
+  },
+  {
+   "prefix": "185.89.219.0/24",
+   "peers": "61",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:42:30+00:00",
+   "median_withdrawal": "2021-10-04 15:44:29.000+00:00"
+  },
+  {
+   "prefix": "2a03:2880:f0fd::/48",
+   "peers": "56",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:42:38+00:00",
+   "median_withdrawal": "2021-10-04 15:44:19.000+00:00"
+  },
+  {
+   "prefix": "2a03:2880:f0ff::/48",
+   "peers": "56",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:42:06+00:00",
+   "median_withdrawal": "2021-10-04 15:44:14.500+00:00"
+  },
+  {
+   "prefix": "2a03:2880:f1fd::/48",
+   "peers": "58",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:42:37+00:00",
+   "median_withdrawal": "2021-10-04 15:44:13.500+00:00"
+  },
+  {
+   "prefix": "2a03:2880:f1ff::/48",
+   "peers": "56",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:42:06+00:00",
+   "median_withdrawal": "2021-10-04 15:44:14.500+00:00"
+  },
+  {
+   "prefix": "2a03:2880:f2ff::/48",
+   "peers": "56",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:42:06+00:00",
+   "median_withdrawal": "2021-10-04 15:44:14.500+00:00"
+  },
+  {
+   "prefix": "2a03:2880:ff0c::/48",
+   "peers": "58",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:41:47+00:00",
+   "median_withdrawal": "2021-10-04 15:43:31.000+00:00"
+  },
+  {
+   "prefix": "2a03:2881:4000::/48",
+   "peers": "57",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:50:57+00:00",
+   "median_withdrawal": "2021-10-04 15:52:35.000+00:00"
+  },
+  {
+   "prefix": "2a03:2881:4002::/48",
+   "peers": "57",
+   "peers_down": "56",
+   "first_withdrawal": "2021-10-04 15:50:58+00:00",
+   "median_withdrawal": "2021-10-04 15:52:18.000+00:00"
+  },
+  {
+   "prefix": "129.134.31.0/24",
+   "peers": "58",
+   "peers_down": "55",
+   "first_withdrawal": "2021-10-04 15:42:38+00:00",
+   "median_withdrawal": "2021-10-04 15:44:46.500+00:00"
+  },
+  {
+   "prefix": "129.134.65.0/24",
+   "peers": "57",
+   "peers_down": "55",
+   "first_withdrawal": "2021-10-04 15:50:53+00:00",
+   "median_withdrawal": "2021-10-04 15:52:28.000+00:00"
+  },
+  {
+   "prefix": "129.134.69.0/24",
+   "peers": "57",
+   "peers_down": "55",
+   "first_withdrawal": "2021-10-04 15:51:07+00:00",
+   "median_withdrawal": "2021-10-04 15:52:06.000+00:00"
+  },
+  {
+   "prefix": "129.134.70.0/24",
+   "peers": "57",
+   "peers_down": "55",
+   "first_withdrawal": "2021-10-04 15:50:53+00:00",
+   "median_withdrawal": "2021-10-04 15:52:29.000+00:00"
+  },
+  {
+   "prefix": "157.240.207.0/24",
+   "peers": "57",
+   "peers_down": "55",
+   "first_withdrawal": "2021-10-04 15:41:20+00:00",
+   "median_withdrawal": "2021-10-04 15:42:57.000+00:00"
+  },
+  {
+   "prefix": "185.89.218.0/24",
+   "peers": "58",
+   "peers_down": "55",
+   "first_withdrawal": "2021-10-04 15:42:29+00:00",
+   "median_withdrawal": "2021-10-04 15:44:46.500+00:00"
+  },
+  {
+   "prefix": "2a03:2880:ff0b::/48",
+   "peers": "58",
+   "peers_down": "55",
+   "first_withdrawal": "2021-10-04 15:40:33+00:00",
+   "median_withdrawal": "2021-10-04 15:43:11.500+00:00"
+  },
+  {
+   "prefix": "2a03:2881:4004::/48",
+   "peers": "57",
+   "peers_down": "55",
+   "first_withdrawal": "2021-10-04 15:50:52+00:00",
+   "median_withdrawal": "2021-10-04 15:52:26.000+00:00"
+  },
+  {
+   "prefix": "2a03:2881:4006::/48",
+   "peers": "57",
+   "peers_down": "55",
+   "first_withdrawal": "2021-10-04 15:50:46+00:00",
+   "median_withdrawal": "2021-10-04 15:52:19.000+00:00"
+  },
+  {
+   "prefix": "2a03:2881:4007::/48",
+   "peers": "57",
+   "peers_down": "55",
+   "first_withdrawal": "2021-10-04 15:50:56+00:00",
+   "median_withdrawal": "2021-10-04 15:52:29.000+00:00"
+  },
+  {
+   "prefix": "129.134.28.0/24",
+   "peers": "59",
+   "peers_down": "53",
+   "first_withdrawal": "2021-10-04 15:40:34+00:00",
+   "median_withdrawal": "2021-10-04 15:43:33.000+00:00"
+  },
+  {
+   "prefix": "129.134.29.0/24",
+   "peers": "57",
+   "peers_down": "53",
+   "first_withdrawal": "2021-10-04 15:41:30+00:00",
+   "median_withdrawal": "2021-10-04 15:43:58.000+00:00"
+  },
+  {
+   "prefix": "129.134.67.0/24",
+   "peers": "57",
+   "peers_down": "53",
+   "first_withdrawal": "2021-10-04 15:50:42+00:00",
+   "median_withdrawal": "2021-10-04 15:52:01.000+00:00"
+  },
+  {
+   "prefix": "129.134.68.0/24",
+   "peers": "57",
+   "peers_down": "53",
+   "first_withdrawal": "2021-10-04 15:50:43+00:00",
+   "median_withdrawal": "2021-10-04 15:52:04.500+00:00"
+  }
+ ]
+}

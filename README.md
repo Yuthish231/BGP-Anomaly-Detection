@@ -91,7 +91,7 @@ BGP Data Sources (RIPE RIS / RouteViews)
 | Backend API | FastAPI + Uvicorn |
 | Database | SQLAlchemy 2 — SQLite by default, PostgreSQL via `DATABASE_URL` |
 | Frontend | React 19 + Vite 6 + Tailwind CSS 4 |
-| Testing | pytest (109 tests) |
+| Testing | pytest (121 tests) |
 
 ---
 
@@ -194,7 +194,8 @@ python -m src.models.isolation_forest
 - [x] Real-time detection path (replay verified; live RIS feed not yet run)
 - [x] 24h dataset and evaluation on injected events ([`docs/evaluation.md`](docs/evaluation.md))
 - [x] First real incident tested: 2021 Facebook outage, largely missed (see the evaluation)
-- [ ] Outage detection redesign, then more real incidents
+- [x] New outage detector, built from that event
+- [ ] Test it on other outages, then on real hijacks and leaks
 - [ ] Validation against documented real incidents
 
 ---
