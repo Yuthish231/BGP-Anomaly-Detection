@@ -204,7 +204,7 @@ derived AS (
         CASE WHEN len(path_arr) = 0 THEN 0 ELSE
             len(list_filter(
                 range(1, len(path_arr) + 1),
-                i -> i = 1 OR path_arr[i] <> path_arr[i - 1]
+                lambda i: i = 1 OR path_arr[i] <> path_arr[i - 1]
             ))
         END                                       AS dedup_len
     FROM base
@@ -371,7 +371,7 @@ WITH path_first AS (
 ),
 edges AS (
     SELECT fw, unnest(list_transform(
-               range(1, len(p)), i -> p[i] || '>' || p[i + 1])) AS edge
+               range(1, len(p)), lambda i: p[i] || '>' || p[i + 1])) AS edge
     FROM (SELECT fw, str_split(as_path, ' ') AS p FROM path_first)
     WHERE len(p) >= 2
 )

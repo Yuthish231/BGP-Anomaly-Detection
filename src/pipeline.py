@@ -386,7 +386,7 @@ class Pipeline:
 
         import duckdb
         from src import duckdb_util
-        first_ts = duckdb.sql(
+        first_ts = duckdb.execute(
             f"SELECT min(timestamp) FROM {duckdb_util.parquet_relation(source)}"
         ).fetchone()[0]
         date = pd.Timestamp(first_ts).strftime("%Y-%m-%d")
