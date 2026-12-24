@@ -267,7 +267,9 @@ KNOWN_BGP_EVENTS: dict[str, dict] = {
         "notes": (
             "The best available test of the withdrawal features — and precisely "
             "the class of event the original parser could not have detected at "
-            "all, since it dropped every withdrawal."
+            "all, since it dropped every withdrawal. Start checked against rrc00 "
+            "on 2026-12-25: withdrawals of AS32934 prefixes begin at 15:40. The "
+            "end time has not been checked. See docs/evaluation.md."
         ),
     },
 

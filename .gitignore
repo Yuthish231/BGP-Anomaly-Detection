@@ -121,3 +121,6 @@ desktop.ini
 
 # Working files of the injection evaluation (results go to runs/)
 data/results/evaluation/
+
+# Data of documented incidents, one folder each (re-downloadable)
+data/events/

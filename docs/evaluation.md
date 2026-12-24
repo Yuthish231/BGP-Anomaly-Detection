@@ -1,11 +1,83 @@
-# Evaluation: injected events
+# Evaluation
 
-Two rounds, both on 25 December 2026. Data: collector rrc00, 3 August 2026.
+Two rounds on injected events and one real outage, all on 25 December 2026.
+
+**In short:** two improvements doubled the detection of injected events at
+medium severity or higher, from 23% to 46%. On its first real event, the 2021
+Facebook outage, the system raised only low alerts on a third of the affected
+prefixes and did not name Facebook. The outage rule needs to be redesigned.
+
+The injected events use data from collector rrc00, 3 August 2026.
 
 | Round | Purpose | Results |
 |---|---|---|
 | 1 | Measure the system and find its gaps | `runs/injection_eval_20261224T190504Z.json` |
 | 2 | Test two improvements on new events | `runs/injection_eval_20261224T195615Z.json` |
+
+# Real event: the Facebook outage of 4 October 2021
+
+The system was run unchanged on five hours of rrc00 data (12:30 to 17:30 UTC, 60
+files, 32.6 million updates), with RPKI records of that day and CAIDA
+relationships of that month. Results: `runs/outage_eval_facebook_outage_2021.json`.
+
+## What happened
+
+Taken from the raw records, without the detector: 47 prefixes of AS32934 were
+still withdrawn by at least 80% of the peers carrying them 30 minutes after the
+documented start. Withdrawals began at 15:40, and a second group followed at
+15:50. The 47 include 129.134.30.0/24 and 185.89.218.0/24, in the ranges of
+Facebook's DNS servers. The start time agrees with the published accounts.
+
+## What the system reported
+
+| Question, set before the run | Answer |
+|---|---|
+| Were the lost prefixes flagged? | 16 of 47 (15 as an outage, 1 as an unrelated leak) |
+| At medium severity or higher? | **None** |
+| Would an analyst understand it? | **No.** The outage alerts were part of one low incident covering 1,216 prefixes of many networks over five hours, ranked 2,094 of 3,764. Facebook was not named |
+| How fast? | First outage alert at 15:47, seven minutes after the withdrawals began |
+
+Machine learning raised no alert on any of the 47 prefixes. The collector-level
+model flagged 16:02 to 16:07, but few Facebook updates arrived in those minutes,
+so this is not counted as a detection.
+
+## Why it failed
+
+1. **The rule expects silence, but outages are noisy.** It fires when at least
+   90% of a prefix's updates in a minute are withdrawals. When a route
+   disappears, routers first try longer backup paths and announce each one (path
+   hunting). At 15:42 the lost prefixes had 3,290 announcements and 190
+   withdrawals. In the minute with most withdrawals, none of the 47 met the rule.
+2. **The victim is not identified.** A withdrawal carries no origin, and the
+   system does not look up who announced the prefix before.
+3. **All outages are merged.** Withdrawals somewhere in the world occur every few
+   minutes, so grouping by time alone creates one endless incident.
+4. **The weight is too low.** Outage evidence is worth 0.30, which is a low alert
+   even when it fires for many prefixes of one network.
+
+The injected outages contain no path hunting, so they could not reveal the first
+problem. The outage results in the rounds below are therefore too optimistic.
+
+## What to change
+
+Track, for each prefix, how many peers still have a route. Report an outage when
+most of them lose it within a few minutes, group by the last known origin, and
+score by the number of that network's prefixes lost together. Because this
+design comes from studying the Facebook event, it must be tested on **other**
+outages, and injected outages should include path hunting.
+
+## Reproducing it
+
+```powershell
+$d = "data/events/facebook_outage_2021"
+$env:DATA_RAW_DIR = "$d/raw"; $env:DATA_PROCESSED_DIR = "$d/processed"
+$env:DATA_FEATURES_DIR = "$d/features"; $env:DATA_RESULTS_DIR = "$d/results"
+$env:MODELS_DIR = "$d/models"; $env:RUNS_DIR = "$d/runs"
+python -m src.pipeline --start "2021-10-04 12:30" --end "2021-10-04 17:30"
+python -m src.evaluation.outage_eval --event facebook_outage_2021
+```
+
+Use a new terminal afterwards, so that later runs return to the normal folders.
 
 # Round 2: do the improvements work?
 
@@ -211,8 +283,8 @@ flapping and outage events reached medium severity only with its contribution.
 
 # What to do next
 
-1. Test on documented incidents. Injected events cannot show how the system
-   performs on real ones.
+1. Redesign outage detection as described above, test it on other real outages,
+   then test documented hijacks and leaks.
 2. Reduce false alerts from the sub-prefix rule: treat networks of the same
    organisation as related (CAIDA publishes such a list), and load a full
    routing table at the start of a run so that quiet prefixes are not mistaken

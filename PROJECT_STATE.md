@@ -11,7 +11,7 @@
 | **Type** | MSc Cyber Security capstone |
 | **Root** | The repository root (moved to a new laptop in December 2026) |
 | **Last updated** | 2026-12-25 |
-| **Tests** | 107 passing (`pytest -m "not integration"`) |
+| **Tests** | 109 passing (`pytest -m "not integration"`) |
 | **Python** | 3.12.10, venv at `.\venv\` |
 
 ---
@@ -94,13 +94,13 @@ RIPE RIS / RouteViews archives          RIPE RIS Live (WebSocket)
 | 1 — Initialisation | Complete | **Complete** |
 | 2 — Data acquisition & parsing | Complete | **Complete and rebuilt.** Multi-day downloader, bgpkit parser, IPv6 + withdrawals fixed |
 | 3 — Feature engineering | In progress | **Complete.** 37 collector-level + 26 prefix-level features, DuckDB SQL |
-| 4 — ML baseline & evaluation | In progress | **Full day processed (1,439 windows, 10.5M prefix-windows).** Injection evaluation done 2026-12-25 (`docs/evaluation.md`); real incidents not yet run |
+| 4 — ML baseline & evaluation | In progress | **Full day processed (1,439 windows, 10.5M prefix-windows).** Injected events and the 2021 Facebook outage tested 2026-12-25 (`docs/evaluation.md`) |
 | 5 — Real-time detection | Not started | **Complete.** Replay verified; live RIS feed verified 2026-10-17 (258k updates in 120 s) |
 | 6 — Backend / DB / dashboard | Not started | **Complete (2026-10-05).** SQLAlchemy (SQLite/Postgres), FastAPI, React dashboard, triage |
-| 7 — Testing & documentation | Not started | 107 tests; `docs/UPDATES.md`; dissertation write-up not begun |
+| 7 — Testing & documentation | Not started | 109 tests; `docs/UPDATES.md`; dissertation write-up not begun |
 
 **Bottom line:** the system works end to end on a full day of real data.
-What is missing is the evaluation on real incidents and the write-up.
+What is missing is reliable outage detection, more real incidents and the write-up.
 
 ---
 
@@ -487,7 +487,16 @@ absolute number is low and 30 minutes of data cannot support a conclusion.
 
 ## 7. Next actions, in priority order
 
-### PRIORITY 1 — reduce the noise of the sub-prefix rule
+### PRIORITY 1 — redesign outage detection
+The unchanged system was tested on the 2021 Facebook outage and largely missed
+it: 15 of 47 lost prefixes got a low outage alert, none medium, and Facebook was
+not named (`docs/evaluation.md`). The rule (withdrawal ratio >= 0.9 per minute)
+cannot fire during path hunting. Needed: per-prefix peer state, grouping by last
+known origin, score by prefixes lost together. **Do not validate the new rule on
+the Facebook event alone**; it was designed from it. Data is in
+`data/events/facebook_outage_2021/` (local only).
+
+### PRIORITY 1b — reduce the noise of the sub-prefix rule
 The rule (`_subprefix_verdicts` in `evidence.py`) and leak-size scoring
 (`leak_strength` in `fusion.py`) doubled detections at medium or higher on
 unseen injected events (24 -> 48 of 105) but raised medium incidents from 25
@@ -496,14 +505,11 @@ to 45 per hour. About a third of its flags are networks of one organisation
 See `docs/evaluation.md`. Any further change must be tested
 with **new seeds**: 1-5 and 101-105 have been seen.
 
-### PRIORITY 2 — evaluate against a real incident
-```powershell
-python -m src.ingestion.bgp_loader --event facebook_outage_2021 --pad-hours 3
-```
-First verify the incident timing against RIPEstat BGPlay, then run the
-pipeline and check whether the withdrawal features fire in the right window.
-Repeat for `google_mainone_leak_2018` — if origin features stay silent and
-path features fire, that is a genuine, reportable finding.
+### PRIORITY 2 — more real incidents
+Other outages for the new rule, then `google_mainone_leak_2018` (if origin
+features stay silent and path features fire, that is a reportable finding) and
+`amazon_route53_hijack_2018`. Use one folder per event under `data/events/`, and
+verify timings from the raw records first (`src/evaluation/outage_eval.py`).
 
 ### PRIORITY 3 — full evaluation matrix
 Run every detector against all three label sources at both feature levels.
@@ -565,7 +571,7 @@ uvicorn backend.main:app --port 8000                   # UI at /, docs at /docs
 npm --prefix frontend run dev                          # UI dev server :5173
 
 # --- tests -------------------------------------------------------------
-python -m pytest tests/ -v -m "not integration"        # 107 tests
+python -m pytest tests/ -v -m "not integration"        # 109 tests
 ```
 
 ---
@@ -598,6 +604,7 @@ src/
   detection/correlator.py        Alerts -> incidents.
   storage/db.py, publish.py      SQLAlchemy models; results -> DB.
   evaluation/metrics.py          Evaluation utilities.
+  evaluation/outage_eval.py      Scores detection against a documented outage.
   evaluation/injection_eval.py   Injection evaluation with clean-run control.
 
 backend/                         FastAPI: main.py, schemas.py, routes/, services/realtime.py
@@ -685,7 +692,8 @@ Explain implementation decisions; skip basic networking exposition.
 ## 12. Known gaps and honest limitations
 
 **Gaps in the build:**
-- Evaluated on injected events only, not on documented incidents.
+- Outage detection largely missed the one real outage tested (Facebook 2021).
+- No real hijack or leak tested yet.
 - `Dockerfile.backend` image build not tested.
 - No RIB-dump seeding, so novelty checks have a warm-up false-positive tail.
 - Incident timings in `incidents.py` are unverified against RIS data.
