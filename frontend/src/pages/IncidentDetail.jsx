@@ -109,7 +109,7 @@ export default function IncidentDetail() {
         <div className="flex flex-col gap-4">
           <Panel title="Details">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <Field label="Offending AS"><AsnLink asn={inc.offending_asn} /></Field>
+              <Field label={inc.incident_type === "outage" ? "Affected AS" : "Offending AS"}><AsnLink asn={inc.offending_asn} /></Field>
               <Field label="Start">{fmt.time(inc.start_time)}</Field>
               <Field label="End">{fmt.time(inc.end_time)}</Field>
               <Field label="Peak window">{fmt.time(inc.peak_window)}</Field>
@@ -143,7 +143,8 @@ export default function IncidentDetail() {
 
           {(inc.example_path || inc.path_annotation) && (
             <Panel title="Example AS path">
-              <AsPath path={inc.example_path} annotation={inc.path_annotation} offending={inc.offending_asn} />
+              <AsPath path={inc.example_path} annotation={inc.path_annotation} offending={inc.offending_asn}
+                      role={inc.incident_type === "outage" ? "affected" : "offending"} />
             </Panel>
           )}
         </div>

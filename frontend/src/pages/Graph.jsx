@@ -114,7 +114,7 @@ export default function Graph() {
         <div>
           <h1 className="text-[22px] font-semibold m-0">AS relationship graph</h1>
           <p className="text-[13px] text-ink-2 m-0 mt-1 max-w-[760px]">
-            Each coloured node is an AS that caused an incident; grey nodes are the ASes whose prefixes it
+            Each coloured node is an AS that caused an incident or lost its routes in an outage; grey nodes are the ASes whose prefixes it
             affected (previous origins for a hijack, route origins for a leak). Scroll to zoom, drag to pan,
             click a node for details.
           </p>
@@ -170,8 +170,8 @@ export default function Graph() {
               </svg>
               <div className="absolute left-3 bottom-3 card px-3 py-2 flex flex-col gap-1.5">
                 <Legend items={types.map((t) => [TYPE_LABEL[t] ?? t, edgeColor(t)])} />
-                <Legend shape="dot" items={[["Offender (critical)", "var(--sev-critical)"],
-                                            ["Offender (high)", "var(--sev-high)"],
+                <Legend shape="dot" items={[["Main AS (critical)", "var(--sev-critical)"],
+                                            ["Main AS (high)", "var(--sev-high)"],
                                             ["Affected AS", "var(--muted)"]]} />
               </div>
               <div className="absolute right-3 top-3 flex items-center gap-3 text-[11px] text-muted">
@@ -183,7 +183,7 @@ export default function Graph() {
         </section>
 
         <Panel title={selected ? `AS${selected.id}` : "Details"}
-               subtitle={selected ? `${selected.offender} incident(s) as offender · affected in ${selected.affected}` : "Click a node in the graph"}>
+               subtitle={selected ? `main AS in ${selected.offender} incident(s) · otherwise affected in ${selected.affected}` : "Click a node in the graph"}>
           {selected ? (
             <div className="flex flex-col gap-3">
               {selected.offender > 0 && (

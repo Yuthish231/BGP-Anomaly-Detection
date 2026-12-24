@@ -119,7 +119,7 @@ export default function Overview() {
         <Panel title="Incident types" subtitle="Click a type to list its incidents">
           <TypeSeverityBars rows={s.incidents_by_type_severity} />
         </Panel>
-        <Panel title="Top offending ASes" subtitle="Medium severity and above"
+        <Panel title="ASes with most incidents" subtitle="Medium severity and above"
                actions={<Link to="/graph" className="text-[13px] text-accent no-underline">AS graph</Link>}>
           {asns.data ? <TopAsnBars rows={asns.data} /> : <Loading />}
         </Panel>

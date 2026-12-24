@@ -11,9 +11,10 @@ const EDGE = {
 /**
  * AS path drawn observer-first (collector peer on the left, origin on the
  * right), with the inferred business relationship on each link and the
- * offending AS highlighted.
+ * main AS of the incident highlighted: the one that caused it, or for an
+ * outage the one that lost its routes (``role``).
  */
-export default function AsPath({ path, annotation, offending }) {
+export default function AsPath({ path, annotation, offending, role = "offending" }) {
   const hops = annotation?.length
     ? annotation.map(([asn, edge]) => ({ asn: String(asn), edge }))
     : (path || "").split(/\s+/).filter(Boolean).map((asn) => ({ asn, edge: null }));
@@ -37,11 +38,11 @@ export default function AsPath({ path, annotation, offending }) {
                   background: isOffender ? "color-mix(in srgb, var(--sev-critical) 12%, var(--surface))" : "var(--surface-2)",
                   color: "var(--ink)",
                 }}
-                aria-label={`AS${h.asn}${isOffender ? ", offending AS" : isOrigin ? ", origin" : isPeer ? ", collector peer" : ""}`}
+                aria-label={`AS${h.asn}${isOffender ? `, ${role} AS` : isOrigin ? ", origin" : isPeer ? ", collector peer" : ""}`}
               >
                 <div className="font-mono text-[13px] font-semibold">AS{h.asn}</div>
                 <div className="text-[10px] text-muted">
-                  {isOffender ? "offending" : isOrigin ? "origin" : isPeer ? "collector peer" : " "}
+                  {isOffender ? role : isOrigin ? "origin" : isPeer ? "collector peer" : " "}
                 </div>
               </Link>
               {i < hops.length - 1 && (

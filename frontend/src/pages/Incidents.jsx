@@ -61,7 +61,7 @@ export default function Incidents() {
             <thead>
               <tr>
                 <th>Severity</th><th className="tnum">Score</th><th>Type</th><th>Summary</th>
-                <th>Offending AS</th><th className="tnum">Prefixes</th><th className="tnum">Peers</th>
+                <th>Main AS</th><th className="tnum">Prefixes</th><th className="tnum">Peers</th>
                 <th>Start</th><th>Status</th>
               </tr>
             </thead>

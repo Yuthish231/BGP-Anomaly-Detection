@@ -71,7 +71,7 @@ export default function Lookup() {
           <Panel title={`Alerts (${data.alerts.length})`}>
             <div className="overflow-x-auto">
               <table className="data">
-                <thead><tr><th>Window</th><th>Type</th><th>Severity</th><th>Offending AS</th><th>Reasons</th></tr></thead>
+                <thead><tr><th>Window</th><th>Type</th><th>Severity</th><th>Main AS</th><th>Reasons</th></tr></thead>
                 <tbody>
                   {data.alerts.map((a) => (
                     <tr key={a.id}>
@@ -91,7 +91,7 @@ export default function Lookup() {
 
       {data && target.kind === "as" && (
         <>
-          <Panel title={`AS${data.asn} as the offending AS`} subtitle="Incidents where this AS originated, leaked or appeared as a reserved ASN">
+          <Panel title={`AS${data.asn} as the main AS`} subtitle="Incidents where this AS originated, leaked, appeared as a reserved ASN or lost its own routes">
             <IncidentTable items={data.as_offender} />
           </Panel>
           <Panel title="Other incidents involving this AS" subtitle="e.g. as the previous (victim) origin">

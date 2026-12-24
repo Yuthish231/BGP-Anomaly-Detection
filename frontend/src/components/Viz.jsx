@@ -342,7 +342,7 @@ export function TypeSeverityBars({ rows }) {
 }
 
 // ---------------------------------------------------------------------------
-// Top offending ASes
+// ASes with most incidents
 // ---------------------------------------------------------------------------
 
 export function TopAsnBars({ rows }) {
