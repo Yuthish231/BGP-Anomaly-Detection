@@ -91,7 +91,7 @@ BGP Data Sources (RIPE RIS / RouteViews)
 | Backend API | FastAPI + Uvicorn |
 | Database | SQLAlchemy 2 — SQLite by default, PostgreSQL via `DATABASE_URL` |
 | Frontend | React 19 + Vite 6 + Tailwind CSS 4 |
-| Testing | pytest (121 tests) |
+| Testing | pytest (123 tests) |
 
 ---
 
@@ -196,7 +196,8 @@ python -m src.models.isolation_forest
 - [x] First real incident tested: 2021 Facebook outage, largely missed (see the evaluation)
 - [x] New outage detector, built from that event
 - [x] Tested on two unseen outages: Rogers 2022 passed, Optus 2023 narrowly failed
-- [ ] Real hijacks and leaks
+- [x] First real hijack: Amazon 2018, all prefixes found at once but rated low
+- [ ] More real hijacks, and a real leak
 - [ ] Validation against documented real incidents
 
 ---

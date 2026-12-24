@@ -11,7 +11,7 @@
 | **Type** | MSc Cyber Security capstone |
 | **Root** | The repository root (moved to a new laptop in December 2026) |
 | **Last updated** | 2026-12-25 |
-| **Tests** | 121 passing (`pytest -m "not integration"`) |
+| **Tests** | 123 passing (`pytest -m "not integration"`) |
 | **Python** | 3.12.10, venv at `.\venv\` |
 
 ---
@@ -97,7 +97,7 @@ RIPE RIS / RouteViews archives          RIPE RIS Live (WebSocket)
 | 4 — ML baseline & evaluation | In progress | **Full day processed (1,439 windows, 10.5M prefix-windows).** Injected events and the 2021 Facebook outage tested 2026-12-25 (`docs/evaluation.md`) |
 | 5 — Real-time detection | Not started | **Complete.** Replay verified; live RIS feed verified 2026-10-17 (258k updates in 120 s) |
 | 6 — Backend / DB / dashboard | Not started | **Complete (2026-10-05).** SQLAlchemy (SQLite/Postgres), FastAPI, React dashboard, triage |
-| 7 — Testing & documentation | Not started | 121 tests; `docs/UPDATES.md`; dissertation write-up not begun |
+| 7 — Testing & documentation | Not started | 123 tests; `docs/UPDATES.md`; dissertation write-up not begun |
 
 **Bottom line:** the system works end to end on a full day of real data.
 What is missing is reliable outage detection, more real incidents and the write-up.
@@ -365,8 +365,6 @@ this (e.g. group ML-only by time, or raise the ML floor) is a refinement.
    leak-size scoring and the outage detector (24,390 batch incidents, run
    `run_20261224T225048Z`). Local backups: `data/bgp_anomaly_october_2026.db`,
    `data/bgp_anomaly_before_outage_detector.db` and `data/results/october_2026/`.
-   The pages call the network of an outage "offending AS", although it is the
-   one affected; the wording should be changed.
    Refresh with `python -m src.pipeline --stages correlate,publish --window 1min`.
 6. **Evidence stage:** the final aggregation runs in slices, because it ran out
    of memory with about 1.3 GB free. AS lists are now sorted: their order was
@@ -505,11 +503,13 @@ to 45 per hour. About a third of its flags are networks of one organisation
 See `docs/evaluation.md`. Any further change must be tested
 with **new seeds**: 1-5 and 101-105 have been seen.
 
-### PRIORITY 2 — real hijacks and leaks
-`google_mainone_leak_2018` (if origin features stay silent and path features
-fire, that is a reportable finding) and `amazon_route53_hijack_2018`. Use one
-folder per event under `data/events/`, and verify timings from the raw records
-first.
+### PRIORITY 2 — more real hijacks, and a real leak
+Amazon Route 53 2018 was tested unchanged (`docs/evaluation.md`): all 5 prefixes
+flagged in the first minute and the attacker named, but at low severity (0.30,
+one peer, no RPKI record), rank 920 of 1,371. Candidate change: raise the score
+when one AS takes several prefixes of one holder at once. Test it on a hijack
+other than Amazon, for example `rostelecom_hijack_2020`. Also test
+`google_mainone_leak_2018`; no real leak has been tested.
 
 ### PRIORITY 3 — full evaluation matrix
 Run every detector against all three label sources at both feature levels.
@@ -571,7 +571,7 @@ uvicorn backend.main:app --port 8000                   # UI at /, docs at /docs
 npm --prefix frontend run dev                          # UI dev server :5173
 
 # --- tests -------------------------------------------------------------
-python -m pytest tests/ -v -m "not integration"        # 121 tests
+python -m pytest tests/ -v -m "not integration"        # 123 tests
 ```
 
 ---
@@ -605,6 +605,7 @@ src/
   detection/correlator.py        Alerts -> incidents.
   storage/db.py, publish.py      SQLAlchemy models; results -> DB.
   evaluation/metrics.py          Evaluation utilities.
+  evaluation/hijack_eval.py      Scores detection against a documented hijack.
   evaluation/outage_eval.py      Scores detection against a documented outage.
   evaluation/injection_eval.py   Injection evaluation with clean-run control.
 
@@ -694,7 +695,7 @@ Explain implementation decisions; skip basic networking exposition.
 
 **Gaps in the build:**
 - The outage detector misses part of gradual outages (Optus 2023).
-- No real hijack or leak tested yet.
+- The one real hijack tested (Amazon 2018) was found but rated low. No real leak tested yet.
 - `Dockerfile.backend` image build not tested.
 - No RIB-dump seeding, so novelty checks have a warm-up false-positive tail.
 - Incident timings in `incidents.py` are unverified against RIS data.

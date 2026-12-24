@@ -1,13 +1,15 @@
 # Evaluation
 
-Two rounds on injected events and one real outage, all on 25 December 2026.
+Two rounds on injected events and four real events, all on 25 December 2026.
 
 **In short:** two improvements doubled the detection of injected events at
 medium severity or higher, from 23% to 46%. On its first real event, the 2021
 Facebook outage, the system raised only low alerts on a third of the affected
 prefixes and did not name Facebook. A new outage detector was built from that
 event and tested on two others. It named the right network in both: Rogers 2022
-met all conditions, and Optus 2023 narrowly failed one.
+met all conditions, and Optus 2023 narrowly failed one. On the 2018 hijack of
+Amazon addresses, the system flagged all five prefixes within a minute and named
+the attacker, but rated the attack low.
 
 The injected events use data from collector rrc00, 3 August 2026.
 
@@ -151,6 +153,50 @@ The other events work the same way, as `rogers_outage_2022` and
 `optus_outage_2023`, with the ranges given above.
 
 Use a new terminal afterwards, so that later runs return to the normal folders.
+
+# Real hijack: Amazon Route 53, 24 April 2018
+
+Attackers announced five /24 blocks of Amazon's DNS service through AS10297 and
+sent visitors of a cryptocurrency site to a fake copy. The system was run
+unchanged on rrc00 data from 08:00 to 13:30 UTC. Results:
+`runs/hijack_eval_amazon_route53_hijack_2018.json`.
+
+**What happened, from the raw records.** The five blocks appeared at 11:05:50,
+inside four /23 blocks announced by Amazon (AS16509). Only 2 of the collector's
+34 peers ever saw them.
+
+| Condition, set before the run | Result |
+|---|---|
+| At least half of the hijacked prefixes get a hijack alert | Yes, 5 of 5 |
+| Incident of medium severity or higher | **No, low (0.30)** |
+| Attacker named | Yes, AS10297, and AS16509 as the holder |
+| Alert within 10 minutes | Yes, in the same minute |
+| **Result** | **Failed** |
+
+The incident read "Possible sub-prefix hijack: AS10297 began originating 5 new
+prefixes (e.g. 205.251.192.0/24) inside address space announced by AS16509". The
+description is right, but it ranked 920 of 1,371, so an analyst working from the
+top would probably not have reached it.
+
+**The sub-prefix rule made the difference.** Without that rule, which was added
+after round 1 of the injected events, the system raises no alert on any of the
+five prefixes.
+
+**Why the score was low.** Amazon had no RPKI record for these blocks in 2018, so
+the evidence weight was 0.50 and not 0.80. In the first minute one peer had seen
+the routes, which reduces it to 0.30. With an RPKI record the same event would
+have scored 0.48, which is medium. The score also ignores that five prefixes of
+one holder were taken at the same moment.
+
+**Luck helped.** The rule only knows blocks announced since the start of the
+data. Two of Amazon's four blocks were first seen between 10:57 and 11:01, when a
+peer reset its session, minutes before the attack. Without those updates the
+system finds 3 of the 5 prefixes. Loading a full routing table at the start would
+remove this dependence.
+
+**Possible change.** Raise the score when one network takes several prefixes of
+the same holder at once, as is already done for leaks. This idea comes from
+studying this event, so it must be tested on another hijack.
 
 # Round 2: do the improvements work?
 
@@ -356,8 +402,8 @@ flapping and outage events reached medium severity only with its contribution.
 
 # What to do next
 
-1. Test documented hijacks and leaks, such as Amazon 2018 and Google and MainOne
-   2018. All real events so far are outages.
+1. Test more real hijacks, and a real leak such as Google and MainOne 2018. No
+   real leak has been tested yet.
 2. Reduce false alerts from the sub-prefix rule: treat networks of the same
    organisation as related (CAIDA publishes such a list), and load a full
    routing table at the start of a run so that quiet prefixes are not mistaken

@@ -1,0 +1,71 @@
+{
+ "event": "amazon_route53_hijack_2018",
+ "files": [
+  "updates.20180424.0800_clean.parquet",
+  "updates.20180424.1325_clean.parquet"
+ ],
+ "hijacked_prefixes": 5,
+ "first_announcement": "2018-04-24 11:05:50+00:00",
+ "peers_that_saw_it": 2,
+ "peers_total": 34,
+ "prefixes_alerted": 5,
+ "medium_or_higher": 0,
+ "high_or_higher": 0,
+ "first_alert": "2018-04-24 11:05:00+00:00",
+ "best_score": 0.3,
+ "components": {
+  "subprefix_new_origin": 0.3
+ },
+ "all_alert_types_on_prefixes": {
+  "hijack": 5
+ },
+ "incidents_total": 1371,
+ "incidents_holding_alerts": [
+  {
+   "rank": 920,
+   "type": "hijack",
+   "severity": "low",
+   "start": "2018-04-24 11:05:00+00:00",
+   "end": "2018-04-24 11:06:00+00:00",
+   "prefixes": 5,
+   "summary": "Possible sub-prefix hijack: AS10297 began originating 5 new prefixes (e.g. 205.251.192.0/24) inside address space announced by AS16509"
+  }
+ ],
+ "prefixes": [
+  {
+   "prefix": "205.251.192.0/24",
+   "peers": "2",
+   "first_seen": "2018-04-24 11:05:50+00:00",
+   "last_seen": "2018-04-24 12:58:31+00:00",
+   "peers_total": "34"
+  },
+  {
+   "prefix": "205.251.193.0/24",
+   "peers": "2",
+   "first_seen": "2018-04-24 11:05:50+00:00",
+   "last_seen": "2018-04-24 12:58:31+00:00",
+   "peers_total": "34"
+  },
+  {
+   "prefix": "205.251.195.0/24",
+   "peers": "2",
+   "first_seen": "2018-04-24 11:05:50+00:00",
+   "last_seen": "2018-04-24 12:58:31+00:00",
+   "peers_total": "34"
+  },
+  {
+   "prefix": "205.251.197.0/24",
+   "peers": "2",
+   "first_seen": "2018-04-24 11:05:50+00:00",
+   "last_seen": "2018-04-24 12:58:31+00:00",
+   "peers_total": "34"
+  },
+  {
+   "prefix": "205.251.199.0/24",
+   "peers": "2",
+   "first_seen": "2018-04-24 11:05:50+00:00",
+   "last_seen": "2018-04-24 12:58:31+00:00",
+   "peers_total": "34"
+  }
+ ]
+}

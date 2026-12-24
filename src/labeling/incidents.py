@@ -125,6 +125,11 @@ KNOWN_BGP_EVENTS: dict[str, dict] = {
         "source": "Internet Society / Oracle Dyn incident analyses (2018)",
         "collectors": ["rrc00"],
         "verify_before_use": True,
+        "notes": (
+            "Checked against rrc00 on 2026-12-25: the five prefixes appear at "
+            "11:05:50 UTC and are last announced at 12:58:31. Only 2 of 34 peers "
+            "saw them. See docs/evaluation.md."
+        ),
     },
 
     "rostelecom_hijack_2020": {
