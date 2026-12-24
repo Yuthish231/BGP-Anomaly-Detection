@@ -8,7 +8,8 @@ of alert rows; an analyst wants one incident that says so. Alerts are keyed
 by what an operator would call "the same event":
 
   hijack, rpki_invalid, route_leak, bogon_path   the offending AS
-  outage, flapping                                time only — a withdrawal
+  outage                                          the AS that lost its routes
+  outage without a known AS, flapping             time only — a withdrawal
                                                   burst across many prefixes
                                                   at once is one event
   ml_anomaly                                      the prefix
@@ -27,7 +28,7 @@ from src.detection.fusion import severity_label
 
 logger = logging.getLogger(__name__)
 
-ASN_KEYED = {"hijack", "rpki_invalid", "route_leak", "bogon_path"}
+ASN_KEYED = {"hijack", "rpki_invalid", "route_leak", "bogon_path", "outage"}
 TIME_KEYED = {"outage", "flapping", "collector_anomaly"}
 SEVERITY_ORDER = {"info": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
 
@@ -59,6 +60,9 @@ def _summary(t: str, asn, n_prefixes: int, top_prefix: str, peers: int, origins:
     if t == "rpki_invalid":
         return (f"RPKI-invalid origin: AS{asn} announced {n_prefixes} {plural} (e.g. {top_prefix}) "
                 f"not authorised by any ROA - often a stale ROA, verify before acting")
+    if t == "outage" and asn is not None and not pd.isna(asn):
+        return (f"Possible outage: AS{asn} lost {n_prefixes} {plural} (e.g. {top_prefix}), "
+                f"withdrawn by up to {peers} peer(s) within minutes")
     if t == "outage":
         return f"Withdrawal burst: {n_prefixes} {plural} withdrawn across multiple peers (possible outage)"
     if t == "flapping":

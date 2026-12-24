@@ -46,7 +46,7 @@ WEIGHTS = {
     "rpki_invalid":        0.35,   # wrong-origin invalid, but not new: often a stale ROA
     "route_leak":          0.60,   # new / spiking valley-free violation
     "bogon_path":          0.70,   # private or reserved ASN in a public path
-    "outage":              0.30,   # prefix fully withdrawn across several peers
+    "outage":              0.80,   # prefix lost by most peers, scaled by outage_strength
     "flapping":            0.30,   # announce/withdraw flips far above the norm
     "ml":                  0.45,   # Isolation Forest, top-percentile only
     "collector_anomalous":  0.55,  # collector-wide window in the lowest 1% of scores
@@ -62,6 +62,10 @@ ML_PERCENTILE_FLOOR = 0.99
 # matched 10% of all prefix-windows; the 99.9th percentile was 69.
 FLAP_MIN_FLIPS = 20
 FLAP_QUANTILE = 0.999
+
+# Rule used when no rule evidence is available: nearly all updates of a
+# prefix-window are withdrawals. It misses real outages (docs/evaluation.md).
+LEGACY_OUTAGE_WEIGHT = 0.30
 
 SEVERITY_BANDS = [(0.85, "critical"), (0.65, "high"), (0.45, "medium"), (0.25, "low")]
 MIN_ALERT_SCORE = 0.25
@@ -105,6 +109,18 @@ def leak_strength(n_peers, n_prefixes) -> float:
     n = _num({"n": n_prefixes}, "n")
     size = 0.6 + 0.4 * float(np.log(n / 5) / np.log(20)) if n >= 5 else 0.0
     return min(1.0, max(visibility(n_peers), size))
+
+
+def outage_strength(n_prefixes) -> float:
+    """
+    Fraction of the outage weight for ``n_prefixes`` lost together by one AS.
+
+    One prefix gives a low alert (0.25), 5 a medium one, 20 a high one (0.65)
+    and about 60 or more the full weight. Single prefixes are withdrawn for
+    ordinary reasons all the time; many at once are not.
+    """
+    n = max(1.0, _num({"n": n_prefixes}, "n", 1.0))
+    return min(1.0, (0.25 + 0.40 * float(np.log(n) / np.log(20))) / WEIGHTS["outage"])
 
 
 def severity_label(score: float) -> str:
@@ -271,8 +287,17 @@ def _score_row(row: dict, rels) -> dict | None:
         reasons.append(f"private/reserved AS{bogons[0]} in AS path")
         paths["bogon_path"] = row.get("bogon_example_path")
 
-    if row.get("_outage") is True:
-        comps["outage"] = WEIGHTS["outage"] * visibility(row.get("unique_peer_count"))
+    if isinstance(row.get("outage_asn"), str):
+        victim, n_lost = row["outage_asn"], int(_num(row, "outage_prefixes"))
+        comps["outage"] = WEIGHTS["outage"] * outage_strength(row.get("outage_excess"))
+        actor["outage"] = victim
+        reasons.append(f"route to AS{victim} withdrawn by {int(_num(row, 'outage_peers'))} of "
+                       f"{int(_num(row, 'outage_known'))} peers within minutes")
+        if n_lost > 1:
+            reasons.append(f"AS{victim} lost {n_lost} prefixes in the same period")
+    elif row.get("_outage") is True:
+        # Kept for ML results scored without rule evidence.
+        comps["outage"] = LEGACY_OUTAGE_WEIGHT * visibility(row.get("unique_peer_count"))
         reasons.append(f"fully withdrawn by {int(_num(row, 'unique_peer_count'))} peers "
                        f"({int(_num(row, 'withdrawal_count'))} withdrawals)")
 
@@ -313,11 +338,12 @@ def _score_row(row: dict, rels) -> dict | None:
         "offending_asn": actor.get(top),
         "origins": origins,
         "prior_origins": prior if alert_type == "hijack" or new_origins else [],
-        "n_peers": int(max(_num(row, "n_peers"), _num(row, "unique_peer_count"))),
+        "n_peers": int(max(_num(row, "n_peers"), _num(row, "unique_peer_count"), _num(row, "outage_peers"))),
         # Peers that saw the offending route itself, as opposed to every peer
         # that sent any update for the prefix in the window.
         "offending_peers": int(_num(row, {"hijack": "new_origin_peers" if new_origins else "sub_peers",
-                                          "route_leak": "new_leak_peers"}.get(alert_type, ""))),
+                                          "route_leak": "new_leak_peers",
+                                          "outage": "outage_peers"}.get(alert_type, ""))),
         "reasons": reasons,
         "components": {k: round(v, 4) for k, v in comps.items()},
         "example_path": path,
@@ -383,6 +409,8 @@ def fuse(
         merged = ml.merge(ev, on=key, how="outer", suffixes=("", "_ev"))
     else:
         merged = ml if ml is not None else ev
+    if merged is not None and ev is not None and "outage_asn" in ev.columns and "_outage" in merged.columns:
+        merged = merged.assign(_outage=False)
 
     rows = []
     if merged is not None:

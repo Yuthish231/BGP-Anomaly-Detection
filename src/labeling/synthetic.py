@@ -470,8 +470,11 @@ class AnomalyInjector:
         """
         Mass withdrawal of one AS's prefixes — the Facebook-2021 shape.
 
-        Every prefix currently originated by a chosen AS is withdrawn from
-        every peer that was announcing it.
+        Every collector peer loses up to ``max_prefixes`` prefixes of a chosen
+        AS. Before it withdraws, a peer announces ``path_hunting`` ever longer
+        backup paths, as routers do. Earlier versions withdrew without path
+        hunting and only from peers seen announcing the prefix in the same
+        file, which made injected outages look unlike the real ones.
         """
         announces = df[(df["update_type"] == "A") & (df["origin_as"] != "")]
         if announces.empty:
@@ -489,25 +492,36 @@ class AnomalyInjector:
         duration_s = float(spec.get("duration_s", 120))
         start = self._pick_time(df, spec.get("at"), duration_s)
 
+        hunting = int(spec.get("path_hunting", 3))
+        lost = victim_rows.drop_duplicates("prefix").head(int(spec.get("max_prefixes", 40)))
+        peers = {v6: df[df["is_ipv6"] == v6].drop_duplicates("peer_ip")[["peer_as", "peer_ip", "collector"]]
+                 for v6 in lost["is_ipv6"].unique()}
+        transit = announces["as_path"].astype(str).str.split().str[1].dropna().unique()
         rows = []
-        for _, rec in victim_rows.drop_duplicates(subset=["prefix", "peer_ip"]).iterrows():
-            rows.append(self._record(
-                timestamp=start + pd.Timedelta(seconds=self.rng.uniform(0, duration_s)),
-                prefix=rec["prefix"],
-                prefix_length=rec["prefix_length"],
-                origin_as="",
-                as_path="",
-                update_type="W",
-                peer=rec,
-                is_ipv6=rec["is_ipv6"],
-            ))
+        for _, rec in lost.iterrows():
+            for _, peer in peers[rec["is_ipv6"]].iterrows():
+                times = np.sort(self.rng.uniform(0, duration_s, hunting + 1))
+                detour = [str(a) for a in self.rng.choice(transit, hunting)] if len(transit) else []
+                for k, offset in enumerate(times):
+                    last = k == hunting
+                    path = "" if last else " ".join([str(peer["peer_as"]), *detour[:k + 1], victim_as])
+                    rows.append(self._record(
+                        timestamp=start + pd.Timedelta(seconds=float(offset)),
+                        prefix=rec["prefix"],
+                        prefix_length=rec["prefix_length"],
+                        origin_as="" if last else victim_as,
+                        as_path=path,
+                        update_type="W" if last else "A",
+                        peer=peer,
+                        is_ipv6=rec["is_ipv6"],
+                    ))
 
         truth = {
             "type": "outage",
             "start": start,
             "end": start + pd.Timedelta(seconds=duration_s),
-            "prefixes": sorted(victim_rows["prefix"].unique().tolist()),
-            "n_prefixes": int(victim_rows["prefix"].nunique()),
+            "prefixes": sorted(lost["prefix"].tolist()),
+            "n_prefixes": len(lost),
             "victim_asn": victim_as,
             "n_records": len(rows),
         }

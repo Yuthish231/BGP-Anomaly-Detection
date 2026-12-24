@@ -165,12 +165,15 @@ class TestAnomalyInjection:
         types = injected["update_type"].tolist()
         assert "A" in types and "W" in types
 
-    def test_outage_produces_only_withdrawals(self, background):
+    def test_outage_ends_with_every_peer_withdrawing(self, background):
         inj = AnomalyInjector(random_seed=4)
         dirty, _ = inj.inject(background, [{"type": "outage"}])
         injected = dirty[dirty["is_synthetic"]]
         assert not injected.empty
-        assert set(injected["update_type"].unique()) == {"W"}
+        final = injected.sort_values("timestamp", kind="stable").groupby(["prefix", "peer_ip"]).last()
+        assert set(final["update_type"]) == {"W"}
+        assert injected.groupby("prefix")["peer_ip"].nunique().eq(background["peer_ip"].nunique()).all()
+        assert (injected["update_type"] == "A").mean() == 0.75        # path hunting comes first
 
     def test_injected_file_can_be_read_by_the_feature_extractor(self, background, tmp_path):
         from src.features.extractor import BGPFeatureExtractor

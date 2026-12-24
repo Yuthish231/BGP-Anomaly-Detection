@@ -17,6 +17,8 @@ something specific is wrong?" — using checks that are precise when they fire:
                          prefix, by an AS that is either new after the
                          warm-up (and leaking >= 5 prefixes) or suddenly
                          leaking far more prefixes than usual (route-leak shape)
+  outage_asn             most peers lost the prefix within minutes, together
+                         with others of the same AS (see ``outage.py``)
   bogon_asns             a private/reserved ASN appears in the AS path
 
 "New" means first seen *after the prefix was already observed* in the data.
@@ -42,6 +44,7 @@ import pandas as pd
 
 from src import duckdb_util
 from src.config import DEFAULT_WINDOW_MINUTES
+from src.detection.outage import OUTAGE_COLUMNS, find_outages
 
 logger = logging.getLogger(__name__)
 
@@ -195,7 +198,7 @@ EVIDENCE_COLUMNS = [
     "valley_violations", "new_leakers", "new_leak_peers", "leak_example_path",
     "bogon_asns", "bogon_example_path", "hijack_example_path",
     "sub_origins", "sub_peers", "cover_prefix", "cover_origins", "sub_rpki_invalid",
-    "sub_example_path", "fresh_leak_prefixes",
+    "sub_example_path", "fresh_leak_prefixes", *OUTAGE_COLUMNS[2:],
 ]
 
 
@@ -364,6 +367,7 @@ def build_prefix_evidence(
             for col in ("origin_as", "peer_ip", "as_path"):
                 if col not in src.columns:
                     src[col] = ""
+            src["file_row_number"] = range(len(src))
             con.register("src_df", src)
             con.execute("CREATE TEMP VIEW src AS SELECT * FROM src_df")
         else:
@@ -395,9 +399,18 @@ def build_prefix_evidence(
         logger.info("Evidence: aggregated %d records in %d slice(s)", n_rows, slices)
         prior = con.execute(PRIOR_ORIGINS_SQL).df()
         leak_size = con.execute(LEAK_SIZE_SQL).df()
+        outages = find_outages(con, W)
 
     out = out.merge(prior, on=["window_start", "prefix"], how="left")
     out = out.merge(leak_size, on=["window_start", "prefix"], how="left")
+    outages["window_start"] = outages["window_start"].astype(out["window_start"].dtype)
+    out = out.merge(outages, on=["window_start", "prefix"], how="outer")
+    out["outage_asn"] = out["outage_asn"].astype(object).where(out["outage_asn"].notna(), None)
+    counts = ["n_updates", "n_peers", "new_origin_peers", "rpki_invalid_origin", "valley_violations",
+              "new_leak_peers", "sub_peers", *OUTAGE_COLUMNS[3:]]
+    out[counts] = out[counts].fillna(0)
+    whole = [c for c in counts if c != "outage_excess"]
+    out[whole] = out[whole].astype(int)
     out["fresh_leak_prefixes"] = out["fresh_leak_prefixes"].fillna(0).astype(int)
     out["sub_rpki_invalid"] = out["sub_rpki_invalid"].fillna(False).astype(bool)
     for col in ("origins", "new_origins", "prior_origins", "rpki_invalid_origins",

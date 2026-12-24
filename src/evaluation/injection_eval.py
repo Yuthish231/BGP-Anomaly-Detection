@@ -59,8 +59,10 @@ BUDGETS_PER_HOUR = (100, 1000)
 HYBRID = "Hybrid (all rules)"
 HYBRID_NB = "Hybrid, no private-ASN rule"
 RULES_NB = "Rules only, no private-ASN rule"
-# The system before the sub-prefix rule and leak-size scoring (December 2026),
-# scored on the same events so that the effect of the two can be measured.
+# The system before the latest change, scored on the same events so that the
+# effect can be measured. In runs/injection_eval_20261224T195615Z.json this was
+# the version without the sub-prefix rule and leak-size scoring; it is now the
+# version with the old outage rule.
 PREVIOUS_NB = "Previous version, no private-ASN rule"
 IFOREST = "Isolation Forest"
 THRESHOLD = "Threshold (p99)"
@@ -154,9 +156,7 @@ def run_chain(files: list[Path], work: Path, rels, rpki) -> dict:
 
     ev_nb = evidence.copy()
     ev_nb["bogon_asns"] = [[] for _ in range(len(ev_nb))]
-    ev_prev = ev_nb.copy()
-    ev_prev["sub_origins"] = [[] for _ in range(len(ev_prev))]
-    ev_prev["fresh_leak_prefixes"] = 0
+    ev_prev = ev_nb.drop(columns=[c for c in ev_nb.columns if c.startswith("outage_")])
     fused = {
         HYBRID: fuse(evidence, ml, rels, min_score=0.0),
         HYBRID_NB: fuse(ev_nb, ml, rels, min_score=0.0),
