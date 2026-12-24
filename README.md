@@ -6,7 +6,8 @@
 > **[!] Working on this project? Read [`PROJECT_STATE.md`](PROJECT_STATE.md) first.**  
 > It is the canonical handoff document: what is actually built, what changed
 > and why, verified results, and the prioritised next actions.  
-> The full specification lives in `README (2).md`; this file is the overview.
+> The full specification lives in `README (2).md`; this file is the overview.  
+> A detailed report is in [`docs/Project_Report_Detailed.docx`](docs/Project_Report_Detailed.docx).
 
 ## Quick start
 
