@@ -10,7 +10,7 @@ export default function Live() {
   const [cfg, setCfg] = useState({ mode: "replay", window_s: 10, duration_s: 300, host: "rrc00" });
   const [tick, setTick] = useState(0);
   const navigate = useNavigate();
-  const stream = useApi("/api/incidents", { limit: 20, sort: "time" }, [tick]);
+  const stream = useApi("/api/incidents", { limit: 20, sort: "time", source: "stream" }, [tick]);
 
   useEffect(() => {
     let alive = true;
@@ -36,7 +36,7 @@ export default function Live() {
   const stop = async () => setStatus(await api.post("/api/realtime/stop"));
 
   const running = status?.running;
-  const items = (stream.data?.items || []).filter((i) => i.source === "stream");
+  const items = stream.data?.items || [];
 
   return (
     <div className="flex flex-col gap-4">

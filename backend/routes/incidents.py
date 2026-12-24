@@ -45,6 +45,7 @@ def list_incidents(
     min_severity: str | None = None,
     status: str | None = None,
     asn: str | None = None,
+    source: str | None = Query(default=None, pattern="^(batch|stream)$"),
     q: str | None = Query(default=None, max_length=100),
     sort: str = Query(default="severity", pattern="^(severity|time)$"),
     limit: int = Query(default=50, ge=1, le=500),
@@ -52,6 +53,8 @@ def list_incidents(
     db: Session = Depends(get_db),
 ):
     base = _incident_filters(select(Incident), type, severity, status, asn, q, min_severity)
+    if source:
+        base = base.where(Incident.source == source)
     total = db.scalar(select(func.count()).select_from(base.subquery()))
     order = ([Incident.severity_score.desc(), Incident.start_time.desc()] if sort == "severity"
              else [Incident.start_time.desc()])

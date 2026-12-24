@@ -58,6 +58,8 @@ def test_incident_list_filters_and_detail(client):
     assert client.get("/api/incidents", params={"type": "route_leak"}).json()["total"] == 1
     assert client.get("/api/incidents", params={"asn": "AS666"}).json()["total"] == 1
     assert client.get("/api/incidents", params={"q": "198.51.1.0"}).json()["total"] == 1
+    assert client.get("/api/incidents", params={"source": "batch"}).json()["total"] == 2
+    assert client.get("/api/incidents", params={"source": "stream"}).json()["total"] == 0
 
     leak_id = client.get("/api/incidents", params={"type": "route_leak"}).json()["items"][0]["id"]
     detail = client.get(f"/api/incidents/{leak_id}").json()
