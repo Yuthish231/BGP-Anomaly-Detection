@@ -361,10 +361,12 @@ this (e.g. group ML-only by time, or raise the ML floor) is a refinement.
    timestamps), and the truth table listed at most 50 prefixes per event, so
    correct detections of large events were scored as false positives.
    Comparison runs from August used the truncated labels.
-5. **Dashboard database:** refreshed on 2026-12-25 with the sub-prefix rule and
-   leak-size scoring (22,728 batch incidents, run `run_20261224T205557Z`). The
-   October database is kept as `data/bgp_anomaly_october_2026.db` and its
-   results as `data/results/october_2026/` (both local only).
+5. **Dashboard database:** refreshed on 2026-12-25 with the sub-prefix rule,
+   leak-size scoring and the outage detector (24,390 batch incidents, run
+   `run_20261224T225048Z`). Local backups: `data/bgp_anomaly_october_2026.db`,
+   `data/bgp_anomaly_before_outage_detector.db` and `data/results/october_2026/`.
+   The pages call the network of an outage "offending AS", although it is the
+   one affected; the wording should be changed.
    Refresh with `python -m src.pipeline --stages correlate,publish --window 1min`.
 6. **Evidence stage:** the final aggregation runs in slices, because it ran out
    of memory with about 1.3 GB free. AS lists are now sorted: their order was
@@ -492,8 +494,7 @@ The outage detector (`src/detection/outage.py`) was designed on Facebook 2021 an
 tested unchanged on two others (`docs/evaluation.md`): Rogers 2022 passed (735 of
 740 prefixes), Optus 2023 failed (68 of 149) because it fell in two steps and
 stalled just below LOST_SHARE for longer than RAPID_MINUTES. Facebook, Rogers and
-Optus have now all been seen: a fix needs a **different** outage as its test. The
-dashboard database does not contain outage-detector results yet.
+Optus have now all been seen: a fix needs a **different** outage as its test.
 
 ### PRIORITY 1b — reduce the noise of the sub-prefix rule
 The rule (`_subprefix_verdicts` in `evidence.py`) and leak-size scoring
