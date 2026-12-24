@@ -197,6 +197,9 @@ class AnomalyInjector:
         # Stable sort: real records keep their MRT order within a second,
         # which the feature extractor uses to order same-second updates.
         combined = combined.sort_values("timestamp", kind="stable").reset_index(drop=True)
+        # Keep the source resolution. Concatenation widens it to nanoseconds,
+        # which DuckDB 2 reads as a type without timestamp arithmetic.
+        combined["timestamp"] = combined["timestamp"].astype(df["timestamp"].dtype)
         truth_df = pd.DataFrame(truth_rows)
 
         logger.info(
@@ -332,6 +335,13 @@ class AnomalyInjector:
         path-novelty features are worth their cost. If a detector catches
         the injected hijacks but misses the injected leaks, that is a
         finding about the feature set, not a bug.
+
+        A reserved leaker ASN has no known business relationships, so the
+        valley-free check cannot judge it. Passing ``provider_asn`` and
+        ``via_asn`` (two real providers of a real ``leaker_asn``) builds a
+        policy-violating path instead: routes heard from the first provider
+        are passed to the second. Use it only on throwaway data, because the
+        injected ASNs are then real networks.
         """
         leaker = int(spec.get("leaker_asn", self.rng.choice(SYNTHETIC_LEAKER_ASNS)))
         n_prefixes = int(spec.get("n_prefixes", 500))
@@ -339,6 +349,13 @@ class AnomalyInjector:
         start = self._pick_time(df, spec.get("at"), duration_s)
 
         announces = df[(df["update_type"] == "A") & (df["as_path"].str.len() > 0)]
+        provider, via = spec.get("provider_asn"), spec.get("via_asn")
+        if provider is not None:
+            padded = " " + announces["as_path"].astype(str) + " "
+            announces = announces[padded.str.contains(f" {provider} ", regex=False)
+                                  & ~padded.str.contains(f" {leaker} ", regex=False)
+                                  & ~padded.str.contains(f" {via} ", regex=False)
+                                  ].drop_duplicates("prefix")
         if announces.empty:
             return pd.DataFrame(), {}
         sample = announces.sample(
@@ -355,7 +372,11 @@ class AnomalyInjector:
             peer = peers.iloc[int(self.rng.integers(len(peers)))]
             # Insert the leaker directly after the receiving peer, so the
             # path reads: peer -> leaker -> (original upstream chain) -> origin
-            leaked_path = " ".join([str(peer["peer_as"]), str(leaker), *parts[1:]])
+            if provider is not None:
+                tail = parts[parts.index(str(provider)):]
+                leaked_path = " ".join([str(peer["peer_as"]), str(via), str(leaker), *tail])
+            else:
+                leaked_path = " ".join([str(peer["peer_as"]), str(leaker), *parts[1:]])
             rows.append(self._record(
                 timestamp=start + pd.Timedelta(seconds=self.rng.uniform(0, duration_s)),
                 prefix=rec["prefix"],
@@ -371,7 +392,7 @@ class AnomalyInjector:
             "type": "route_leak",
             "start": start,
             "end": start + pd.Timedelta(seconds=duration_s),
-            "prefixes": sorted(sample["prefix"].unique().tolist())[:50],
+            "prefixes": sorted(sample["prefix"].unique().tolist()),
             "n_prefixes": int(sample["prefix"].nunique()),
             "leaker_asn": leaker,
             "n_records": len(rows),
@@ -485,7 +506,7 @@ class AnomalyInjector:
             "type": "outage",
             "start": start,
             "end": start + pd.Timedelta(seconds=duration_s),
-            "prefixes": sorted(victim_rows["prefix"].unique().tolist())[:50],
+            "prefixes": sorted(victim_rows["prefix"].unique().tolist()),
             "n_prefixes": int(victim_rows["prefix"].nunique()),
             "victim_asn": victim_as,
             "n_records": len(rows),

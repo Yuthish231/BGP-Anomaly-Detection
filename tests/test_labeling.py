@@ -172,6 +172,16 @@ class TestAnomalyInjection:
         assert not injected.empty
         assert set(injected["update_type"].unique()) == {"W"}
 
+    def test_injected_file_can_be_read_by_the_feature_extractor(self, background, tmp_path):
+        from src.features.extractor import BGPFeatureExtractor
+
+        background["timestamp"] = background["timestamp"].astype("datetime64[ms, UTC]")
+        dirty, _ = AnomalyInjector(random_seed=1).inject(background, [{"type": "hijack"}])
+        path = tmp_path / "injected.parquet"
+        dirty.to_parquet(path, index=False)
+        assert dirty["timestamp"].dtype == background["timestamp"].dtype
+        assert len(BGPFeatureExtractor(window_minutes=1).extract(str(path)))
+
     def test_injection_is_reproducible(self, background):
         """Same seed, same input, same output — required for reproducibility."""
         spec = [{"type": "hijack", "n_peers": 3}]
@@ -189,6 +199,16 @@ class TestAnomalyInjection:
         produced = set(truth["type"])
         missing = set(ANOMALY_TYPES) - produced
         assert not missing, f"types produced no records: {missing}"
+
+    def test_truth_lists_every_leaked_prefix(self, background):
+        """A truncated list would score correct detections as false positives."""
+        many = pd.concat([background.assign(prefix=f"10.{b}.0.0/22") for b in range(80)],
+                         ignore_index=True)
+        dirty, truth = AnomalyInjector(random_seed=2).inject(
+            many, [{"type": "route_leak", "n_prefixes": 2000}])
+        injected = set(dirty.loc[dirty["is_synthetic"], "prefix"])
+        assert len(injected) > 50
+        assert set(truth.iloc[0]["prefixes"]) == injected
 
     def test_default_suite_is_valid(self):
         for spec in default_event_suite():

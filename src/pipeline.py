@@ -91,6 +91,16 @@ ALL_STAGES = ["download", "parse", "clean", "rpki", "inject", "features", "detec
 DEFAULT_STAGES = ["download", "parse", "clean", "features", "detect", "correlate"]
 
 
+def _utc_date(ts) -> str:
+    """
+    Calendar date of a timestamp in UTC.
+
+    DuckDB returns TIMESTAMPTZ values in the machine's local timezone. East of
+    Greenwich, evening data would otherwise be matched to the next day's ROAs.
+    """
+    return pd.to_datetime(ts, utc=True).strftime("%Y-%m-%d")
+
+
 def _clean_one(src: str, out: str) -> dict:
     """Process-pool worker: clean one parsed file, return its report."""
     from src.preprocessing.cleaner import BGPCleaner
@@ -389,7 +399,7 @@ class Pipeline:
         first_ts = duckdb.execute(
             f"SELECT min(timestamp) FROM {duckdb_util.parquet_relation(source)}"
         ).fetchone()[0]
-        date = pd.Timestamp(first_ts).strftime("%Y-%m-%d")
+        date = _utc_date(first_ts)
 
         # Both external datasets are optional: a missing one disables its
         # checks rather than failing the stage, and the manifest says so.
