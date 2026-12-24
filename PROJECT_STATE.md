@@ -11,7 +11,7 @@
 | **Type** | MSc Cyber Security capstone |
 | **Root** | The repository root (moved to a new laptop in December 2026) |
 | **Last updated** | 2026-12-25 |
-| **Tests** | 96 passing (`pytest -m "not integration"`) |
+| **Tests** | 105 passing (`pytest -m "not integration"`) |
 | **Python** | 3.12.10, venv at `.\venv\` |
 
 ---
@@ -97,7 +97,7 @@ RIPE RIS / RouteViews archives          RIPE RIS Live (WebSocket)
 | 4 — ML baseline & evaluation | In progress | **Full day processed (1,439 windows, 10.5M prefix-windows).** Injection evaluation done 2026-12-25 (`docs/evaluation.md`); real incidents not yet run |
 | 5 — Real-time detection | Not started | **Complete.** Replay verified; live RIS feed verified 2026-10-17 (258k updates in 120 s) |
 | 6 — Backend / DB / dashboard | Not started | **Complete (2026-10-05).** SQLAlchemy (SQLite/Postgres), FastAPI, React dashboard, triage |
-| 7 — Testing & documentation | Not started | 96 tests; `docs/UPDATES.md`; dissertation write-up not begun |
+| 7 — Testing & documentation | Not started | 105 tests; `docs/UPDATES.md`; dissertation write-up not begun |
 
 **Bottom line:** the system works end to end on a full day of real data.
 What is missing is the evaluation on real incidents and the write-up.
@@ -361,7 +361,10 @@ this (e.g. group ML-only by time, or raise the ML floor) is a refinement.
    timestamps), and the truth table listed at most 50 prefixes per event, so
    correct detections of large events were scored as false positives.
    Comparison runs from August used the truncated labels.
-5. **Not transferred:** the raw MRT files (`data/raw/`), `venv/` and
+5. **Dashboard database:** still holds the October results, from before the
+   sub-prefix rule and leak-size scoring. Refresh with
+   `python -m src.pipeline --stages correlate,publish --window 1min`.
+6. **Not transferred:** the raw MRT files (`data/raw/`), `venv/` and
    `node_modules/`. Parsed and cleaned Parquet, features, results and the
    database are present. Recreate the environment with
    `py -V:3.12 -m venv venv` and `pip install -r requirements.txt`. Re-parsing
@@ -478,13 +481,14 @@ absolute number is low and 30 minutes of data cannot support a conclusion.
 
 ## 7. Next actions, in priority order
 
-### PRIORITY 1 — close the gaps the injection evaluation found
-Results: `docs/evaluation.md`. In order of expected gain: a rule for a new
-more-specific prefix inside a block another AS announces (sub-prefix hijacks:
-6 of 15 detected, all low); leak score that grows with the number of prefixes
-leaking together (17 of 18 detected, all low); ML as support for rule evidence
-rather than a source of alerts. Re-run with **new seeds** (`--seed 101`) so
-changes are not tuned to the events already seen.
+### PRIORITY 1 — reduce the noise of the sub-prefix rule
+The rule (`_subprefix_verdicts` in `evidence.py`) and leak-size scoring
+(`leak_strength` in `fusion.py`) doubled detections at medium or higher on
+unseen injected events (24 -> 48 of 105) but raised medium incidents from 25
+to 45 per hour. About a third of its flags are networks of one organisation
+(AS721 blocks) with no CAIDA link; try the CAIDA AS-to-organisation dataset.
+See `docs/evaluation.md`. Any further change must be tested
+with **new seeds**: 1-5 and 101-105 have been seen.
 
 ### PRIORITY 2 — evaluate against a real incident
 ```powershell
@@ -555,7 +559,7 @@ uvicorn backend.main:app --port 8000                   # UI at /, docs at /docs
 npm --prefix frontend run dev                          # UI dev server :5173
 
 # --- tests -------------------------------------------------------------
-python -m pytest tests/ -v -m "not integration"        # 96 tests
+python -m pytest tests/ -v -m "not integration"        # 105 tests
 ```
 
 ---

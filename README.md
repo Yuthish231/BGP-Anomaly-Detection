@@ -91,7 +91,7 @@ BGP Data Sources (RIPE RIS / RouteViews)
 | Backend API | FastAPI + Uvicorn |
 | Database | SQLAlchemy 2 — SQLite by default, PostgreSQL via `DATABASE_URL` |
 | Frontend | React 19 + Vite 6 + Tailwind CSS 4 |
-| Testing | pytest (96 tests) |
+| Testing | pytest (105 tests) |
 
 ---
 

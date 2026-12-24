@@ -1,7 +1,91 @@
 # Evaluation: injected events
 
-First formal evaluation, 25 December 2026. Data: collector rrc00, 3 August
-2026. Full results: `runs/injection_eval_20261224T190504Z.json`.
+Two rounds, both on 25 December 2026. Data: collector rrc00, 3 August 2026.
+
+| Round | Purpose | Results |
+|---|---|---|
+| 1 | Measure the system and find its gaps | `runs/injection_eval_20261224T190504Z.json` |
+| 2 | Test two improvements on new events | `runs/injection_eval_20261224T195615Z.json` |
+
+# Round 2: do the improvements work?
+
+Round 1 showed two gaps, and two changes were made:
+
+- **Sub-prefix rule.** A new prefix inside a block that an unrelated network
+  already announces is now evidence of a hijack. Owners splitting their own
+  blocks, their direct customers, providers and peers, and announcements that
+  RPKI authorises are ignored.
+- **Leak size.** A leak by a newly appeared network scores higher when many
+  prefixes leak together: from 5 prefixes (no change) to 100 or more (full
+  weight).
+
+The changes were tried on two round 1 periods and committed before round 2 ran.
+Round 2 used new random seeds and five other periods (starting 02:30, 07:30,
+12:30, 17:30 and 21:30 UTC, one hour of overlap with round 1). Both versions
+were scored on the same 105 prefix events. The previous version was checked
+against round 1 on two periods and reproduced its results exactly.
+
+## Results
+
+All figures leave out the private-ASN rule, as explained under round 1.
+
+| | Previous version | Improved version |
+|---|---|---|
+| Any alert | 63 of 105 (60%) | **69 of 105 (66%)** |
+| Medium or higher | 24 of 105 (23%) | **48 of 105 (46%)** |
+| High or higher | 6 of 105 (6%) | 9 of 105 (9%) |
+| Detected with 1,000 alerts per hour allowed | 23 of 105 | **32 of 105** |
+| Average precision | 0.052 | **0.179** |
+
+95% confidence intervals for medium or higher: 16-32% before, 37-55% after.
+No event detected by the previous version was lost at any level.
+
+Medium or higher, by event type:
+
+| Event | Previous version | Improved version |
+|---|---|---|
+| Hijack | 14 of 20 | 14 of 20 |
+| Sub-prefix hijack | 1 of 15 | **10 of 15** |
+| Leak, known leaker | 0 of 20 | **15 of 20** |
+| Leak, unknown leaker | 0 of 20 | 0 of 20 |
+| Flapping | 4 of 15 | 4 of 15 |
+| Outage | 5 of 15 | 5 of 15 |
+
+The five known leaks that stayed low were the smallest, with 10 prefixes each.
+
+## The cost: more to review
+
+Per hour on normal traffic, averaged over the five periods:
+
+| | Previous version | Improved version |
+|---|---|---|
+| Alerts, medium or higher | 717 | 921 (+28%) |
+| Incidents, medium | 25 | 45 |
+| Incidents, high or critical | 4.5 | 5.7 |
+
+The higher detection rate is not only a result of raising more alerts: with the
+same number of alerts allowed, the improved version still finds more events and
+ranks them better.
+
+### Full day
+
+Running the improved detection on all 288 files took 3.4 minutes for the
+correlate stage, with a peak of 2.4 GB of memory.
+
+| Incidents, 3 August | Previous version | Improved version |
+|---|---|---|
+| Critical | 49 | 49 |
+| High | 184 | 207 |
+| Medium | 444 | 623 |
+| Low | 18,842 | 21,855 |
+
+The new rule flagged 15,862 prefix-minutes, and 95% of them were seen by a single
+peer. In 34%, the surrounding block was announced by AS721. Its pieces were
+announced by many other networks that appear to belong to the same organisation
+but have no direct link in the CAIDA relationship data. These are probably
+normal, and are the clearest source of false alerts to remove.
+
+# Round 1: first measurement
 
 ```powershell
 python -m src.evaluation.injection_eval      # about 35 minutes
@@ -124,11 +208,14 @@ flapping and outage events reached medium severity only with its contribution.
   included: the first needs a longer history than one period, and the others do
   not scale to about a million rows.
 
-## What to improve first
+# What to do next
 
-1. Add a rule for a new, more specific prefix inside a block that another
-   network already announces.
-2. Raise the leak score with the number of prefixes that leak together.
+1. Test on documented incidents. Injected events cannot show how the system
+   performs on real ones.
+2. Reduce false alerts from the sub-prefix rule: treat networks of the same
+   organisation as related (CAIDA publishes such a list), and load a full
+   routing table at the start of a run so that quiet prefixes are not mistaken
+   for new ones.
 3. Let machine learning support rule evidence instead of raising alerts alone.
-4. Repeat this evaluation with **new seeds**, so that changes are not tuned to
-   these events, and then test on documented incidents.
+4. For any further change, use **new seeds** again. Round 2 events have now been
+   seen and should not be used to claim an improvement.
