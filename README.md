@@ -91,7 +91,7 @@ BGP Data Sources (RIPE RIS / RouteViews)
 | Backend API | FastAPI + Uvicorn |
 | Database | SQLAlchemy 2 — SQLite by default, PostgreSQL via `DATABASE_URL` |
 | Frontend | React 19 + Vite 6 + Tailwind CSS 4 |
-| Testing | pytest (86 tests) |
+| Testing | pytest (96 tests) |
 
 ---
 
@@ -192,7 +192,8 @@ python -m src.models.isolation_forest
 - [x] Hybrid rule + ML detection and incident correlation
 - [x] FastAPI backend, database, React dashboard, analyst triage
 - [x] Real-time detection path (replay verified; live RIS feed not yet run)
-- [ ] 24h+ dataset and the reportable evaluation
+- [x] 24h dataset and evaluation on injected events ([`docs/evaluation.md`](docs/evaluation.md))
+- [ ] Evaluation on documented real incidents
 - [ ] Validation against documented real incidents
 
 ---

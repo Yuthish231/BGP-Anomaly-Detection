@@ -118,3 +118,6 @@ desktop.ini
 # Personal copy of the report (contains student identifiers); the public
 # version is docs/Project_Report_Detailed.docx
 /Project_Report.docx
+
+# Working files of the injection evaluation (results go to runs/)
+data/results/evaluation/

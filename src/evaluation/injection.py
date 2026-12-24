@@ -50,15 +50,15 @@ def inject_into_files(
     if len(pool) < len(events):
         raise ValueError(f"{len(events)} events but only {len(pool)} eligible files.")
     targets = sorted(rng.choice(pool, size=len(events), replace=False).tolist())
-    assignment = dict(zip(targets, events))
+    assignment = dict(zip(targets, enumerate(events)))
 
     result: list[Path] = []
     truths: list[pd.DataFrame] = []
     for i, f in enumerate(files):
-        spec = assignment.get(i)
-        if spec is None:
+        if i not in assignment:
             result.append(f)
             continue
+        spec_index, spec = assignment[i]
         injector = AnomalyInjector(random_seed=seed * 1000 + i)
         dirty, truth = injector.inject(pd.read_parquet(f), [spec])
         dest = out_dir / f"{f.stem}_inj{seed}.parquet"
@@ -67,6 +67,9 @@ def inject_into_files(
         if len(truth):
             truth["event_id"] = len(truths)
             truth["file"] = f.name
+            # An event may produce no records, so position in the truth table
+            # does not identify the spec it came from.
+            truth["spec"] = spec_index
             truths.append(truth)
 
     truth_df = pd.concat(truths, ignore_index=True) if truths else pd.DataFrame()
