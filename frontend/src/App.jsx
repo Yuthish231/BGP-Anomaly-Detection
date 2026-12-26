@@ -63,16 +63,16 @@ function ThemeToggle() {
 export default function App() {
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20" style={{ background: "var(--header)", color: "var(--header-ink)" }}>
+      <header className="md:sticky top-0 z-20" style={{ background: "var(--header)", color: "var(--header-ink)" }}>
         <div className="mx-auto max-w-[1440px] px-4 flex flex-wrap items-center gap-x-6 gap-y-2 py-2.5">
-          <div className="flex items-center gap-2.5 whitespace-nowrap">
+          <div className="flex items-center gap-2.5 whitespace-nowrap mr-auto md:mr-0">
             <Logo />
             <div className="leading-tight">
               <div className="font-semibold text-[15px]">BGP Anomaly Monitor</div>
               <div className="text-[11px]" style={{ opacity: 0.6 }}>ML + routing-policy detection</div>
             </div>
           </div>
-          <nav className="flex flex-wrap gap-1 flex-1">
+          <nav className="flex flex-wrap gap-1 order-last w-full md:order-none md:w-auto md:flex-1">
             {NAV.map(([to, label]) => (
               <NavLink
                 key={to}
