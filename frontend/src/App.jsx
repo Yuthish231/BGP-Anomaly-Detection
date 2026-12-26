@@ -7,6 +7,7 @@ import Graph from "./pages/Graph";
 import Lookup from "./pages/Lookup";
 import Models from "./pages/Models";
 import Live from "./pages/Live";
+import { HOSTED } from "./api";
 
 const NAV = [
   ["/", "Overview"],
@@ -92,6 +93,16 @@ export default function App() {
           <ThemeToggle />
         </div>
       </header>
+      {HOSTED && (
+        <div className="border-b text-[13px] text-ink-2" style={{ background: "var(--surface-2)", borderColor: "var(--border)" }}>
+          <div className="mx-auto max-w-[1440px] px-4 py-2">
+            <strong>Read-only demo of a student project.</strong> It shows saved results from one day of public
+            BGP data. Alerts are automatic and unverified: a network named here has not been shown to have done
+            anything wrong.{" "}
+            <a href="https://github.com/Yuthish231/BGP-Anomaly-Detection" className="text-accent">Source code</a>
+          </div>
+        </div>
+      )}
       <main className="mx-auto max-w-[1440px] px-4 py-5">
         <Routes>
           <Route path="/" element={<Overview />} />

@@ -3,6 +3,9 @@
 > **MSc Cyber Security Capstone Project**  
 > An end-to-end machine learning system for detecting anomalous BGP routing behaviour from historical and live BGP update streams.
 
+> **[Open the live dashboard](https://yuthish231.github.io/BGP-Anomaly-Detection/)**: a read-only copy with saved results from one
+> day of BGP data. Alerts are automatic and unverified.
+
 > **[!] Working on this project? Read [`PROJECT_STATE.md`](PROJECT_STATE.md) first.**  
 > It is the canonical handoff document: what is actually built, what changed
 > and why, verified results, and the prioritised next actions.  
@@ -25,6 +28,9 @@ python -m src.pipeline --stages features,detect,correlate,publish --window 1min
 
 # API + dashboard (build the UI once: cd frontend; npm install; npm run build)
 uvicorn backend.main:app --port 8000          # http://localhost:8000  (API docs: /docs)
+
+# Update the hosted copy: export the database, commit frontend/hosted, push to v1
+python -m src.storage.export_site
 
 # Tests
 python -m pytest tests/ -v -m "not integration"
@@ -91,7 +97,7 @@ BGP Data Sources (RIPE RIS / RouteViews)
 | Backend API | FastAPI + Uvicorn |
 | Database | SQLAlchemy 2 — SQLite by default, PostgreSQL via `DATABASE_URL` |
 | Frontend | React 19 + Vite 6 + Tailwind CSS 4 |
-| Testing | pytest (123 tests) |
+| Testing | pytest (126 tests) |
 
 ---
 

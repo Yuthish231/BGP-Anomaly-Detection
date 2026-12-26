@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { STATUSES, STATUS_LABEL, api, fmt, useApi } from "../api";
+import { HOSTED, STATUSES, STATUS_LABEL, api, fmt, useApi } from "../api";
 import AsPath from "../components/AsPath";
 import { ComponentBars, HourlyIncidents, SEV_COLOR } from "../components/Viz";
 import {
@@ -150,7 +150,7 @@ export default function IncidentDetail() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <Triage incident={inc} onSaved={(u) => setInc({ ...inc, ...u })} />
+          {!HOSTED && <Triage incident={inc} onSaved={(u) => setInc({ ...inc, ...u })} />}
           <Panel title={`Prefixes (${fmt.int(inc.n_prefixes)})`}>
             <div className="flex flex-col gap-1 max-h-[260px] overflow-y-auto">
               {(inc.prefixes || []).map((p) => <PrefixLink key={p} prefix={p} />)}

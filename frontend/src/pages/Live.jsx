@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { api, fmt, useApi } from "../api";
+import { HOSTED, api, fmt, useApi } from "../api";
 import { ErrorNote, Panel, SeverityBadge, StatTile, TypeTag } from "../components/ui";
 import { ProgressMeter } from "../components/Viz";
 
@@ -13,6 +13,7 @@ export default function Live() {
   const stream = useApi("/api/incidents", { limit: 20, sort: "time", source: "stream" }, [tick]);
 
   useEffect(() => {
+    if (HOSTED) return undefined;
     let alive = true;
     const poll = () =>
       api.get("/api/realtime/status")
@@ -48,6 +49,14 @@ export default function Live() {
         demonstrate the detector.
       </p>
 
+      {HOSTED ? (
+        <Panel title="Not available in this demo">
+          <p className="text-[14px] text-ink-2 m-0">
+            Real-time detection needs the Python backend, which this hosted copy does not have. To try it, run the
+            project on your own computer. The incidents below were recorded from an earlier replay.
+          </p>
+        </Panel>
+      ) : (
       <Panel title="Stream control">
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-[13px] text-ink-2">Source
@@ -78,6 +87,7 @@ export default function Live() {
           </span>
         </div>
       </Panel>
+      )}
 
       <ErrorNote error={error} />
 

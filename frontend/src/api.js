@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 
+// True in the build for static hosting (npm run build:hosted): there is no
+// backend, so reads come from exported files and nothing can be changed.
+export const HOSTED = import.meta.env.MODE === "hosted";
+
 async function request(path, options = {}) {
   const res = await fetch(path, {
     headers: { "Content-Type": "application/json" },
@@ -22,6 +26,7 @@ async function request(path, options = {}) {
 
 export const api = {
   get: (path, params) => {
+    if (HOSTED) return import("./hostedApi").then((m) => m.hostedGet(path, params));
     const qs = params
       ? "?" + new URLSearchParams(Object.entries(params).filter(([, v]) => v !== "" && v != null))
       : "";

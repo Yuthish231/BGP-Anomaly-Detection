@@ -569,10 +569,22 @@ python -m src.enrichment.as_relationships --input <clean.parquet>
 cd frontend; npm install; npm run build; cd ..        # once
 uvicorn backend.main:app --port 8000                   # UI at /, docs at /docs
 npm --prefix frontend run dev                          # UI dev server :5173
+python -m src.storage.export_site                      # data for the hosted copy
 
 # --- tests -------------------------------------------------------------
-python -m pytest tests/ -v -m "not integration"        # 123 tests
+python -m pytest tests/ -v -m "not integration"        # 126 tests
 ```
+
+---
+
+### Hosted copy
+
+https://yuthish231.github.io/BGP-Anomaly-Detection/ is a read-only copy on GitHub Pages.
+Pages has no Python or database, so `npm run build:hosted` makes a build that
+reads exported files instead of the API. Triage and real-time detection are
+left out. After refreshing the database, run `export_site`, commit
+`frontend/hosted` and push to `v1`; the workflow does the rest. Analyst notes
+and local folder names are never exported.
 
 ---
 
@@ -604,6 +616,7 @@ src/
   detection/outage.py            Outages from per-peer reachability.
   detection/correlator.py        Alerts -> incidents.
   storage/db.py, publish.py      SQLAlchemy models; results -> DB.
+  storage/export_site.py         Database -> static files for the hosted dashboard.
   evaluation/metrics.py          Evaluation utilities.
   evaluation/hijack_eval.py      Scores detection against a documented hijack.
   evaluation/outage_eval.py      Scores detection against a documented outage.
@@ -611,6 +624,9 @@ src/
 
 backend/                         FastAPI: main.py, schemas.py, routes/, services/realtime.py
 frontend/                        React dashboard (src/pages, src/components)
+  src/hostedApi.js               Answers API reads from static files (hosted build only)
+  hosted/data/                   Exported results, about 9 MB. Generated; do not edit.
+.github/workflows/pages.yml      Builds and publishes the hosted copy on a push to v1
 
 data/
   raw/<collector>/               Downloaded MRT + manifest.jsonl. NEVER EDIT.

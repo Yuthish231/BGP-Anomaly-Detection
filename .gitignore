@@ -97,6 +97,7 @@ htmlcov/
 frontend/node_modules/
 frontend/.next/
 frontend/dist/
+frontend/dist-hosted/
 frontend/build/
 frontend/.env.local
 

@@ -1,0 +1,39 @@
+# Builds the read-only dashboard and publishes it on GitHub Pages.
+# The data comes from frontend/hosted/ (python -m src.storage.export_site).
+name: Publish dashboard
+
+on:
+  push:
+    branches: [v1]
+    paths: ["frontend/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - run: npm run build:hosted
+        working-directory: frontend
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist-hosted
+      - id: deploy
+        uses: actions/deploy-pages@v5
